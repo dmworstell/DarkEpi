@@ -122,6 +122,7 @@ function renderEpitopes() {
   const tissue = document.getElementById('f-tissue').value;
   const hla = document.getElementById('f-hla').value;
   const ev = document.getElementById('f-ev').value;
+  const hervOnly = document.getElementById('f-herv').checked;
   const hideUnsafe = document.getElementById('f-safe').checked;
 
   const list = APP.epitopes.filter(e => {
@@ -129,9 +130,10 @@ function renderEpitopes() {
     if (tissue && !e.tissues.includes(tissue)) return false;
     if (hla && !e.hla_all.includes(hla.replace('HLA-', ''))) return false;
     if (ev && e.evidence !== ev) return false;
+    if (hervOnly && e.elem_type !== 'HERV / TE') return false;
     if (hideUnsafe && e.safety === 'Avoid') return false;
     if (q) {
-      const hay = `${e.pep} ${e.hla_all} ${e.gene} ${(e.aliases||[]).join(' ')} ${e.cancer_summary} ${e.trigger} ${(e.cells||[]).join(' ')} ${e.orf}`.toLowerCase();
+      const hay = `${e.pep} ${e.hla_all} ${e.gene} ${(e.aliases||[]).join(' ')} ${e.cancer_summary} ${e.trigger} ${e.elem_type||''} ${(e.cells||[]).join(' ')} ${e.orf}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;

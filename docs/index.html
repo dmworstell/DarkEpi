@@ -32,13 +32,13 @@
       <div class="page-head">
         <h1>Find dark-genome epitopes</h1>
         <p>
-          Browse candidate peptides from non-canonical ORFs and retroelements by cancer type, induction trigger, or HLA allele — with ready cell lines and normal-tissue safety checks.
+          Browse candidate peptides from non-canonical ORFs, HERVs, and retroelements — from mass-spec confirmed targets to internally transcribed predicted ORFs — by tissue, induction trigger, or HLA allele.
         </p>
       </div>
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input id="f-q" type="text" placeholder="Search gene, peptide, cancer, HLA allele, or cell line..." oninput="epPage=1;renderEpitopes()" />
+          <input id="f-q" type="text" placeholder="Search gene, HERV, peptide, cancer, HLA allele, or cell line..." oninput="epPage=1;renderEpitopes()" />
           <select id="f-tissue" onchange="epPage=1;renderEpitopes()">
             <option value="">Any cancer / tissue</option>
           </select>
@@ -48,8 +48,8 @@
           <select id="f-ev" onchange="epPage=1;renderEpitopes()">
             <option value="">Any evidence level</option>
             <option value="Mass spec confirmed">Mass spec confirmed</option>
-            <option value="Ribo-seq translated">Ribo-seq translated</option>
-            <option value="RNA + HLA binding">RNA + HLA binding</option>
+            <option value="Ribo-seq / polysome">Ribo-seq / polysome</option>
+            <option value="Internal transcription (predicted ORF)">Internal transcription (predicted ORF)</option>
           </select>
         </div>
       </div>
@@ -59,10 +59,11 @@
           <button class="seg-btn active" data-trig="" onclick="setTrigger('')">All triggers</button>
           <button class="seg-btn" data-trig="Tumor-expressed" onclick="setTrigger('Tumor-expressed')">Tumor-expressed</button>
           <button class="seg-btn" data-trig="Radiation-induced" onclick="setTrigger('Radiation-induced')">Radiation-induced</button>
-          <button class="seg-btn" data-trig="Epigenetic + RT" onclick="setTrigger('Epigenetic + RT')">Epigenetic + RT</button>
+          <button class="seg-btn" data-trig="Epigenetic / Drug" onclick="setTrigger('Epigenetic / Drug')">Epigenetic / Drug</button>
           <button class="seg-btn" data-trig="Population variant" onclick="setTrigger('Population variant')">Population variant</button>
         </div>
         <div class="strip-right">
+          <label><input id="f-herv" type="checkbox" onchange="epPage=1;renderEpitopes()" /> HERVs &amp; TEs only</label>
           <label><input id="f-safe" type="checkbox" checked onchange="epPage=1;renderEpitopes()" /> Hide unsafe matches</label>
           <span id="ep-count"></span>
         </div>
