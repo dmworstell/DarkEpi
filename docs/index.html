@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=1.2" />
+  <link rel="stylesheet" href="css/style.css?v=1.5" />
 </head>
 <body>
   <header class="site-header">
@@ -66,18 +66,20 @@
           <label><input id="f-herv" type="checkbox" onchange="epPage=1;renderEpitopes()" /> HERVs &amp; TEs only</label>
           <label><input id="f-safe" type="checkbox" onchange="epPage=1;renderEpitopes()" /> Safe only</label>
           <span id="ep-count"></span>
+          <button class="btn btn-sm" onclick="exportEpitopesTsv()">Export TSV</button>
+          <button class="btn btn-sm" onclick="exportEpitopesFasta()">FASTA</button>
         </div>
       </div>
 
       <div class="table-surface">
         <table>
-          <thead>
+          <thead id="ep-thead">
             <tr>
-              <th>Epitope &amp; HLA</th>
-              <th>Source Gene</th>
-              <th>Tissue &amp; Induction</th>
-              <th>Evidence &amp; Cell Lines</th>
-              <th>Safety &amp; Donors</th>
+              <th class="sortable" data-sort="pep" onclick="toggleSort('ep','pep')">Epitope &amp; HLA<span class="sort-ico"></span></th>
+              <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene<span class="sort-ico"></span></th>
+              <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Tissue &amp; Induction<span class="sort-ico"></span></th>
+              <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Cell Lines<span class="sort-ico"></span></th>
+              <th class="sortable" data-sort="safety" onclick="toggleSort('ep','safety')">Safety &amp; Donors<span class="sort-ico"></span></th>
             </tr>
           </thead>
           <tbody id="ep-tbody"></tbody>
@@ -91,11 +93,19 @@
       <div class="page-head">
         <h1>Screen your own peptides</h1>
         <p>
-          Check candidate peptides or a translated ORF against the human proteome (treating leucine and isoleucine as equivalent) to catch normal-protein lookalikes and see where they are expressed in healthy organs.
+          Upload a peptide table or FASTA — or paste sequences below — to check against the human proteome (treating leucine and isoleucine as equivalent) and flag vital-organ matches.
         </p>
       </div>
 
       <div class="panel-box">
+        <div id="pep-dropzone" class="upload-bar">
+          <span>Drop a <code>.fasta</code>, <code>.fa</code>, <code>.txt</code>, <code>.tsv</code>, or <code>.csv</code> file here (runs locally in your browser — no sequences leave your machine)</span>
+          <label class="btn btn-sm" style="margin:0;">
+            Choose file
+            <input id="pep-file" type="file" accept=".fasta,.fa,.faa,.txt,.tsv,.csv" style="display:none;" onchange="handlePepFile(this.files[0])" />
+          </label>
+        </div>
+
         <div class="examples">
           <span>Try an example:</span>
           <button onclick="loadDemo('linc00520')">LINC00520 peptides (flags liver match)</button>
@@ -124,12 +134,12 @@
         </div>
         <div class="table-surface">
           <table>
-            <thead>
+            <thead id="screen-thead">
               <tr>
-                <th>Peptide</th>
-                <th>Assessment</th>
-                <th>Closest Normal Human Match</th>
-                <th>Normal Organ Expression</th>
+                <th class="sortable" data-sort="pep" onclick="toggleSort('screen','pep')">Peptide<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="assess" onclick="toggleSort('screen','assess')">Assessment<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="match" onclick="toggleSort('screen','match')">Closest Normal Human Match<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="organ" onclick="toggleSort('screen','organ')">Normal Organ Expression<span class="sort-ico"></span></th>
               </tr>
             </thead>
             <tbody id="screen-tbody"></tbody>
@@ -143,19 +153,22 @@
       <div class="page-head">
         <h1>Cell lines &amp; population coverage</h1>
         <p>
-          Match dark-genome targets to HLA-typed cell lines for validation assays, and estimate how many patients across ancestries carry both an intact ORF and matching HLA alleles.
+          Match dark-genome targets to HLA-typed cell lines for validation assays (paste your lab's lines separated by commas), and estimate patient coverage across ancestries.
         </p>
       </div>
 
       <div class="sec-head">
         <h2>HLA-typed cell lines (CCLE)</h2>
-        <span id="ccle-count" class="note-line"></span>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span id="ccle-count" class="note-line"></span>
+          <button class="btn btn-sm" onclick="exportCcleTsv()">Export TSV</button>
+        </div>
       </div>
       <div class="toolbar">
-        <div class="toolbar-row" style="grid-template-columns:1fr 1fr 1fr auto;">
+        <div class="toolbar-row" style="grid-template-columns:1fr 1fr 1.1fr auto;">
           <select id="ccle-orf" onchange="renderCcleTable()"><option value="">All target ORFs</option></select>
           <input id="ccle-hla-q" type="text" placeholder="Filter HLA allele (e.g. A*02:01, B*07:02)" oninput="renderCcleTable()" />
-          <input id="ccle-cell-q" type="text" placeholder="Filter cell line (HS294T, EM-2, C32...)" oninput="renderCcleTable()" />
+          <input id="ccle-cell-q" type="text" placeholder="Cell line(s) — e.g. HS294T, EM-2, C32" oninput="renderCcleTable()" />
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;">
             <input id="ccle-verified-a" type="checkbox" onchange="renderCcleTable()" /> Verified carriers only
           </label>
@@ -163,11 +176,11 @@
       </div>
       <div class="table-surface">
         <table>
-          <thead>
+          <thead id="ccle-thead">
             <tr>
-              <th>Target</th>
-              <th>Cell Line</th>
-              <th>4-Digit HLA-I Genotype</th>
+              <th class="sortable" data-sort="orf" onclick="toggleSort('ccle','orf')">Target<span class="sort-ico"></span></th>
+              <th class="sortable" data-sort="cell" onclick="toggleSort('ccle','cell')">Cell Line<span class="sort-ico"></span></th>
+              <th class="sortable" data-sort="hla" onclick="toggleSort('ccle','hla')">4-Digit HLA-I Genotype<span class="sort-ico"></span></th>
               <th>Matched Epitopes</th>
             </tr>
           </thead>
@@ -253,6 +266,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=1.4"></script>
+  <script src="js/app.js?v=1.5"></script>
 </body>
 </html>

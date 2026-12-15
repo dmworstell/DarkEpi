@@ -6,7 +6,47 @@ const APP = {
 
 let activeTrigger = '';
 let epPage = 1;
+let filteredEpitopes = [];
+let filteredCcle = [];
 const PAGE_SIZE = 25;
+
+const SORT_STATE = {
+  ep: { col: 'default', dir: 1 },
+  screen: { col: 'assess', dir: 1 },
+  ccle: { col: 'orf', dir: 1 },
+};
+
+const DIAMOND_BOTH = '<svg width="8" height="11" viewBox="0 0 8 11" style="vertical-align:-1px"><path d="M4 0L7.5 4.2H0.5Z" fill="currentColor" opacity="0.45"/><path d="M4 11L0.5 6.8H7.5Z" fill="currentColor" opacity="0.45"/></svg>';
+const DIAMOND_ASC  = '<svg width="8" height="11" viewBox="0 0 8 11" style="vertical-align:-1px"><path d="M4 0L7.5 4.2H0.5Z" fill="currentColor"/><path d="M4 11L0.5 6.8H7.5Z" fill="currentColor" opacity="0.22"/></svg>';
+const DIAMOND_DESC = '<svg width="8" height="11" viewBox="0 0 8 11" style="vertical-align:-1px"><path d="M4 0L7.5 4.2H0.5Z" fill="currentColor" opacity="0.22"/><path d="M4 11L0.5 6.8H7.5Z" fill="currentColor"/></svg>';
+
+function updateSortHeaders(tableKey) {
+  const thead = document.getElementById(`${tableKey}-thead`);
+  if (!thead) return;
+  const st = SORT_STATE[tableKey];
+  thead.querySelectorAll('th.sortable').forEach(th => {
+    const ico = th.querySelector('.sort-ico');
+    const active = th.dataset.sort === st.col;
+    th.classList.toggle('sorted', active);
+    if (ico) ico.innerHTML = active ? (st.dir === 1 ? DIAMOND_ASC : DIAMOND_DESC) : DIAMOND_BOTH;
+  });
+}
+
+function toggleSort(tableKey, col) {
+  const st = SORT_STATE[tableKey];
+  if (st.col === col) st.dir *= -1;
+  else { st.col = col; st.dir = 1; }
+  updateSortHeaders(tableKey);
+  if (tableKey === 'ep') { epPage = 1; renderEpitopes(); }
+  else if (tableKey === 'screen') renderScreenTable();
+  else if (tableKey === 'ccle') renderCcleTable();
+}
+
+function dlFile(name, txt, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: mime }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
 
 const DEMOS = {
   linc00520: `VFLKFSRRF\nKLDWAQEYV\nLSRLPSIAF\nFLLPIKPVL`,
@@ -59,6 +99,10 @@ async function init() {
   Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs });
 
   populateDiscoveryFilters();
+  initPepDropzone();
+  updateSortHeaders('ep');
+  updateSortHeaders('screen');
+  updateSortHeaders('ccle');
   renderEpitopes();
   buildHlaCheckboxes();
   applyCovPreset();
@@ -138,6 +182,22 @@ function renderEpitopes() {
     }
     return true;
   });
+
+  const st = SORT_STATE.ep;
+  const evOrder = { 'Mass spec confirmed': 0, 'Ribo-seq / polysome': 1, 'Internal transcription (predicted ORF)': 2 };
+  const safOrder = { Safe: 0, Caution: 1, Avoid: 2 };
+  if (st.col !== 'default') {
+    list.sort((a, b) => {
+      let c = 0;
+      if (st.col === 'pep') c = a.pep.localeCompare(b.pep) || a.hla.localeCompare(b.hla);
+      else if (st.col === 'gene') c = a.gene.localeCompare(b.gene, undefined, { numeric: true }) || a.pep.localeCompare(b.pep);
+      else if (st.col === 'tissue') c = (a.tissues[0] || '').localeCompare(b.tissues[0] || '') || a.trigger.localeCompare(b.trigger);
+      else if (st.col === 'evidence') c = (evOrder[a.evidence] ?? 9) - (evOrder[b.evidence] ?? 9) || a.gene.localeCompare(b.gene);
+      else if (st.col === 'safety') c = (safOrder[a.safety] ?? 9) - (safOrder[b.safety] ?? 9) || (b.hprc_pct - a.hprc_pct);
+      return c * st.dir;
+    });
+  }
+  filteredEpitopes = list;
 
   document.getElementById('ep-count').textContent = `${list.length} epitope${list.length === 1 ? '' : 's'}`;
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -283,6 +343,22 @@ function openEpitopeSheet(e) {
   `);
 }
 
+function exportEpitopesTsv() {
+  if (!filteredEpitopes.length) return;
+  const hdr = ['peptide', 'hla', 'gene', 'orf', 'tissues', 'trigger', 'evidence', 'safety', 'donor_reach', 'ready_cell_lines', 'closest_normal_gene', 'organ_note'];
+  const lines = [hdr.join('\t')].concat(filteredEpitopes.map(e => [
+    e.pep, e.hla_all, e.gene, e.orf, e.tissues.join('; '), e.trigger, e.evidence, e.safety,
+    e.pop_note, (e.cells || []).join('; '), e.closest_gene || '', e.organ_note || ''
+  ].join('\t')));
+  dlFile(`DarkEpi_${filteredEpitopes.length}_epitopes.tsv`, lines.join('\n'), 'text/tab-separated-values');
+}
+
+function exportEpitopesFasta() {
+  if (!filteredEpitopes.length) return;
+  const txt = filteredEpitopes.map(e => `>${e.pep}|${e.gene}|${e.hla.replace(/\s+/g,'')}|${e.evidence}|${e.safety}\n${e.pep}`).join('\n') + '\n';
+  dlFile(`DarkEpi_${filteredEpitopes.length}_epitopes.fasta`, txt, 'text/plain');
+}
+
 function sendPepToScreener(pep) {
   closeSheet();
   document.getElementById('pep-input').value = pep;
@@ -293,6 +369,42 @@ function sendPepToScreener(pep) {
 // =====================================================================
 // TAB 2: SCREEN YOUR OWN PEPTIDES
 // =====================================================================
+function initPepDropzone() {
+  const dz = document.getElementById('pep-dropzone');
+  if (!dz) return;
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handlePepFile(f);
+  });
+}
+
+function handlePepFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const raw = String(reader.result || '').trim();
+    if (!raw) return;
+    if (raw.includes('>')) {
+      document.getElementById('pep-input').value = raw;
+    } else {
+      // Extract peptide column from .txt/.tsv/.csv (auto-detect peptide-looking column!)
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+      const peps = [];
+      for (let i = 0; i < lines.length; i++) {
+        const cols = lines[i].split(/[\t,;]+/).map(c => c.trim());
+        const hitCol = cols.find(c => /^[ACDEFGHIKLMNPQRSTVWY]{8,}$/i.test(c));
+        if (hitCol) peps.push(hitCol.toUpperCase());
+      }
+      document.getElementById('pep-input').value = peps.length ? peps.join('\n') : raw;
+    }
+    document.getElementById('screen-meta').textContent = `Loaded ${file.name}`;
+    runLiveScreen();
+  };
+  reader.readAsText(file);
+}
+
 function loadDemo(key) {
   document.getElementById('pep-input').value = DEMOS[key];
   if (APP.workerReady) runLiveScreen();
@@ -354,11 +466,26 @@ function plainOrganRisk(hpa) {
 
 function renderScreenTable() {
   const filt = document.getElementById('res-filter').value;
-  const rows = APP.lastResults.filter(x => {
+  let rows = APP.lastResults.filter(x => {
     if (!filt) return true;
     if (filt === 'SAFE') return x.d_il >= 2;
     return x.d_il <= 1;
   });
+  const st = SORT_STATE.screen;
+  const maxVital = x => {
+    const h = x.hits[0]?.hpa;
+    const vit = h ? (h.v?.length ? h.v : h.t) : null;
+    return vit && vit.length ? Number(vit[0][1]) : -1;
+  };
+  rows.sort((a, b) => {
+    let c = 0;
+    if (st.col === 'pep') c = a.pep.localeCompare(b.pep);
+    else if (st.col === 'match') c = (a.hits[0]?.gene || 'zzz').localeCompare(b.hits[0]?.gene || 'zzz');
+    else if (st.col === 'organ') c = maxVital(b) - maxVital(a);
+    else c = a.d_il - b.d_il || a.pep.localeCompare(b.pep);
+    return c * st.dir;
+  });
+  updateSortHeaders('screen');
   document.getElementById('screen-results').style.display = 'block';
   const nClean = APP.lastResults.filter(x => x.d_il >= 2).length;
   const nFlag = APP.lastResults.length - nClean;
@@ -431,7 +558,8 @@ function cleanGt(raw) {
 function renderCcleTable() {
   const orfF = document.getElementById('ccle-orf').value;
   const hlaQ = document.getElementById('ccle-hla-q').value.trim().toUpperCase();
-  const cellQ = document.getElementById('ccle-cell-q').value.trim().toUpperCase();
+  const cellRaw = document.getElementById('ccle-cell-q').value.trim().toUpperCase();
+  const cellTokens = cellRaw ? cellRaw.split(/[\s,;]+/).filter(Boolean).map(t => t.replace(/[^A-Z0-9]/g, '')) : [];
   const verA = document.getElementById('ccle-verified-a').checked;
 
   const rows = [];
@@ -440,7 +568,10 @@ function renderCcleTable() {
     for (const [cell, info] of Object.entries(cellMap)) {
       const allelesStr = info.alleles.join(', ');
       if (hlaQ && !allelesStr.toUpperCase().includes(hlaQ)) continue;
-      if (cellQ && !cell.toUpperCase().includes(cellQ)) continue;
+      if (cellTokens.length) {
+        const normCell = cell.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!cellTokens.some(t => normCell.includes(t))) continue;
+      }
       const gtObj = APP.ccle.aim_a_genotypes[cell];
       let gtSummary = '';
       if (gtObj && gtObj.loci) {
@@ -450,6 +581,16 @@ function renderCcleTable() {
       rows.push({ orf, cell, allelesStr, gtSummary, top3: info.top3 });
     }
   }
+  const st = SORT_STATE.ccle;
+  rows.sort((a, b) => {
+    let c = 0;
+    if (st.col === 'cell') c = a.cell.localeCompare(b.cell);
+    else if (st.col === 'hla') c = a.allelesStr.localeCompare(b.allelesStr);
+    else c = a.orf.localeCompare(b.orf) || a.cell.localeCompare(b.cell);
+    return c * st.dir;
+  });
+  filteredCcle = rows;
+  updateSortHeaders('ccle');
   document.getElementById('ccle-count').textContent = `${rows.length} matched cell lines`;
   document.getElementById('ccle-tbody').innerHTML = rows.map(r => {
     const peps = r.top3.map(([el, al, pep]) => `<span class="mono">${pep}</span> <span class="note-line">(${al.replace('HLA-','')})</span>`).join('<br/>');
@@ -460,6 +601,16 @@ function renderCcleTable() {
       <td>${peps}</td>
     </tr>`;
   }).join('');
+}
+
+function exportCcleTsv() {
+  if (!filteredCcle.length) return;
+  const hdr = ['target_orf', 'cell_line', 'hla_genotype', 'carrier_status', 'top_epitopes'];
+  const lines = [hdr.join('\t')].concat(filteredCcle.map(r => [
+    r.orf, r.cell, r.allelesStr, r.gtSummary || 'Conserved ORF',
+    r.top3.map(([el, al, p]) => `${p}(${al}:${el}%)`).join('; ')
+  ].join('\t')));
+  dlFile(`DarkEpi_CCLE_${filteredCcle.length}_models.tsv`, lines.join('\n'), 'text/tab-separated-values');
 }
 
 function buildHlaCheckboxes() {
