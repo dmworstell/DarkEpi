@@ -4,379 +4,419 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Safety Screener</title>
-  <link rel="stylesheet" href="css/style.css?v=2.8" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css?v=3.0" />
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="bi-arrow-counterclockwise" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/>
+  <path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></symbol>
+  <symbol id="bi-box-arrow-up-right" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/>
+  <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></symbol>
+  <symbol id="bi-caret-down-fill" viewBox="0 0 16 16" fill="currentColor"><path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/></symbol>
+  <symbol id="bi-caret-up-fill" viewBox="0 0 16 16" fill="currentColor"><path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/></symbol>
+  <symbol id="bi-check-circle-fill" viewBox="0 0 16 16" fill="currentColor"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></symbol>
+  <symbol id="bi-check2" viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></symbol>
+  <symbol id="bi-chevron-expand" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.646 9.146a.5.5 0 0 1 .708 0L8 12.793l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708m0-2.292a.5.5 0 0 0 .708 0L8 3.207l3.646 3.647a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 0 0 0 .708"/></symbol>
+  <symbol id="bi-clipboard" viewBox="0 0 16 16" fill="currentColor"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/>
+  <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/></symbol>
+  <symbol id="bi-dash-lg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8"/></symbol>
+  <symbol id="bi-download" viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></symbol>
+  <symbol id="bi-exclamation-triangle-fill" viewBox="0 0 16 16" fill="currentColor"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></symbol>
+  <symbol id="bi-file-earmark-spreadsheet" viewBox="0 0 16 16" fill="currentColor"><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V9H3V2a1 1 0 0 1 1-1h5.5zM3 12v-2h2v2zm0 1h2v2H4a1 1 0 0 1-1-1zm3 2v-2h3v2zm4 0v-2h3v1a1 1 0 0 1-1 1zm3-3h-3v-2h3zm-7 0v-2h3v2z"/></symbol>
+  <symbol id="bi-funnel" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z"/></symbol>
+  <symbol id="bi-link-45deg" viewBox="0 0 16 16" fill="currentColor"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z"/>
+  <path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z"/></symbol>
+  <symbol id="bi-pin-angle" viewBox="0 0 16 16" fill="currentColor"><path d="M9.828.722a.5.5 0 0 1 .354.146l4.95 4.95a.5.5 0 0 1 0 .707c-.48.48-1.072.588-1.503.588-.177 0-.335-.018-.46-.039l-3.134 3.134a6 6 0 0 1 .16 1.013c.046.702-.032 1.687-.72 2.375a.5.5 0 0 1-.707 0l-2.829-2.828-3.182 3.182c-.195.195-1.219.902-1.414.707s.512-1.22.707-1.414l3.182-3.182-2.828-2.829a.5.5 0 0 1 0-.707c.688-.688 1.673-.767 2.375-.72a6 6 0 0 1 1.013.16l3.134-3.133a3 3 0 0 1-.04-.461c0-.43.108-1.022.589-1.503a.5.5 0 0 1 .353-.146m.122 2.112v-.002zm0-.002v.002a.5.5 0 0 1-.122.51L6.293 6.878a.5.5 0 0 1-.511.12H5.78l-.014-.004a5 5 0 0 0-.288-.076 5 5 0 0 0-.765-.116c-.422-.028-.836.008-1.175.15l5.51 5.509c.141-.34.177-.753.149-1.175a5 5 0 0 0-.192-1.054l-.004-.013v-.001a.5.5 0 0 1 .12-.512l3.536-3.535a.5.5 0 0 1 .532-.115l.096.022c.087.017.208.034.344.034q.172.002.343-.04L9.927 2.028q-.042.172-.04.343a1.8 1.8 0 0 0 .062.46z"/></symbol>
+  <symbol id="bi-plus-lg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></symbol>
+  <symbol id="bi-search" viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></symbol>
+  <symbol id="bi-upload" viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+  <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></symbol>
+  <symbol id="bi-x-circle-fill" viewBox="0 0 16 16" fill="currentColor"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"/></symbol>
+  <symbol id="bi-x-lg" viewBox="0 0 16 16" fill="currentColor"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></symbol>
+  <symbol id="bi-zoom-in" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/>
+  <path d="M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z"/>
+  <path fill-rule="evenodd" d="M6.5 3a.5.5 0 0 1 .5.5V6h2.5a.5.5 0 0 1 0 1H7v2.5a.5.5 0 0 1-1 0V7H3.5a.5.5 0 0 1 0-1H6V3.5a.5.5 0 0 1 .5-.5"/></symbol>
+  <symbol id="bi-zoom-out" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/>
+  <path d="M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z"/>
+  <path fill-rule="evenodd" d="M3 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"/></symbol>
+</svg>
+
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="#find" onclick="event.preventDefault();goHome()">
-        <!-- Drop custom logo here: <img src="img/logo.svg" height="24" alt="" /> -->
-        <span>DarkEpi</span>
+        <img src="img/logo.svg" width="28" height="28" alt="" />
+        <span class="wordmark-text">
+          <span class="wordmark-title">DarkEpi</span>
+          <span class="wordmark-sub">Dark-Genome Epitope &amp; Safety Atlas</span>
+        </span>
       </a>
+
+      <div class="hdr-search">
+        <svg class="bi" width="14" height="14" aria-hidden="true"><use href="#bi-search"></use></svg>
+        <input id="f-q" type="text" autocomplete="off" placeholder="Gene, peptide, cancer, or HLA" oninput="if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind();" />
+        <button class="hdr-search-btn" onclick="if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind();">Search</button>
+      </div>
+
       <nav class="nav" aria-label="Primary navigation">
         <button class="nav-btn active" data-tab="find">Find Epitopes</button>
         <button class="nav-btn" data-tab="screen">Screen a Sequence</button>
-        <button class="nav-btn" data-tab="models">Cell Lines, Coverage &amp; Exports</button>
+        <button class="nav-btn" data-tab="models">Cell Lines &amp; Coverage</button>
         <span class="nav-sep"></span>
         <a class="nav-ext" href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a>
       </nav>
     </div>
   </header>
 
-  <main class="main">
-    <!-- TAB 1: FIND EPITOPES (PRIMARY DISCOVERY VIEW) -->
+  <main>
+    <!-- TAB 1: FIND EPITOPES (UNBOXED LEFT-RAIL PORTAL) -->
     <section id="tab-find" class="tab-panel active">
-      <div class="page-head">
-        <h1>Find dark-genome epitopes</h1>
-        <p>
-          Browse candidate peptides or compare targets at the gene level with GRCh38 and CHM13 coordinates, UniProt references, parent ORF sequences, and ancestry carrier frequencies across cancers, induction triggers, and HLA alleles.
-        </p>
-      </div>
-
-      <div class="toolbar">
-        <div class="toolbar-row" style="grid-template-columns:1.6fr 1.1fr 1.05fr auto auto;">
-          <input id="f-q" type="text" placeholder="Gene, peptide, cancer, or HLA" oninput="epPage=1;renderFind()" />
-          <select id="f-tissue" onchange="epPage=1;renderFind()">
-            <option value="">Any cancer / tissue</option>
-          </select>
-          <select id="f-hla" onchange="epPage=1;renderFind()">
-            <option value="">Any HLA allele</option>
-          </select>
-          <button class="btn btn-sm" id="btn-hla-drawer" onclick="togglePatientHlaDrawer()">Match Patient HLA</button>
-          <button class="btn btn-sm" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;">Reset filters</button>
-        </div>
-
-        <div id="patient-hla-drawer" class="hla-drawer" style="display:none;">
-          <input id="patient-hla-input" type="text" placeholder="A*02:01, B*07:02, C*07:02" onkeydown="if(event.key==='Enter') applyPatientHla()" />
-          <button class="btn btn-primary btn-sm" onclick="applyPatientHla()">Apply HLA genotype</button>
-          <button class="btn btn-sm" onclick="loadExampleHla()">Example 6-allele typing</button>
-          <button class="btn btn-sm" onclick="clearCellHlaFilter()">Clear</button>
-        </div>
-
-        <div class="filter-matrix" aria-label="Multi-select filters">
-          <div class="fgroup">
-            <span class="fgroup-lbl">Evidence</span>
-            <label class="fbox"><input type="checkbox" class="f-ev-box" value="Mass spec confirmed" checked onchange="epPage=1;renderFind()" /> Mass spec</label>
-            <label class="fbox"><input type="checkbox" class="f-ev-box" value="Ribo-seq / polysome" checked onchange="epPage=1;renderFind()" /> Ribo-seq / polysome</label>
-            <label class="fbox"><input type="checkbox" class="f-ev-box" value="Internal transcription (predicted ORF)" checked onchange="epPage=1;renderFind()" /> Internal transcription</label>
+      <div class="portal-layout">
+        <aside class="facet-rail" aria-label="Epitope filters">
+          <div class="rail-select-grp">
+            <label for="f-tissue">Cancer / tissue</label>
+            <select id="f-tissue" onchange="epPage=1;renderFind()">
+              <option value="">Any cancer / tissue</option>
+            </select>
           </div>
-          <div class="fgroup">
-            <span class="fgroup-lbl">Safety</span>
-            <label class="fbox"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="epPage=1;renderFind()" /> Safe</label>
-            <label class="fbox"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="epPage=1;renderFind()" /> Check normal tissue</label>
-            <label class="fbox"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="epPage=1;renderFind()" /> Avoid</label>
+
+          <div class="rail-select-grp">
+            <label for="f-hla">HLA allele</label>
+            <select id="f-hla" onchange="epPage=1;renderFind()">
+              <option value="">Any HLA allele</option>
+            </select>
           </div>
-          <div class="fgroup">
-            <span class="fgroup-lbl">Trigger</span>
-            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Tumor-expressed" checked onchange="epPage=1;renderFind()" /> Tumor</label>
-            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Radiation-induced" checked onchange="epPage=1;renderFind()" /> Radiation</label>
-            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Epigenetic / Drug" checked onchange="epPage=1;renderFind()" /> Drug / Epi</label>
-            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Population variant" checked onchange="epPage=1;renderFind()" /> Pop. variant</label>
+
+          <button class="rail-btn" id="btn-hla-drawer" onclick="togglePatientHlaDrawer()">
+            <svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-funnel"></use></svg>
+            Match patient HLA alleles
+          </button>
+
+          <div id="patient-hla-drawer" class="hla-drawer" style="display:none;">
+            <input id="patient-hla-input" type="text" placeholder="A*02:01, B*07:02, C*07:02" onkeydown="if(event.key==='Enter') applyPatientHla()" />
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="applyPatientHla()">Apply</button>
+              <button class="btn btn-sm" onclick="loadExampleHla()">Example 6-allele</button>
+              <button class="btn btn-sm" onclick="clearCellHlaFilter()">Clear</button>
+            </div>
           </div>
-          <div class="fgroup">
-            <span class="fgroup-lbl">Class</span>
-            <label class="fbox"><input type="checkbox" class="f-cls-box" value="HERV / TE" checked onchange="epPage=1;renderFind()" /> HERV / TE</label>
-            <label class="fbox"><input type="checkbox" class="f-cls-box" value="Non-canonical ORF" checked onchange="epPage=1;renderFind()" /> Non-canonical ORF</label>
+
+          <button class="btn btn-sm" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;width:100%;justify-content:center;">
+            <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-counterclockwise"></use></svg>
+            Reset all filters
+          </button>
+
+          <div class="facet-group">
+            <div class="facet-head">
+              <span class="facet-title">Translation evidence</span>
+              <label class="facet-all"><input type="checkbox" id="f-ev-all" checked onchange="toggleDarkEpiGroup('.f-ev-box', this.checked)" /> All</label>
+            </div>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Mass spec confirmed" checked onchange="onDarkEpiFacetChange()" /> Mass spec (HLA-I)</span><span class="facet-cnt" id="cnt-ev-ms"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Ribo-seq / polysome" checked onchange="onDarkEpiFacetChange()" /> Ribo-seq / polysome</span><span class="facet-cnt" id="cnt-ev-ribo"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Internal transcription (predicted ORF)" checked onchange="onDarkEpiFacetChange()" /> Internal transcription</span><span class="facet-cnt" id="cnt-ev-int"></span></label>
           </div>
-        </div>
-      </div>
 
-      <div class="filter-strip">
-        <div class="seg-group" id="view-seg">
-          <button class="seg-btn active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
-          <button class="seg-btn" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
-          <button class="seg-btn" data-view="cancers" onclick="setFindView('cancers')">By Cancer Type</button>
-        </div>
-        <div class="strip-right">
-          <span id="ep-count"></span>
-          <button class="btn btn-sm" onclick="exportCurrentFind('tsv')">TSV</button>
-          <button class="btn btn-sm" onclick="exportCurrentFind('csv')">CSV</button>
-          <button class="btn btn-sm" onclick="exportCurrentFind('bed')">BED6</button>
-          <button class="btn btn-sm" onclick="exportCurrentFind('fasta')">FASTA</button>
-        </div>
-      </div>
+          <div class="facet-group">
+            <div class="facet-head">
+              <span class="facet-title">Normal-tissue safety</span>
+              <label class="facet-all"><input type="checkbox" id="f-saf-all" checked onchange="toggleDarkEpiGroup('.f-saf-box', this.checked)" /> All</label>
+            </div>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="onDarkEpiFacetChange()" /> Safe</span><span class="facet-cnt" id="cnt-saf-Safe"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="onDarkEpiFacetChange()" /> Check normal tissue</span><span class="facet-cnt" id="cnt-saf-Caution"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="onDarkEpiFacetChange()" /> Avoid</span><span class="facet-cnt" id="cnt-saf-Avoid"></span></label>
+          </div>
 
-      <!-- Active cell-line HLA filter banner (shown only when jumping from Cell Lines tab) -->
-      <div id="cell-hla-banner" class="panel-bar" style="display:none;"></div>
+          <div class="facet-group">
+            <div class="facet-head">
+              <span class="facet-title">Expression trigger</span>
+              <label class="facet-all"><input type="checkbox" id="f-trig-all" checked onchange="toggleDarkEpiGroup('.f-trig-box', this.checked)" /> All</label>
+            </div>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Tumor-expressed" checked onchange="onDarkEpiFacetChange()" /> Tumor-expressed</span><span class="facet-cnt" id="cnt-trig-tumor"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Radiation-induced" checked onchange="onDarkEpiFacetChange()" /> Radiation-induced</span><span class="facet-cnt" id="cnt-trig-rt"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Epigenetic / Drug" checked onchange="onDarkEpiFacetChange()" /> Drug / Epigenetic</span><span class="facet-cnt" id="cnt-trig-epi"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Population variant" checked onchange="onDarkEpiFacetChange()" /> Population variant</span><span class="facet-cnt" id="cnt-trig-pop"></span></label>
+          </div>
 
-      <!-- Multi-epitope Panel Shortlist Bar (hidden until >=1 epitope selected) -->
-      <div id="panel-bar" class="panel-bar" style="display:none;">
-        <div id="panel-bar-info"></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="openPanelCoverage()">Coverage &amp; cell lines</button>
-          <button class="btn btn-sm" onclick="exportPanelSynthesis('tsv')">Synthesis TSV</button>
-          <button class="btn btn-sm" onclick="exportPanelSynthesis('csv')">Excel CSV</button>
-          <button class="btn btn-sm" onclick="clearPanel()">Clear</button>
-        </div>
-      </div>
+          <div class="facet-group">
+            <div class="facet-head">
+              <span class="facet-title">Source class</span>
+              <label class="facet-all"><input type="checkbox" id="f-cls-all" checked onchange="toggleDarkEpiGroup('.f-cls-box', this.checked)" /> All</label>
+            </div>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-cls-box" value="HERV / TE" checked onchange="onDarkEpiFacetChange()" /> HERV / Retroelement</span><span class="facet-cnt" id="cnt-cls-herv"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-cls-box" value="Non-canonical ORF" checked onchange="onDarkEpiFacetChange()" /> Non-canonical ORF</span><span class="facet-cnt" id="cnt-cls-ncorf"></span></label>
+          </div>
+        </aside>
 
-      <!-- View A: Flat Epitope Table -->
-      <div id="view-epitopes">
-        <div class="table-surface">
-          <table>
-            <thead id="ep-thead">
-              <tr>
-                <th class="sortable" data-sort="pep" onclick="toggleSort('ep','pep')">Epitope &amp; HLA<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene &amp; Locus<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Tissue &amp; Induction<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Cell Lines<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="safety" onclick="toggleSort('ep','safety')">Safety &amp; Donors<span class="sort-ico"></span></th>
-                <th style="width:68px;text-align:right;">Panel</th>
-              </tr>
-            </thead>
-            <tbody id="ep-tbody"></tbody>
-          </table>
-        </div>
-        <div class="pager" id="ep-pager"></div>
-      </div>
+        <div class="portal-main">
+          <div class="ctx-strip">
+            <div class="ctx-top">
+              <div>
+                <h1>Dark-Genome Epitope Catalog</h1>
+                <p class="ctx-sub">HLA-I candidate peptides with GRCh38 + T2T-CHM13 coordinates, UniProt references, parent ORF sequences &amp; ancestry carrier frequencies.</p>
+              </div>
+              <div class="export-bar">
+                <button class="btn btn-sm" onclick="exportCurrentFind('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> TSV</button>
+                <button class="btn btn-sm" onclick="exportCurrentFind('csv')">CSV</button>
+                <button class="btn btn-sm" onclick="exportCurrentFind('bed')">BED6</button>
+                <button class="btn btn-sm" onclick="exportCurrentFind('fasta')">FASTA</button>
+              </div>
+            </div>
 
-      <!-- View B: Grouped By Target / Gene -->
-      <div id="view-targets" style="display:none;">
-        <div class="table-surface">
-          <table>
-            <thead id="tgt-thead">
-              <tr>
-                <th class="sortable" data-sort="gene" onclick="toggleSort('tgt','gene')">Target / Gene &amp; Locus<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="tissue" onclick="toggleSort('tgt','tissue')">Cancer &amp; Trigger<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="evidence" onclick="toggleSort('tgt','evidence')">Top Evidence<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="safe" onclick="toggleSort('tgt','safe')">Epitopes &amp; Safety<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="donors" onclick="toggleSort('tgt','donors')">HLA Breadth &amp; Donors<span class="sort-ico"></span></th>
-              </tr>
-            </thead>
-            <tbody id="tgt-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+            <div class="view-tabs" id="view-seg">
+              <button class="view-tab active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
+              <button class="view-tab" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
+              <button class="view-tab" data-view="cancers" onclick="setFindView('cancers')">By Cancer Type</button>
+              <span class="view-tab-right"><strong id="ep-count" style="color:var(--ink);"></strong></span>
+            </div>
+          </div>
 
-      <!-- View C: Grouped By Cancer Type -->
-      <div id="view-cancers" style="display:none;">
-        <div class="table-surface">
-          <table>
-            <thead id="can-thead">
-              <tr>
-                <th class="sortable" data-sort="tissue" onclick="toggleSort('can','tissue')">Cancer / Tissue<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="safe" onclick="toggleSort('can','safe')">Safe Epitopes<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="targets" onclick="toggleSort('can','targets')">Distinct Targets<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="topPct" onclick="toggleSort('can','topPct')">Top Target &amp; Prevalence<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="hlas" onclick="toggleSort('can','hlas')">HLA Breadth &amp; Triggers<span class="sort-ico"></span></th>
-              </tr>
-            </thead>
-            <tbody id="can-tbody"></tbody>
-          </table>
+          <div id="cell-hla-banner" class="panel-bar" style="display:none;"></div>
+
+          <div id="panel-bar" class="panel-bar" style="display:none;">
+            <div id="panel-bar-info"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openPanelCoverage()">Coverage &amp; cell lines</button>
+              <button class="btn btn-sm" onclick="exportPanelSynthesis('tsv')">Synthesis TSV</button>
+              <button class="btn btn-sm" onclick="exportPanelSynthesis('csv')">Excel CSV</button>
+              <button class="btn btn-sm" onclick="clearPanel()">Clear</button>
+            </div>
+          </div>
+
+          <!-- View A: Flat Epitope Table -->
+          <div id="view-epitopes">
+            <div class="table-wrap">
+              <table>
+                <thead id="ep-thead">
+                  <tr>
+                    <th class="sortable" data-sort="pep" onclick="toggleSort('ep','pep')">Epitope &amp; HLA<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene &amp; Locus<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Cancer % &amp; Trigger<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Cell Lines<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="safety" onclick="toggleSort('ep','safety')">Safety &amp; Donors<span class="sort-ico"></span></th>
+                    <th style="width:74px;text-align:right;">Panel</th>
+                  </tr>
+                </thead>
+                <tbody id="ep-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="ep-pager"></div>
+          </div>
+
+          <!-- View B: Grouped By Target / Gene -->
+          <div id="view-targets" style="display:none;">
+            <div class="table-wrap">
+              <table>
+                <thead id="tgt-thead">
+                  <tr>
+                    <th class="sortable" data-sort="gene" onclick="toggleSort('tgt','gene')">Target / Gene &amp; Locus<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="tissue" onclick="toggleSort('tgt','tissue')">Cancer &amp; Trigger<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="evidence" onclick="toggleSort('tgt','evidence')">Top Evidence<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="safe" onclick="toggleSort('tgt','safe')">Epitopes &amp; Safety<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="donors" onclick="toggleSort('tgt','donors')">HLA Breadth &amp; Donors<span class="sort-ico"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="tgt-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- View C: Grouped By Cancer Type -->
+          <div id="view-cancers" style="display:none;">
+            <div class="table-wrap">
+              <table>
+                <thead id="can-thead">
+                  <tr>
+                    <th class="sortable" data-sort="tissue" onclick="toggleSort('can','tissue')">Cancer / Tissue<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="safe" onclick="toggleSort('can','safe')">Safe Epitopes<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="targets" onclick="toggleSort('can','targets')">Distinct Targets<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="topPct" onclick="toggleSort('can','topPct')">Top Target &amp; Prevalence<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="hlas" onclick="toggleSort('can','hlas')">HLA Breadth &amp; Triggers<span class="sort-ico"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="can-tbody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: SCREEN YOUR OWN SEQUENCE -->
     <section id="tab-screen" class="tab-panel">
-      <div class="page-head">
+      <div class="page-full">
         <h1>Screen your own peptides or ORFs</h1>
-        <p>
-          Upload a peptide table or multi-FASTA, or paste sequences below, to screen against 20,429 human proteins with I/L equivalence, separate anchor from TCR-facing mismatches, flag vital-organ hits, and check DarkEpi overlap.
-        </p>
-      </div>
+        <p class="lead">Upload a peptide table or multi-FASTA, or paste sequences below, to screen against 20,429 human proteins with I/L equivalence, separate anchor from TCR-facing mismatches, flag vital-organ hits, and check DarkEpi overlap.</p>
 
-      <div class="panel-box">
-        <div id="pep-dropzone" class="upload-bar">
-          <span>Drop a <code>.fasta</code>, <code>.fa</code>, <code>.txt</code>, <code>.tsv</code>, or <code>.csv</code> file here · runs locally in your browser</span>
-          <label class="btn btn-sm" style="margin:0;">
-            Choose file
-            <input id="pep-file" type="file" accept=".fasta,.fa,.faa,.txt,.tsv,.csv" style="display:none;" onchange="handlePepFile(this.files[0])" />
-          </label>
-        </div>
+        <div class="flat-sec">
+          <div id="pep-dropzone" class="upload-bar">
+            <span>Drop a <code>.fasta</code>, <code>.fa</code>, <code>.txt</code>, <code>.tsv</code>, or <code>.csv</code> file here &middot; runs locally in your browser</span>
+            <label class="btn btn-sm" style="margin:0;">
+              <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-upload"></use></svg> Choose file
+              <input id="pep-file" type="file" accept=".fasta,.fa,.faa,.txt,.tsv,.csv" style="display:none;" onchange="handlePepFile(this.files[0])" />
+            </label>
+          </div>
 
-        <div class="examples">
-          <span>Try an example:</span>
-          <button onclick="loadDemo('linc00520')">LINC00520 peptides</button>
-          <button onclick="loadDemo('ervv2')">Radiation-induced ERVV-2 epitopes</button>
-          <button onclick="loadDemo('rp4_orf')">RP4-718J7.4 full 120 aa fusion ORF</button>
-        </div>
+          <div class="examples">
+            <span>Try an example:</span>
+            <button onclick="loadDemo('linc00520')">LINC00520 peptides</button>
+            <button onclick="loadDemo('ervv2')">Radiation-induced ERVV-2 epitopes</button>
+            <button onclick="loadDemo('rp4_orf')">RP4-718J7.4 full 120 aa fusion ORF</button>
+          </div>
 
-        <textarea id="pep-input" class="pep-box" placeholder="Paste peptides (one per line) or FASTA sequences"></textarea>
+          <textarea id="pep-input" class="pep-box" placeholder="Paste peptides (one per line) or FASTA sequences"></textarea>
 
-        <div class="actions-row">
-          <button class="btn btn-primary" id="btn-run-screen" onclick="runLiveScreen()">Screen peptides</button>
-          <label><input id="opt-tile" type="checkbox" checked /> Tile proteins as
-            <select id="opt-tile-len" style="padding:4px 7px;border:1px solid var(--line-strong);border-radius:5px;background:#fff;font-size:12.5px;">
-              <option value="9">9-mers</option>
-              <option value="8">8-mers</option>
-              <option value="10">10-mers</option>
-              <option value="11">11-mers</option>
-              <option value="8-11">8–11-mers</option>
-            </select>
-          </label>
-          <button class="btn btn-sm" onclick="exportScreen('tsv')">Export TSV</button>
-          <button class="btn btn-sm" onclick="exportScreen('csv')">Excel CSV</button>
-          <span id="screen-meta" class="note-line"></span>
-        </div>
-      </div>
-
-      <div id="screen-results" style="display:none;">
-        <div class="sec-head">
-          <h2 id="screen-heading">Screening results</h2>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span class="note-line">Click any row for all top normal matches &amp; alignment</span>
-            <select id="res-filter" onchange="renderScreenTable()" style="padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;font-size:13px;background:#fff;">
-              <option value="">Show all</option>
-              <option value="FLAGGED">Show flagged matches only</option>
-              <option value="SAFE">Show clean only</option>
-            </select>
+          <div class="actions-row">
+            <button class="btn btn-primary" id="btn-run-screen" onclick="runLiveScreen()">Screen peptides</button>
+            <label><input id="opt-tile" type="checkbox" checked /> Tile proteins as
+              <select id="opt-tile-len" style="padding:4px 7px;border:1px solid var(--line);border-radius:2px;background:#ffffff;font-size:12.5px;">
+                <option value="9">9-mers</option>
+                <option value="8">8-mers</option>
+                <option value="10">10-mers</option>
+                <option value="11">11-mers</option>
+                <option value="8-11">8–11-mers</option>
+              </select>
+            </label>
+            <button class="btn btn-sm" onclick="exportScreen('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
+            <button class="btn btn-sm" onclick="exportScreen('csv')">Excel CSV</button>
+            <span id="screen-meta" class="note-line"></span>
           </div>
         </div>
-        <div id="screen-summary-pills" class="summary-pills"></div>
-        <div class="table-surface">
-          <table>
-            <thead id="screen-thead">
-              <tr>
-                <th class="sortable" data-sort="pep" onclick="toggleSort('screen','pep')">Peptide &amp; Source<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="assess" onclick="toggleSort('screen','assess')">Assessment &amp; TCR Risk<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="match" onclick="toggleSort('screen','match')">Closest Normal Human Match<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="organ" onclick="toggleSort('screen','organ')">Normal Organ Expression<span class="sort-ico"></span></th>
-              </tr>
-            </thead>
-            <tbody id="screen-tbody"></tbody>
-          </table>
+
+        <div id="screen-results" style="display:none;">
+          <div class="sec-head">
+            <h2 id="screen-heading">Screening results</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="note-line">Click any row for all top normal matches &amp; alignment</span>
+              <select id="res-filter" onchange="renderScreenTable()" style="padding:5px 8px;border:1px solid var(--line);border-radius:2px;font-size:12.5px;background:#ffffff;">
+                <option value="">Show all</option>
+                <option value="FLAGGED">Show flagged matches only</option>
+                <option value="SAFE">Show clean only</option>
+              </select>
+            </div>
+          </div>
+          <div id="screen-summary-pills" class="summary-pills"></div>
+          <div class="table-wrap">
+            <table>
+              <thead id="screen-thead">
+                <tr>
+                  <th class="sortable" data-sort="pep" onclick="toggleSort('screen','pep')">Peptide &amp; Source<span class="sort-ico"></span></th>
+                  <th class="sortable" data-sort="assess" onclick="toggleSort('screen','assess')">Assessment &amp; TCR Risk<span class="sort-ico"></span></th>
+                  <th class="sortable" data-sort="match" onclick="toggleSort('screen','match')">Closest Normal Human Match<span class="sort-ico"></span></th>
+                  <th class="sortable" data-sort="organ" onclick="toggleSort('screen','organ')">Normal Organ Expression<span class="sort-ico"></span></th>
+                </tr>
+              </thead>
+              <tbody id="screen-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: CELL LINES, COVERAGE & CURATED EXPORT TABLES -->
     <section id="tab-models" class="tab-panel">
-      <div class="page-head">
+      <div class="page-full">
         <h1>Cell lines, coverage &amp; export tables</h1>
-        <p>
-          Estimate ancestry-aware patient coverage for any target or custom multi-epitope panel, match epitopes to HLA-typed cell lines in culture, and export publication- and Excel-ready tables with coordinates and UniProt references.
-        </p>
-      </div>
+        <p class="lead">Estimate ancestry-aware patient coverage for any target or custom multi-epitope panel, match epitopes to HLA-typed cell lines in culture, and export publication- and Excel-ready tables with coordinates and UniProt references.</p>
 
-      <div class="sec-head">
-        <h2>Patient population coverage</h2>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <span class="note-line">Diploid ORF carrier &times; presenting HLA-I prevalence</span>
-          <button class="btn btn-sm" onclick="exportCoverage('tsv')">Export TSV</button>
-          <button class="btn btn-sm" onclick="exportCoverage('csv')">CSV</button>
+        <div class="sec-head">
+          <h2>Patient population coverage</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="note-line">Diploid ORF carrier &times; presenting HLA-I prevalence</span>
+            <button class="btn btn-sm" onclick="exportCoverage('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
+            <button class="btn btn-sm" onclick="exportCoverage('csv')">CSV</button>
+          </div>
         </div>
-      </div>
-      <div class="panel-box">
-        <div class="two-col">
-          <div>
-            <label style="display:block;font-size:12.5px;color:var(--faint);margin-bottom:5px;">Target or custom panel</label>
-            <select id="cov-preset" class="ctrl-input" onchange="applyCovPreset()" style="margin-bottom:16px;"></select>
+        <div class="flat-sec" style="border-top:none;">
+          <div class="two-col">
+            <div>
+              <label style="display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px;">Target or custom panel</label>
+              <select id="cov-preset" class="ctrl-input" onchange="applyCovPreset()" style="margin-bottom:14px;"></select>
 
-            <div id="cov-single-controls">
-              <div style="font-size:12.5px;color:var(--faint);margin-bottom:6px;">Intact ORF frequency by ancestry (%)</div>
-              <div class="pop-grid">
-                <label>AFR<input id="cov-afr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                <label>AMR<input id="cov-amr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                <label>EAS<input id="cov-eas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                <label>EUR<input id="cov-eur" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                <label>SAS<input id="cov-sas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+              <div id="cov-single-controls">
+                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Intact ORF frequency by ancestry (%)</div>
+                <div class="pop-grid">
+                  <label>AFR<input id="cov-afr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+                  <label>AMR<input id="cov-amr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+                  <label>EAS<input id="cov-eas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+                  <label>EUR<input id="cov-eur" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+                  <label>SAS<input id="cov-sas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+                </div>
+
+                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Presenting HLA-I alleles</div>
+                <div id="hla-checkboxes" class="hla-grid"></div>
               </div>
 
-              <div style="font-size:12.5px;color:var(--faint);margin-bottom:6px;">Presenting HLA-I alleles</div>
-              <div id="hla-checkboxes" class="hla-grid"></div>
+              <div id="cov-panel-list" style="display:none;"></div>
             </div>
 
-            <div id="cov-panel-list" style="display:none;"></div>
-          </div>
-
-          <div>
-            <div id="cov-headline" class="cov-headline"></div>
-            <div id="cov-chart"></div>
-            <p id="cov-note" class="note-line" style="margin-top:10px;line-height:1.55;"></p>
+            <div>
+              <div id="cov-headline" class="cov-headline"></div>
+              <div id="cov-chart"></div>
+              <p id="cov-note" class="note-line" style="margin-top:10px;line-height:1.55;"></p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Ready-to-Use Curated Export Tables -->
-      <div class="section-gap">
         <div class="sec-head">
           <h2>Ready-to-use candidate epitope &amp; target tables</h2>
           <span class="note-line">Includes GRCh38 + alt-genome/T2T-CHM13 coords, UniProt &amp; Ensembl refs, ancestry frequencies &amp; synthesis notes</span>
         </div>
-        <div class="table-surface">
+        <div class="table-wrap" style="margin-bottom:24px;">
           <table>
             <thead><tr><th>Curated Table</th><th>What It Contains</th><th style="width:265px;">Download</th></tr></thead>
             <tbody>
               <tr>
                 <td><strong>Top safe candidate epitopes (319)</strong></td>
                 <td class="note-line">Clean vs. human proteome; GRCh38 &amp; alt-genome coords, source/off-target UniProt, ancestry reach, %Rank EL &amp; chemistry</td>
-                <td style="white-space:nowrap;">
-                  <button class="btn btn-sm" onclick="exportCurated('safe','tsv')">TSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('safe','csv')">CSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('safe','bed')">BED6</button>
-                  <button class="btn btn-sm" onclick="exportCurated('safe','fasta')">FASTA</button>
-                </td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('safe','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('safe','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('safe','bed')">BED6</button> <button class="btn btn-sm" onclick="exportCurated('safe','fasta')">FASTA</button></td>
               </tr>
               <tr>
                 <td><strong>All 358 curated epitopes</strong></td>
                 <td class="note-line">Complete catalog with off-target UniProt matches, normal-organ risks, coordinates &amp; parent ORF sequences</td>
-                <td style="white-space:nowrap;">
-                  <button class="btn btn-sm" onclick="exportCurated('all','tsv')">TSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('all','csv')">CSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('all','bed')">BED6</button>
-                  <button class="btn btn-sm" onclick="exportCurated('all','fasta')">FASTA</button>
-                </td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('all','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('all','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('all','bed')">BED6</button> <button class="btn btn-sm" onclick="exportCurated('all','fasta')">FASTA</button></td>
               </tr>
               <tr>
                 <td><strong>Target-level summary</strong></td>
                 <td class="note-line">One row per gene/HERV/TE with safe vs. flagged epitope counts, GRCh38/CHM13 coords, UniProt, HLAs &amp; donor reach</td>
-                <td style="white-space:nowrap;">
-                  <button class="btn btn-sm" onclick="exportCurated('targets','tsv')">TSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('targets','csv')">CSV</button>
-                </td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('targets','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('targets','csv')">CSV</button></td>
               </tr>
               <tr>
                 <td><strong>Radiation &amp; drug/epigenetic-inducible epitopes</strong></td>
                 <td class="note-line">RT-induced and DNMTi/HDACi-inducible candidates with coordinates and UniProt refs</td>
-                <td style="white-space:nowrap;">
-                  <button class="btn btn-sm" onclick="exportCurated('inducible','tsv')">TSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('inducible','csv')">CSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('inducible','fasta')">FASTA</button>
-                </td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('inducible','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('inducible','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('inducible','fasta')">FASTA</button></td>
               </tr>
               <tr>
                 <td><strong>HERV &amp; transposon epitopes (106)</strong></td>
                 <td class="note-line">HERV-K113, ERVV-1/2, ERVK-6/7/18/19, ERVMER34-1, LINE-1 &amp; TE-chimeras with UniProt, GRCh38 &amp; T2T-CHM13 refs</td>
-                <td style="white-space:nowrap;">
-                  <button class="btn btn-sm" onclick="exportCurated('herv','tsv')">TSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('herv','csv')">CSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('herv','bed')">BED6</button>
-                </td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('herv','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('herv','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('herv','bed')">BED6</button></td>
               </tr>
               <tr>
                 <td><strong>Population-variant &amp; non-reference ORF epitopes</strong></td>
                 <td class="note-line">Absent or disrupted in GRCh38; AFR/AMR/EAS/EUR/SAS carrier frequencies, HPRC provenance &amp; coordinates</td>
-                <td style="white-space:nowrap;">
-                  <button class="btn btn-sm" onclick="exportCurated('popvar','tsv')">TSV</button>
-                  <button class="btn btn-sm" onclick="exportCurated('popvar','csv')">CSV</button>
-                </td>
+                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('popvar','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('popvar','csv')">CSV</button></td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
 
-      <div class="section-gap">
         <div class="sec-head">
           <h2>HLA-typed cell lines</h2>
           <div style="display:flex;gap:6px;align-items:center;">
             <span id="ccle-count" class="note-line"></span>
-            <button class="btn btn-sm" onclick="exportCcle('tsv')">Export TSV</button>
+            <button class="btn btn-sm" onclick="exportCcle('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
             <button class="btn btn-sm" onclick="exportCcle('csv')">CSV</button>
           </div>
         </div>
-        <div class="toolbar">
-          <div class="toolbar-row" style="grid-template-columns:1fr 1fr 1.1fr auto;">
-            <select id="ccle-orf" onchange="renderCcleTable()"><option value="">All target ORFs</option></select>
-            <input id="ccle-hla-q" type="text" placeholder="HLA allele, e.g. A*02:01" oninput="renderCcleTable()" />
-            <input id="ccle-cell-q" type="text" placeholder="Cell line, e.g. HS294T" oninput="renderCcleTable()" />
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;">
-              <input id="ccle-verified-a" type="checkbox" onchange="renderCcleTable()" /> Verified carriers only
-            </label>
-          </div>
+        <div class="flat-bar" style="border-top:none;">
+          <select id="ccle-orf" onchange="renderCcleTable()"><option value="">All target ORFs</option></select>
+          <input id="ccle-hla-q" type="text" placeholder="HLA allele, e.g. A*02:01" oninput="renderCcleTable()" />
+          <input id="ccle-cell-q" type="text" placeholder="Cell line, e.g. HS294T" oninput="renderCcleTable()" />
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap;">
+            <input id="ccle-verified-a" type="checkbox" onchange="renderCcleTable()" /> Verified carriers only
+          </label>
         </div>
-        <div class="table-surface">
+        <div class="table-wrap" style="margin-bottom:24px;">
           <table>
             <thead id="ccle-thead">
               <tr>
@@ -389,21 +429,17 @@
             <tbody id="ccle-tbody"></tbody>
           </table>
         </div>
-      </div>
 
-      <div class="section-gap">
-        <div class="sec-head">
-          <h2>Local API &amp; data sources</h2>
-        </div>
-        <div class="panel-box two-col">
+        <div class="sec-head"><h2>Local API &amp; data sources</h2></div>
+        <div class="two-col">
           <div>
-            <div style="font-size:12.5px;color:var(--faint);margin-bottom:6px;">Run the local REST API</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Run the local REST API</div>
             <div class="code-block">python3 server/app.py --port 8020
 curl -X POST http://127.0.0.1:8020/api/screen \
   -H "Content-Type: application/json" \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'</div>
           </div>
-          <div style="font-size:13.5px;color:var(--muted);line-height:1.6;">
+          <div style="font-size:13px;color:var(--muted);line-height:1.6;">
             Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes.<br/><br/>
             Worstell D., Coffin Lab (Tufts University), 2026. Open source at <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.
           </div>
@@ -420,18 +456,18 @@ curl -X POST http://127.0.0.1:8020/api/screen \
         <div id="sheet-sub" class="note-line" style="margin-top:3px;"></div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
-        <button class="btn btn-sm" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Export TSV</button>
-        <button class="btn btn-sm" onclick="closeSheet()">Close</button>
+        <button class="btn btn-sm" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
+        <button class="btn btn-sm" onclick="closeSheet()" title="Close"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-x-lg"></use></svg></button>
       </div>
     </div>
     <div class="sheet-body" id="sheet-body"></div>
   </aside>
 
   <footer class="site-footer">
-    <span>DarkEpi · Coffin Lab, Tufts University · MIT / CC-BY 4.0</span>
-    <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
+    <span>DarkEpi &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
+    <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=2.8"></script>
+  <script src="js/app.js?v=3.0"></script>
 </body>
 </html>

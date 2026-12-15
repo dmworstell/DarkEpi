@@ -128,17 +128,48 @@ function parseCancerPcts(cancerSummary) {
   return nonZero.length ? nonZero : out;
 }
 
+function bi(name, sz = 13) {
+  return `<svg class="bi" width="${sz}" height="${sz}" aria-hidden="true"><use href="#bi-${name}"></use></svg>`;
+}
+
 function renderTissueCellHtml(cancerSummary, tissues, trigger) {
   const pcts = parseCancerPcts(cancerSummary);
   if (pcts.length) {
-    const chips = pcts.slice(0, 3).map(p =>
-      `<span class="cancer-chip">${esc(p.name)} <span class="cancer-pct">${p.pct}%</span></span>`
+    const items = pcts.slice(0, 3).map(p =>
+      `<span class="cancer-pair">${esc(p.name)}<span class="cancer-pct">${p.pct}%</span></span>`
     ).join('');
-    return `<div class="cancer-chips">${chips}</div><span class="sub">${esc(trigger)}</span>`;
+    return `<div class="cancer-inline">${items}</div><span class="sub">${esc(trigger)}</span>`;
   }
   const cleanTissues = (tissues || []).filter(t => !/unassigned/i.test(t)).map(shortCancerName);
   const line = cleanTissues.slice(0, 3).join(', ') || 'Multiple tumors';
   return `<span class="cell-primary">${esc(line)}</span><span class="sub">${esc(trigger)}</span>`;
+}
+
+function syncMasterDarkEpi(selector, masterId) {
+  const boxes = [...document.querySelectorAll(selector)];
+  const master = document.getElementById(masterId);
+  if (!master || !boxes.length) return;
+  const n = boxes.filter(b => b.checked).length;
+  master.checked = n === boxes.length;
+  master.indeterminate = n > 0 && n < boxes.length;
+}
+
+function syncDarkEpiMasterBoxes() {
+  syncMasterDarkEpi('.f-ev-box', 'f-ev-all');
+  syncMasterDarkEpi('.f-saf-box', 'f-saf-all');
+  syncMasterDarkEpi('.f-trig-box', 'f-trig-all');
+  syncMasterDarkEpi('.f-cls-box', 'f-cls-all');
+}
+
+function toggleDarkEpiGroup(selector, checked) {
+  document.querySelectorAll(selector).forEach(cb => { cb.checked = checked; });
+  onDarkEpiFacetChange();
+}
+
+function onDarkEpiFacetChange() {
+  syncDarkEpiMasterBoxes();
+  epPage = 1;
+  renderFind();
 }
 
 function resetFindFilters() {
@@ -146,6 +177,7 @@ function resetFindFilters() {
   document.getElementById('f-tissue').value = '';
   document.getElementById('f-hla').value = '';
   document.querySelectorAll('.f-ev-box, .f-saf-box, .f-trig-box, .f-cls-box').forEach(cb => { cb.checked = true; });
+  syncDarkEpiMasterBoxes();
   activeCellHlaFilter = null;
   document.getElementById('cell-hla-banner').style.display = 'none';
   epPage = 1;
@@ -155,7 +187,7 @@ function resetFindFilters() {
 function goHome() {
   closeSheet();
   findView = 'epitopes';
-  document.querySelectorAll('#view-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'epitopes'));
+  document.querySelectorAll('#view-seg .view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === 'epitopes'));
   document.getElementById('view-epitopes').style.display = 'block';
   document.getElementById('view-targets').style.display = 'none';
   document.getElementById('view-cancers').style.display = 'none';
@@ -171,8 +203,8 @@ function updateSortHeaders(tableKey) {
   thead.querySelectorAll('th.sortable').forEach(th => {
     const active = th.dataset.sort === st.col;
     th.classList.toggle('sorted', active);
-    th.classList.toggle('sort-asc', active && st.dir === 1);
-    th.classList.toggle('sort-desc', active && st.dir === -1);
+    const ico = th.querySelector('.sort-ico');
+    if (ico) ico.innerHTML = active ? (st.dir === 1 ? bi('caret-up-fill', 10) : bi('caret-down-fill', 10)) : bi('chevron-expand', 11);
   });
 }
 
@@ -335,11 +367,27 @@ function populateDiscoveryFilters() {
     o.value = h; o.textContent = h;
     hSel.appendChild(o);
   });
+
+  // Live facet counts in left rail
+  const c = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n.toLocaleString(); };
+  c('cnt-ev-ms', APP.epitopes.filter(e => e.evidence === 'Mass spec confirmed').length);
+  c('cnt-ev-ribo', APP.epitopes.filter(e => e.evidence === 'Ribo-seq / polysome').length);
+  c('cnt-ev-int', APP.epitopes.filter(e => e.evidence === 'Internal transcription (predicted ORF)').length);
+  c('cnt-saf-Safe', APP.epitopes.filter(e => e.safety === 'Safe').length);
+  c('cnt-saf-Caution', APP.epitopes.filter(e => e.safety === 'Caution').length);
+  c('cnt-saf-Avoid', APP.epitopes.filter(e => e.safety === 'Avoid').length);
+  c('cnt-trig-tumor', APP.epitopes.filter(e => e.trigger === 'Tumor-expressed').length);
+  c('cnt-trig-rt', APP.epitopes.filter(e => e.trigger === 'Radiation-induced').length);
+  c('cnt-trig-epi', APP.epitopes.filter(e => e.trigger === 'Epigenetic / Drug').length);
+  c('cnt-trig-pop', APP.epitopes.filter(e => e.trigger === 'Population variant').length);
+  c('cnt-cls-herv', APP.epitopes.filter(e => (e.elem_type || 'Non-canonical ORF') === 'HERV / TE').length);
+  c('cnt-cls-ncorf', APP.epitopes.filter(e => (e.elem_type || 'Non-canonical ORF') === 'Non-canonical ORF').length);
+  syncDarkEpiMasterBoxes();
 }
 
 function setFindView(v) {
   findView = v;
-  document.querySelectorAll('#view-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('#view-seg .view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.getElementById('view-epitopes').style.display = v === 'epitopes' ? 'block' : 'none';
   document.getElementById('view-targets').style.display = v === 'targets' ? 'block' : 'none';
   document.getElementById('view-cancers').style.display = v === 'cancers' ? 'block' : 'none';
@@ -395,9 +443,9 @@ function clearCellHlaFilter() {
 }
 
 function safetyHtml(ep) {
-  if (ep.safety === 'Safe') return `<span class="status"><span class="dot dot-ok"></span>Safe</span>`;
-  if (ep.safety === 'Caution') return `<span class="status"><span class="dot dot-warn"></span>Check normal tissue</span>`;
-  return `<span class="status"><span class="dot dot-danger"></span>Avoid</span>`;
+  if (ep.safety === 'Safe') return `<span class="status st-ok">${bi('check-circle-fill', 12)} Safe</span>`;
+  if (ep.safety === 'Caution') return `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} Check normal tissue</span>`;
+  return `<span class="status st-danger">${bi('x-circle-fill', 12)} Avoid</span>`;
 }
 
 function getFilteredEpitopes() {
@@ -499,7 +547,7 @@ function renderEpitopes() {
         <span class="sub">${esc(e.pop_note)}</span>
       </td>
       <td style="text-align:right;vertical-align:middle;">
-        <button class="panel-toggle ${inPanel ? 'added' : ''}" onclick="event.stopPropagation();togglePanelPep('${esc(e.pep)}')">${inPanel ? 'Added' : '+ Add'}</button>
+        <button class="panel-toggle ${inPanel ? 'added' : ''}" onclick="event.stopPropagation();togglePanelPep('${esc(e.pep)}')">${inPanel ? bi('check2', 11) + ' Added' : bi('plus-lg', 11) + ' Add'}</button>
       </td>
     `;
     tr.onclick = () => openEpitopeSheet(e);
@@ -1044,9 +1092,9 @@ function renderOrfEpitopeMapSvg(e) {
       <span class="note-line"><strong>${esc(e.gene)}</strong> · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'}</span>
       <div style="display:flex;align-items:center;gap:4px;">
         <span id="orf-map-range-lbl" class="note-line mono">aa 1–${orfLen}</span>
-        <button class="btn btn-sm" style="padding:1px 7px;" onclick="zoomOrfMap(0.5)" title="Zoom in">+</button>
-        <button class="btn btn-sm" style="padding:1px 7px;" onclick="zoomOrfMap(2)" title="Zoom out">&minus;</button>
-        <button class="btn btn-sm" style="padding:1px 7px;" onclick="resetOrfMap()" title="Reset">Reset</button>
+        <button class="btn btn-sm" style="padding:3px 6px;" onclick="zoomOrfMap(0.5)" title="Zoom in">${bi('zoom-in', 12)}</button>
+        <button class="btn btn-sm" style="padding:3px 6px;" onclick="zoomOrfMap(2)" title="Zoom out">${bi('zoom-out', 12)}</button>
+        <button class="btn btn-sm" style="padding:3px 7px;" onclick="resetOrfMap()" title="Reset">${bi('arrow-counterclockwise', 12)} Reset</button>
       </div>
     </div>
     <div id="orf-map-svg-host"></div>
@@ -1113,9 +1161,9 @@ function openEpitopeSheet(e) {
       ${orfMapSvg}
       ${e.orf_seq ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(e.orf)}|${esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-        ${e.orf_seq ? `<button class="btn btn-sm" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">Copy ORF AA (${e.orf_seq.length} aa)</button>
-          <button class="btn btn-sm" onclick="dlFile('${esc(e.gene.replace(/[^A-Za-z0-9._-]+/g,'_'))}_ORF.faa','>${esc(e.gene)}|${esc(e.chrom)}:${e.start_hg38}-${e.end_hg38}|${esc(e.source_uniprot || 'novel')}\\n'+currentSheetEp.orf_seq+'\\n','text/plain')">Download AA (.faa)</button>` : ''}
-        ${hasHg38 ? `<button class="btn btn-sm" onclick="fetchParentOrfDna()">Fetch ${e.exons && e.exons.length ? 'spliced CDS DNA' : 'GRCh38 DNA'} (.fna)</button>` : ''}
+        ${e.orf_seq ? `<button class="btn btn-sm" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">${bi('clipboard', 12)} Copy ORF AA (${e.orf_seq.length} aa)</button>
+          <button class="btn btn-sm" onclick="dlFile('${esc(e.gene.replace(/[^A-Za-z0-9._-]+/g,'_'))}_ORF.faa','>${esc(e.gene)}|${esc(e.chrom)}:${e.start_hg38}-${e.end_hg38}|${esc(e.source_uniprot || 'novel')}\\n'+currentSheetEp.orf_seq+'\\n','text/plain')">${bi('download', 12)} Download AA (.faa)</button>` : ''}
+        ${hasHg38 ? `<button class="btn btn-sm" onclick="fetchParentOrfDna()">${bi('download', 12)} Fetch ${e.exons && e.exons.length ? 'spliced CDS DNA' : 'GRCh38 DNA'} (.fna)</button>` : ''}
       </div>
       <div id="orf-dna-box" style="display:none;margin-top:10px;"></div>
     </div>` : '';
