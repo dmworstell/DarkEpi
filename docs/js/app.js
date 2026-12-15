@@ -1119,11 +1119,12 @@ function renderOrfEpitopeMapSvg(e) {
   return `<div id="orf-map-card" class="svg-card" title="Scroll wheel to zoom · drag to pan">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
       <span class="note-line"><strong>${esc(e.gene)}</strong> · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'}</span>
-      <div style="display:flex;align-items:center;gap:4px;">
+      <div class="link-bar">
         <span id="orf-map-range-lbl" class="note-line mono">aa 1–${orfLen}</span>
-        <button class="btn btn-sm" style="padding:3px 6px;" onclick="zoomOrfMap(0.5)" title="Zoom in">${bi('zoom-in', 12)}</button>
-        <button class="btn btn-sm" style="padding:3px 6px;" onclick="zoomOrfMap(2)" title="Zoom out">${bi('zoom-out', 12)}</button>
-        <button class="btn btn-sm" style="padding:3px 7px;" onclick="resetOrfMap()" title="Reset">${bi('arrow-counterclockwise', 12)} Reset</button>
+        <span class="sep-dot">&middot;</span>
+        <button class="act-link" onclick="zoomOrfMap(0.5)">Zoom in</button><span class="sep-dot">&middot;</span>
+        <button class="act-link" onclick="zoomOrfMap(2)">Zoom out</button><span class="sep-dot">&middot;</span>
+        <button class="act-link" onclick="resetOrfMap()">Reset</button>
       </div>
     </div>
     <div id="orf-map-svg-host"></div>
@@ -1189,10 +1190,11 @@ function openEpitopeSheet(e) {
       <h4>Parent ORF epitope map &amp; sequences</h4>
       ${orfMapSvg}
       ${e.orf_seq ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(e.orf)}|${esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-        ${e.orf_seq ? `<button class="btn btn-sm" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">${bi('clipboard', 12)} Copy ORF AA (${e.orf_seq.length} aa)</button>
-          <button class="btn btn-sm" onclick="dlFile('${esc(e.gene.replace(/[^A-Za-z0-9._-]+/g,'_'))}_ORF.faa','>${esc(e.gene)}|${esc(e.chrom)}:${e.start_hg38}-${e.end_hg38}|${esc(e.source_uniprot || 'novel')}\\n'+currentSheetEp.orf_seq+'\\n','text/plain')">${bi('download', 12)} Download AA (.faa)</button>` : ''}
-        ${hasHg38 ? `<button class="btn btn-sm" onclick="fetchParentOrfDna()">${bi('download', 12)} Fetch ${e.exons && e.exons.length ? 'spliced CDS DNA' : 'GRCh38 DNA'} (.fna)</button>` : ''}
+      <div class="link-bar" style="margin-top:8px;">
+        ${e.orf_seq ? `<button class="act-link" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">Copy ORF AA (${e.orf_seq.length} aa)</button><span class="sep-dot">&middot;</span>
+          <button class="act-link" onclick="dlFile('${esc(e.gene.replace(/[^A-Za-z0-9._-]+/g,'_'))}_ORF.faa','>${esc(e.gene)}|${esc(e.chrom)}:${e.start_hg38}-${e.end_hg38}|${esc(e.source_uniprot || 'novel')}\\n'+currentSheetEp.orf_seq+'\\n','text/plain')">Download AA (.faa)</button>` : ''}
+        ${e.orf_seq && hasHg38 ? '<span class="sep-dot">&middot;</span>' : ''}
+        ${hasHg38 ? `<button class="act-link" onclick="fetchParentOrfDna()">Fetch ${e.exons && e.exons.length ? 'spliced CDS DNA' : 'GRCh38 DNA'} (.fna)</button>` : ''}
       </div>
       <div id="orf-dna-box" style="display:none;margin-top:10px;"></div>
     </div>` : '';
@@ -1271,13 +1273,13 @@ function openEpitopeSheet(e) {
       ${e.closest_pep ? renderPeptideRulerHtml(e.pep, e.closest_pep, e.closest_gene, e.closest_acc) : ''}
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-primary btn-sm" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${inPanel ? 'Remove from panel' : '+ Add to panel'}</button>
-      <button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${esc(e.pep)}')">Copy peptide</button>
-      <button class="btn btn-sm" onclick="sendPepToScreener('${esc(e.pep)}')">Run proteome screen</button>
-      <a class="btn btn-sm" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">PanDarkDB</a>
-      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(e.pep)}" target="_blank" rel="noopener">BLASTp</a>
-      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB</a>
+    <div class="link-bar" style="padding-top:10px;border-top:1px solid var(--line-soft);">
+      <button class="act-link ${inPanel ? 'active' : ''}" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${inPanel ? '✓ In panel shortlist' : '+ Add to panel'}</button><span class="sep-dot">&middot;</span>
+      <button class="act-link" onclick="navigator.clipboard?.writeText('${esc(e.pep)}')">Copy peptide</button><span class="sep-dot">&middot;</span>
+      <button class="act-link" onclick="sendPepToScreener('${esc(e.pep)}')">Screen proteome</button><span class="sep-dot">&middot;</span>
+      <a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">PanDarkDB ${bi('box-arrow-up-right', 11)}</a><span class="sep-dot">&middot;</span>
+      <a class="act-link" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(e.pep)}" target="_blank" rel="noopener">BLASTp ${bi('box-arrow-up-right', 11)}</a><span class="sep-dot">&middot;</span>
+      <a class="act-link" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB ${bi('box-arrow-up-right', 11)}</a>
     </div>
   `);
   if (ORF_MAP_VIEW) {

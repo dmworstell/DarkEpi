@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Safety Screener</title>
-  <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=3.1" />
-  <link rel="stylesheet" href="css/style.css?v=3.1" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=3.2" />
+  <link rel="stylesheet" href="css/style.css?v=3.2" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -102,7 +102,7 @@
             </div>
           </div>
 
-          <button class="btn btn-sm" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;width:100%;justify-content:center;">
+          <button class="rail-btn" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;">
             <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-counterclockwise"></use></svg>
             Reset all filters
           </button>
@@ -156,10 +156,11 @@
                 <p class="ctx-sub">HLA-I candidate peptides with GRCh38 + T2T-CHM13 coordinates, UniProt references, parent ORF sequences &amp; ancestry carrier frequencies.</p>
               </div>
               <div class="export-bar">
-                <button class="btn btn-sm" onclick="exportCurrentFind('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> TSV</button>
-                <button class="btn btn-sm" onclick="exportCurrentFind('csv')">CSV</button>
-                <button class="btn btn-sm" onclick="exportCurrentFind('bed')">BED6</button>
-                <button class="btn btn-sm" onclick="exportCurrentFind('fasta')">FASTA</button>
+                <span>Export:</span>
+                <button class="act-link" onclick="exportCurrentFind('tsv')">TSV</button><span class="sep-dot">&middot;</span>
+                <button class="act-link" onclick="exportCurrentFind('csv')">CSV</button><span class="sep-dot">&middot;</span>
+                <button class="act-link" onclick="exportCurrentFind('bed')">BED6</button><span class="sep-dot">&middot;</span>
+                <button class="act-link" onclick="exportCurrentFind('fasta')">FASTA</button>
               </div>
             </div>
 
@@ -455,9 +456,9 @@ curl -X POST http://127.0.0.1:8020/api/screen \
         <h3 id="sheet-title">Epitope</h3>
         <div id="sheet-sub" class="note-line" style="margin-top:3px;"></div>
       </div>
-      <div style="display:flex;gap:6px;flex-shrink:0;">
-        <button class="btn btn-sm" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
-        <button class="btn btn-sm" onclick="closeSheet()" title="Close"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-x-lg"></use></svg></button>
+      <div class="link-bar" style="flex-shrink:0;">
+        <button class="act-link" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Export TSV</button><span class="sep-dot">&middot;</span>
+        <button class="act-link" onclick="closeSheet()" title="Close" aria-label="Close"><svg class="bi" width="14" height="14" aria-hidden="true"><use href="#bi-x-lg"></use></svg></button>
       </div>
     </div>
     <div class="sheet-body" id="sheet-body"></div>
@@ -468,6 +469,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=3.1"></script>
+  <script src="js/app.js?v=3.2"></script>
 </body>
 </html>
