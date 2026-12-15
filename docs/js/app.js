@@ -188,7 +188,7 @@ function renderScreenTable() {
   tb.innerHTML = rows.map(x => {
     const badge = x.d_il === 0 ? '<span class="badge b-danger">EXACT SELF</span>'
       : (x.d_il === 1 ? '<span class="badge b-caution">CAUTION d_IL=1</span>'
-        : `<span class="badge b-safe">SAFE d_IL=${x.d_label}</span>`);
+        : `<span class="badge b-safe">SAFE (${x.d_il >= 3 ? 'd_IL ≥ 3' : 'd_IL = ' + x.d_label})</span>`);
     const top = x.hits[0];
     if (!top) {
       return `<tr><td class="mono"><strong>${esc(x.pep)}</strong></td><td>${badge}</td><td class="mono">&ge;3</td><td class="muted">No Swiss-Prot hit &le;2 mm</td><td>—</td><td>—</td><td class="muted">Clean (&ge;3 mm from all 20,429 proteins)</td></tr>`;
@@ -389,8 +389,8 @@ function recalcCoverage() {
   }).join('');
 
   document.getElementById('cov-chart').innerHTML = `
-    <svg viewBox="0 0 490 212" width="100%" style="display:block;">
-      <text x="44" y="13" font-size="11" fill="#64748b">Gray bar = GRCh38 Reference-Naive HLA Coverage · Colored bar = True HPRC × HLA-I Patient Eligibility</text>
+    <svg viewBox="0 0 520 212" width="100%" style="display:block;">
+      <text x="44" y="13" font-size="10.5" fill="#64748b">Gray = Ref-Naive HLA Coverage · Color = True HPRC × HLA-I Eligibility</text>
       ${svgRows}
     </svg>`;
 }
@@ -418,7 +418,7 @@ function renderMirrorPlot() {
   const allMz = m.obs.map(p => p[0]).concat(m.pred.map(p => p[0]));
   const minMz = Math.max(80, Math.floor((Math.min(...allMz) - 40) / 50) * 50);
   const maxMz = Math.ceil((Math.max(...allMz) + 40) / 50) * 50;
-  const W = 820, H = 310, padL = 54, padR = 24, midY = 155, scaleY = 118;
+  const W = 820, H = 336, padL = 54, padR = 24, midY = 155, scaleY = 116;
   const xOf = mz => padL + ((mz - minMz) / Math.max(1, maxMz - minMz)) * (W - padL - padR);
 
   // Observed peaks (UP)
@@ -430,13 +430,20 @@ function renderMirrorPlot() {
     return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${sw}"><title>Observed m/z ${mz}: rel ${(inten*100).toFixed(1)}%</title></line>`;
   }).join('');
 
-  // Predicted Prosit peaks (DOWN) + labels for top predicted ions
+  // Predicted Prosit peaks (DOWN) + collision-staggered labels for top predicted ions
   const topPred = [...m.pred].sort((a,b) => b[1] - a[1]).slice(0, 8);
   const topSet = new Set(topPred.map(p => p[2]));
+  let lastLblX = -999, lastLblY = -999;
   const predLines = m.pred.map(([mz, inten, ann, matched]) => {
     const x = xOf(mz), y = midY + inten * scaleY;
     const col = matched ? '#be123c' : '#cbd5e1';
-    const lbl = topSet.has(ann) ? `<text x="${x.toFixed(1)}" y="${(y + 12).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="monospace" fill="${matched?'#be123c':'#64748b'}">${ann}</text>` : '';
+    let lbl = '';
+    if (topSet.has(ann)) {
+      let ly = y + 12;
+      if (Math.abs(x - lastLblX) < 38 && Math.abs(ly - lastLblY) < 12) ly += 11;
+      lastLblX = x; lastLblY = ly;
+      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="monospace" fill="${matched?'#be123c':'#64748b'}">${ann}</text>`;
+    }
     return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${matched?2.2:1.2}"><title>Prosit ${ann} (${mz}): ${(inten*100).toFixed(1)}% (${matched?'MATCHED':'unmatched'})</title></line>${lbl}`;
   }).join('');
 
@@ -444,13 +451,13 @@ function renderMirrorPlot() {
   const ticks = [];
   for (let mz = minMz; mz <= maxMz; mz += 100) {
     const x = xOf(mz);
-    ticks.push(`<line x1="${x.toFixed(1)}" y1="${midY-3}" x2="${x.toFixed(1)}" y2="${midY+3}" stroke="#475569"/><text x="${x.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#64748b">${mz}</text>`);
+    ticks.push(`<line x1="${x.toFixed(1)}" y1="${midY-3}" x2="${x.toFixed(1)}" y2="${midY+3}" stroke="#475569"/><text x="${x.toFixed(1)}" y="${H-20}" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#64748b">${mz}</text>`);
   }
 
   document.getElementById('mirror-svg-box').innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
       <text x="${padL}" y="18" font-size="12" font-weight="700" fill="#0d9488">&uarr; Observed Orbitrap MS2 (Matched ions in Teal, background in Gray)</text>
-      <text x="${padL}" y="${H-22}" font-size="12" font-weight="700" fill="#be123c">&darr; Prosit 2020 HCD Prediction (Matched ions in Crimson)</text>
+      <text x="${padL}" y="${H-36}" font-size="12" font-weight="700" fill="#be123c">&darr; Prosit 2020 HCD Prediction (Matched ions in Crimson)</text>
       <line x1="${padL}" y1="${midY}" x2="${W-padR}" y2="${midY}" stroke="#334155" stroke-width="1.2"/>
       <text x="10" y="45" font-size="10" font-family="monospace" fill="#64748b">100%</text>
       <text x="18" y="${midY+3}" font-size="10" font-family="monospace" fill="#64748b">0%</text>
@@ -458,7 +465,7 @@ function renderMirrorPlot() {
       ${obsLines}
       ${predLines}
       ${ticks.join('')}
-      <text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#334155" font-weight="600">Fragment m/z</text>
+      <text x="${W/2}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="#334155" font-weight="600">Fragment m/z</text>
     </svg>`;
   document.getElementById('mirror-details').innerHTML = `<strong>${esc(m.label)}</strong> · Peptide: <code style="font-weight:700;">${esc(m.pep)}</code> (z=${m.chg}+) · Matched <strong>${m.matched}</strong> Prosit ions within 0.025 Da.`;
 }
