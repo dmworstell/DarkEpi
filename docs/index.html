@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Safety Screener</title>
-  <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=3.2" />
-  <link rel="stylesheet" href="css/style.css?v=3.2" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=3.3" />
+  <link rel="stylesheet" href="css/style.css?v=3.3" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -46,7 +46,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="#find" onclick="event.preventDefault();goHome()">
-        <img src="img/logo.svg?v=3.1" width="28" height="28" alt="" />
+        <img src="img/logo.svg?v=3.3" width="28" height="28" alt="" />
         <span class="wordmark-text">
           <span class="wordmark-title">DarkEpi</span>
           <span class="wordmark-sub">Dark-Genome Epitope &amp; Safety Atlas</span>
@@ -55,14 +55,14 @@
 
       <div class="hdr-search">
         <svg class="bi" width="14" height="14" aria-hidden="true"><use href="#bi-search"></use></svg>
-        <input id="f-q" type="text" autocomplete="off" placeholder="Gene, peptide, cancer, or HLA" oninput="if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind();" />
-        <button class="hdr-search-btn" onclick="if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind();">Search</button>
+        <input id="f-q" type="text" autocomplete="off" placeholder="Gene, peptide, cancer, or HLA" oninput="if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind();" onkeydown="if(event.key==='Enter'){if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind(true);}" />
+        <button class="hdr-search-btn" onclick="if(!document.getElementById('tab-find').classList.contains('active')) switchTab('find'); epPage=1; renderFind(true);">Search</button>
       </div>
 
       <nav class="nav" aria-label="Primary navigation">
         <button class="nav-btn active" data-tab="find">Find Epitopes</button>
         <button class="nav-btn" data-tab="screen">Screen a Sequence</button>
-        <button class="nav-btn" data-tab="models">Cell Lines &amp; Coverage</button>
+        <button class="nav-btn" data-tab="models">Coverage, Cell Lines &amp; Downloads</button>
         <span class="nav-sep"></span>
         <a class="nav-ext" href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a>
       </nav>
@@ -72,23 +72,34 @@
   <main>
     <!-- TAB 1: FIND EPITOPES (UNBOXED LEFT-RAIL PORTAL) -->
     <section id="tab-find" class="tab-panel active">
+      <div class="mobile-filter-bar">
+        <button type="button" class="btn btn-sm" id="btn-mobile-filters" onclick="toggleMobileFilters(true)">
+          <svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-funnel"></use></svg>
+          <span id="mobile-filter-lbl">Filters</span>
+        </button>
+        <span id="mobile-ep-count" class="note-line"></span>
+      </div>
       <div class="portal-layout">
-        <aside class="facet-rail" aria-label="Epitope filters">
+        <aside class="facet-rail" id="facet-rail" aria-label="Epitope filters">
+          <div class="facet-close-mobile">
+            <span>Filters</span>
+            <button type="button" class="btn btn-sm" onclick="toggleMobileFilters(false)">Apply &amp; close</button>
+          </div>
           <div class="rail-select-grp">
             <label for="f-tissue">Cancer / tissue</label>
-            <select id="f-tissue" onchange="epPage=1;renderFind()">
+            <select id="f-tissue" onchange="epPage=1;renderFind(true)">
               <option value="">Any cancer / tissue</option>
             </select>
           </div>
 
           <div class="rail-select-grp">
             <label for="f-hla">HLA allele</label>
-            <select id="f-hla" onchange="epPage=1;renderFind()">
+            <select id="f-hla" onchange="epPage=1;renderFind(true)">
               <option value="">Any HLA allele</option>
             </select>
           </div>
 
-          <button class="rail-btn" id="btn-hla-drawer" onclick="togglePatientHlaDrawer()">
+          <button type="button" class="rail-btn" id="btn-hla-drawer" onclick="togglePatientHlaDrawer()">
             <svg class="bi" width="13" height="13" aria-hidden="true"><use href="#bi-funnel"></use></svg>
             Match patient HLA alleles
           </button>
@@ -96,56 +107,58 @@
           <div id="patient-hla-drawer" class="hla-drawer" style="display:none;">
             <input id="patient-hla-input" type="text" placeholder="A*02:01, B*07:02, C*07:02" onkeydown="if(event.key==='Enter') applyPatientHla()" />
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" onclick="applyPatientHla()">Apply</button>
-              <button class="btn btn-sm" onclick="loadExampleHla()">Example 6-allele</button>
-              <button class="btn btn-sm" onclick="clearCellHlaFilter()">Clear</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="applyPatientHla()">Apply</button>
+              <button type="button" class="btn btn-sm" onclick="loadExampleHla()">Example 6-allele</button>
+              <button type="button" class="btn btn-sm" onclick="clearCellHlaFilter()">Clear</button>
             </div>
           </div>
 
-          <button class="rail-btn" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;">
+          <button type="button" class="rail-btn" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;">
             <svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-arrow-counterclockwise"></use></svg>
             Reset all filters
           </button>
 
-          <div class="facet-group">
-            <div class="facet-head">
+          <div id="facet-scope-note" class="facet-scope-note">Catalog totals (358 epitopes)</div>
+
+          <details class="facet-group" open>
+            <summary>
               <span class="facet-title">Translation evidence</span>
-              <label class="facet-all"><input type="checkbox" id="f-ev-all" checked onchange="toggleDarkEpiGroup('.f-ev-box', this.checked)" /> All</label>
-            </div>
+              <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-ev-all" checked onchange="toggleDarkEpiGroup('.f-ev-box', this.checked)" /> All</label>
+            </summary>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Mass spec confirmed" checked onchange="onDarkEpiFacetChange()" /> Mass spec (HLA-I)</span><span class="facet-cnt" id="cnt-ev-ms"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Ribo-seq / polysome" checked onchange="onDarkEpiFacetChange()" /> Ribo-seq / polysome</span><span class="facet-cnt" id="cnt-ev-ribo"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Internal transcription (predicted ORF)" checked onchange="onDarkEpiFacetChange()" /> Internal transcription</span><span class="facet-cnt" id="cnt-ev-int"></span></label>
-          </div>
+          </details>
 
-          <div class="facet-group">
-            <div class="facet-head">
-              <span class="facet-title">Normal-tissue safety</span>
-              <label class="facet-all"><input type="checkbox" id="f-saf-all" checked onchange="toggleDarkEpiGroup('.f-saf-box', this.checked)" /> All</label>
-            </div>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="onDarkEpiFacetChange()" /> Safe</span><span class="facet-cnt" id="cnt-saf-Safe"></span></label>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="onDarkEpiFacetChange()" /> Check normal tissue</span><span class="facet-cnt" id="cnt-saf-Caution"></span></label>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="onDarkEpiFacetChange()" /> Avoid</span><span class="facet-cnt" id="cnt-saf-Avoid"></span></label>
-          </div>
+          <details class="facet-group" open>
+            <summary>
+              <span class="facet-title">Screen status (proteome &amp; tissue)</span>
+              <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-saf-all" checked onchange="toggleDarkEpiGroup('.f-saf-box', this.checked)" /> All</label>
+            </summary>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="onDarkEpiFacetChange()" /> No screen flags</span><span class="facet-cnt" id="cnt-saf-Safe"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="onDarkEpiFacetChange()" /> Tissue / mimicry check</span><span class="facet-cnt" id="cnt-saf-Caution"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="onDarkEpiFacetChange()" /> Flagged (avoid)</span><span class="facet-cnt" id="cnt-saf-Avoid"></span></label>
+          </details>
 
-          <div class="facet-group">
-            <div class="facet-head">
+          <details class="facet-group" open>
+            <summary>
               <span class="facet-title">Expression &amp; induction</span>
-              <label class="facet-all"><input type="checkbox" id="f-trig-all" checked onchange="toggleDarkEpiGroup('.f-trig-box', this.checked)" /> All</label>
-            </div>
+              <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-trig-all" checked onchange="toggleDarkEpiGroup('.f-trig-box', this.checked)" /> All</label>
+            </summary>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Tumor-expressed" checked onchange="onDarkEpiFacetChange()" /> Tumor-expressed</span><span class="facet-cnt" id="cnt-trig-tumor"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Radiation-induced" checked onchange="onDarkEpiFacetChange()" /> Radiation-induced</span><span class="facet-cnt" id="cnt-trig-rt"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Epigenetic / Drug" checked onchange="onDarkEpiFacetChange()" /> Drug / Epigenetic</span><span class="facet-cnt" id="cnt-trig-epi"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Population variant" checked onchange="onDarkEpiFacetChange()" /> Population variant</span><span class="facet-cnt" id="cnt-trig-pop"></span></label>
-          </div>
+          </details>
 
-          <div class="facet-group">
-            <div class="facet-head">
+          <details class="facet-group">
+            <summary>
               <span class="facet-title">Source class</span>
-              <label class="facet-all"><input type="checkbox" id="f-cls-all" checked onchange="toggleDarkEpiGroup('.f-cls-box', this.checked)" /> All</label>
-            </div>
+              <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-cls-all" checked onchange="toggleDarkEpiGroup('.f-cls-box', this.checked)" /> All</label>
+            </summary>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-cls-box" value="HERV / TE" checked onchange="onDarkEpiFacetChange()" /> HERV / Retroelement</span><span class="facet-cnt" id="cnt-cls-herv"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-cls-box" value="Non-canonical ORF" checked onchange="onDarkEpiFacetChange()" /> Non-canonical ORF</span><span class="facet-cnt" id="cnt-cls-ncorf"></span></label>
-          </div>
+          </details>
         </aside>
 
         <div class="portal-main">
@@ -153,22 +166,27 @@
             <div class="ctx-top">
               <div>
                 <h1>Dark-Genome Epitope Catalog</h1>
-                <p class="ctx-sub">HLA-I candidate peptides with GRCh38 + T2T-CHM13 coordinates, UniProt references, parent ORF sequences &amp; ancestry carrier frequencies.</p>
-              </div>
-              <div class="export-bar">
-                <span>Export:</span>
-                <button class="act-link" onclick="exportCurrentFind('tsv')">TSV</button><span class="sep-dot">&middot;</span>
-                <button class="act-link" onclick="exportCurrentFind('csv')">CSV</button><span class="sep-dot">&middot;</span>
-                <button class="act-link" onclick="exportCurrentFind('bed')">BED6</button><span class="sep-dot">&middot;</span>
-                <button class="act-link" onclick="exportCurrentFind('fasta')">FASTA</button>
+                <p class="ctx-sub">Pre-alpha build &middot; GRCh38 / T2T-CHM13 &middot; 358 epitopes screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8 &amp; HPRC haplotypes &middot; Coffin Lab, Tufts (2026) &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
               </div>
             </div>
 
             <div class="view-tabs" id="view-seg">
-              <button class="view-tab active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
-              <button class="view-tab" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
-              <button class="view-tab" data-view="cancers" onclick="setFindView('cancers')">By Cancer Type</button>
-              <span class="view-tab-right"><strong id="ep-count" style="color:var(--ink);"></strong></span>
+              <button type="button" class="view-tab active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
+              <button type="button" class="view-tab" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
+              <button type="button" class="view-tab" data-view="cancers" onclick="setFindView('cancers')">By Cancer Type</button>
+              <div class="view-tab-right">
+                <strong id="ep-count" style="color:var(--ink);"></strong>
+                <span class="sep-dot">&middot;</span>
+                <button type="button" class="act-link" id="btn-copy-view" onclick="copyCurrentViewLink()">Copy view</button>
+                <span class="sep-dot">&middot;</span>
+                <span class="export-bar">
+                  <span id="ep-export-scope">Export results:</span>
+                  <button type="button" class="act-link" onclick="exportCurrentFind('tsv')">TSV</button><span class="sep-dot">&middot;</span>
+                  <button type="button" class="act-link" onclick="exportCurrentFind('csv')">CSV</button><span class="sep-dot">&middot;</span>
+                  <button type="button" class="act-link" onclick="exportCurrentFind('bed')">BED6</button><span class="sep-dot">&middot;</span>
+                  <button type="button" class="act-link" onclick="exportCurrentFind('fasta')">FASTA</button>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -190,12 +208,12 @@
               <table>
                 <thead id="ep-thead">
                   <tr>
-                    <th class="sortable" data-sort="pep" onclick="toggleSort('ep','pep')">Epitope &amp; HLA<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene &amp; Locus<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Cancer % &amp; Context<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Models<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="safety" onclick="toggleSort('ep','safety')">Safety &amp; Donors<span class="sort-ico"></span></th>
-                    <th style="width:74px;text-align:right;">Panel</th>
+                    <th class="sortable" data-sort="pep" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','pep')">Epitope &amp; Predicted HLA<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="gene" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','gene')">Source ORF &amp; Locus<span class="sort-ico"></span></button></th>
+                    <th class="sortable col-ctx" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','tissue')">TCGA Tumor % &amp; Context<span class="sort-ico"></span></button></th>
+                    <th class="sortable col-ev" data-sort="evidence" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','evidence')">Evidence &amp; Models<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="safety" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','safety')">Screen Status &amp; HPRC Freq<span class="sort-ico"></span></button></th>
+                    <th style="width:68px;text-align:right;">Panel</th>
                   </tr>
                 </thead>
                 <tbody id="ep-tbody"></tbody>
@@ -210,11 +228,11 @@
               <table>
                 <thead id="tgt-thead">
                   <tr>
-                    <th class="sortable" data-sort="gene" onclick="toggleSort('tgt','gene')">Target / Gene &amp; Locus<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="tissue" onclick="toggleSort('tgt','tissue')">Cancer &amp; Trigger<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="evidence" onclick="toggleSort('tgt','evidence')">Top Evidence<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="safe" onclick="toggleSort('tgt','safe')">Epitopes &amp; Safety<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="donors" onclick="toggleSort('tgt','donors')">HLA Breadth &amp; Donors<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="gene" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','gene')">Target / Gene &amp; Locus<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','tissue')">TCGA Tumor % &amp; Context<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="evidence" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','evidence')">Top Evidence<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="safe" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','safe')">Screen Status Breakdown<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="donors" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','donors')">Predicted HLAs &amp; Locus Freq<span class="sort-ico"></span></button></th>
                   </tr>
                 </thead>
                 <tbody id="tgt-tbody"></tbody>
@@ -228,11 +246,11 @@
               <table>
                 <thead id="can-thead">
                   <tr>
-                    <th class="sortable" data-sort="tissue" onclick="toggleSort('can','tissue')">Cancer / Tissue<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="safe" onclick="toggleSort('can','safe')">Safe Epitopes<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="targets" onclick="toggleSort('can','targets')">Distinct Targets<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="topPct" onclick="toggleSort('can','topPct')">Top Target &amp; Prevalence<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="hlas" onclick="toggleSort('can','hlas')">HLA Breadth &amp; Triggers<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('can','tissue')">Cancer / Tissue<span class="sort-ico"></span></button></th>
+                    <th class="sortable num" data-sort="safe" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('can','safe')">No-Flag Epitopes<span class="sort-ico"></span></button></th>
+                    <th class="sortable num" data-sort="targets" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('can','targets')">Distinct Targets<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="topPct" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('can','topPct')">Top Target &amp; TCGA Prevalence<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="hlas" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('can','hlas')">HLA Breadth &amp; Contexts<span class="sort-ico"></span></button></th>
                   </tr>
                 </thead>
                 <tbody id="can-tbody"></tbody>
@@ -291,8 +309,8 @@
               <span class="note-line">Click any row for all top normal matches &amp; alignment</span>
               <select id="res-filter" onchange="renderScreenTable()" style="padding:5px 8px;border:1px solid var(--line);border-radius:2px;font-size:12.5px;background:#ffffff;">
                 <option value="">Show all</option>
-                <option value="FLAGGED">Show flagged matches only</option>
-                <option value="SAFE">Show clean only</option>
+                <option value="FLAGGED">Show flagged matches only (≤1 aa)</option>
+                <option value="SAFE">Show no-flag matches only (≥2 aa)</option>
               </select>
             </div>
           </div>
@@ -301,10 +319,10 @@
             <table>
               <thead id="screen-thead">
                 <tr>
-                  <th class="sortable" data-sort="pep" onclick="toggleSort('screen','pep')">Peptide &amp; Source<span class="sort-ico"></span></th>
-                  <th class="sortable" data-sort="assess" onclick="toggleSort('screen','assess')">Assessment &amp; TCR Risk<span class="sort-ico"></span></th>
-                  <th class="sortable" data-sort="match" onclick="toggleSort('screen','match')">Closest Normal Human Match<span class="sort-ico"></span></th>
-                  <th class="sortable" data-sort="organ" onclick="toggleSort('screen','organ')">Normal Organ Expression<span class="sort-ico"></span></th>
+                  <th class="sortable" data-sort="pep" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('screen','pep')">Peptide &amp; Source<span class="sort-ico"></span></button></th>
+                  <th class="sortable" data-sort="assess" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('screen','assess')">Screen Status &amp; TCR Risk<span class="sort-ico"></span></button></th>
+                  <th class="sortable" data-sort="match" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('screen','match')">Closest Normal Human Match<span class="sort-ico"></span></button></th>
+                  <th class="sortable" data-sort="organ" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('screen','organ')">Normal Organ Expression<span class="sort-ico"></span></button></th>
                 </tr>
               </thead>
               <tbody id="screen-tbody"></tbody>
@@ -321,9 +339,9 @@
         <p class="lead">Estimate ancestry-aware patient coverage for any target or custom multi-epitope panel, match epitopes to HLA-typed cell lines in culture, and export publication- and Excel-ready tables with coordinates and UniProt references.</p>
 
         <div class="sec-head">
-          <h2>Patient population coverage</h2>
+          <h2>Modeled population coverage</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="note-line">Diploid ORF carrier &times; presenting HLA-I prevalence</span>
+            <span class="note-line">Modeled diploid locus frequency (HPRC) &times; presenting HLA-I allele coverage (1KGP/AFND)</span>
             <button class="btn btn-sm" onclick="exportCoverage('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
             <button class="btn btn-sm" onclick="exportCoverage('csv')">CSV</button>
           </div>
@@ -360,42 +378,42 @@
         </div>
 
         <div class="sec-head">
-          <h2>Ready-to-use candidate epitope &amp; target tables</h2>
-          <span class="note-line">Includes GRCh38 + alt-genome/T2T-CHM13 coords, UniProt &amp; Ensembl refs, ancestry frequencies &amp; synthesis notes</span>
+          <h2>Curated download tables (full release slices)</h2>
+          <span class="note-line">GRCh38 + alt-genome/T2T-CHM13 coords, UniProt &amp; Ensembl refs, HPRC ancestry frequencies &amp; chemistry</span>
         </div>
         <div class="table-wrap" style="margin-bottom:24px;">
           <table>
-            <thead><tr><th>Curated Table</th><th>What It Contains</th><th style="width:265px;">Download</th></tr></thead>
+            <thead><tr><th>Curated Table</th><th>What It Contains</th><th style="width:230px;">Download</th></tr></thead>
             <tbody>
               <tr>
-                <td><strong>Top safe candidate epitopes (319)</strong></td>
-                <td class="note-line">Clean vs. human proteome; GRCh38 &amp; alt-genome coords, source/off-target UniProt, ancestry reach, %Rank EL &amp; chemistry</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('safe','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('safe','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('safe','bed')">BED6</button> <button class="btn btn-sm" onclick="exportCurated('safe','fasta')">FASTA</button></td>
+                <td><strong>No-screen-flag candidate epitopes (241)</strong></td>
+                <td class="note-line">d_IL &ge; 2 vs. 20,429 Swiss-Prot proteins &amp; no parent-locus tissue/lineage flag; coords, UniProt, HPRC freq &amp; EL %Rank</td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('safe','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','bed')">BED6</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','fasta')">FASTA</button></td>
               </tr>
               <tr>
                 <td><strong>All 358 curated epitopes</strong></td>
-                <td class="note-line">Complete catalog with off-target UniProt matches, normal-organ risks, coordinates &amp; parent ORF sequences</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('all','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('all','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('all','bed')">BED6</button> <button class="btn btn-sm" onclick="exportCurated('all','fasta')">FASTA</button></td>
+                <td class="note-line">Complete release catalog with off-target Swiss-Prot matches, parent-locus flags, coordinates &amp; parent ORF sequences</td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('all','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('all','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('all','bed')">BED6</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('all','fasta')">FASTA</button></td>
               </tr>
               <tr>
                 <td><strong>Target-level summary</strong></td>
-                <td class="note-line">One row per gene/HERV/TE with safe vs. flagged epitope counts, GRCh38/CHM13 coords, UniProt, HLAs &amp; donor reach</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('targets','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('targets','csv')">CSV</button></td>
+                <td class="note-line">One row per gene/HERV/TE with screen-flag counts, GRCh38/CHM13 coords, UniProt, HLAs &amp; HPRC locus frequency</td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('targets','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('targets','csv')">CSV</button></td>
               </tr>
               <tr>
                 <td><strong>Radiation &amp; drug/epigenetic-inducible epitopes</strong></td>
                 <td class="note-line">RT-induced and DNMTi/HDACi-inducible candidates with coordinates and UniProt refs</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('inducible','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('inducible','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('inducible','fasta')">FASTA</button></td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('inducible','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('inducible','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('inducible','fasta')">FASTA</button></td>
               </tr>
               <tr>
                 <td><strong>HERV &amp; transposon epitopes (106)</strong></td>
                 <td class="note-line">HERV-K113, ERVV-1/2, ERVK-6/7/18/19, ERVMER34-1, LINE-1 &amp; TE-chimeras with UniProt, GRCh38 &amp; T2T-CHM13 refs</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('herv','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('herv','csv')">CSV</button> <button class="btn btn-sm" onclick="exportCurated('herv','bed')">BED6</button></td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('herv','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('herv','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('herv','bed')">BED6</button></td>
               </tr>
               <tr>
                 <td><strong>Population-variant &amp; non-reference ORF epitopes</strong></td>
                 <td class="note-line">Absent or disrupted in GRCh38; AFR/AMR/EAS/EUR/SAS carrier frequencies, HPRC provenance &amp; coordinates</td>
-                <td style="white-space:nowrap;"><button class="btn btn-sm" onclick="exportCurated('popvar','tsv')">TSV</button> <button class="btn btn-sm" onclick="exportCurated('popvar','csv')">CSV</button></td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('popvar','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('popvar','csv')">CSV</button></td>
               </tr>
             </tbody>
           </table>
@@ -421,9 +439,9 @@
           <table>
             <thead id="ccle-thead">
               <tr>
-                <th class="sortable" data-sort="orf" onclick="toggleSort('ccle','orf')">Target<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="cell" onclick="toggleSort('ccle','cell')">Cell Line<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="hla" onclick="toggleSort('ccle','hla')">4-Digit HLA-I Genotype<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="orf" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ccle','orf')">Target<span class="sort-ico"></span></button></th>
+                <th class="sortable" data-sort="cell" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ccle','cell')">Cell Line<span class="sort-ico"></span></button></th>
+                <th class="sortable" data-sort="hla" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ccle','hla')">4-Digit HLA-I Genotype<span class="sort-ico"></span></button></th>
                 <th>Matched Epitopes</th>
               </tr>
             </thead>
@@ -431,7 +449,7 @@
           </table>
         </div>
 
-        <div class="sec-head"><h2>Local API &amp; data sources</h2></div>
+        <div class="sec-head"><h2>Data sources, references &amp; local API</h2></div>
         <div class="two-col">
           <div>
             <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Run the local REST API</div>
@@ -450,17 +468,18 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   </main>
 
   <div id="backdrop" class="backdrop" onclick="closeSheet()"></div>
-  <aside id="sheet" class="sheet" aria-label="Epitope details">
+  <aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="sheet-head">
       <div>
-        <h3 id="sheet-title">Epitope</h3>
+        <h3 id="sheet-title" tabindex="-1">Epitope</h3>
         <div id="sheet-sub" class="note-line" style="margin-top:3px;"></div>
       </div>
       <div class="link-bar" style="flex-shrink:0;">
-        <button class="act-link" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Export TSV</button><span class="sep-dot">&middot;</span>
-        <button class="act-link" onclick="closeSheet()" title="Close" aria-label="Close"><svg class="bi" width="14" height="14" aria-hidden="true"><use href="#bi-x-lg"></use></svg></button>
+        <button type="button" class="act-link" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Export record (TSV)</button><span class="sep-dot">&middot;</span>
+        <button type="button" class="act-link" id="sheet-close-btn" onclick="closeSheet()" title="Close" aria-label="Close detail view"><svg class="bi" width="14" height="14" aria-hidden="true"><use href="#bi-x-lg"></use></svg></button>
       </div>
     </div>
+    <nav id="sheet-jump" class="sheet-jump" aria-label="Section navigation" style="display:none;"></nav>
     <div class="sheet-body" id="sheet-body"></div>
   </aside>
 
@@ -469,6 +488,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=3.2"></script>
+  <script src="js/app.js?v=3.3"></script>
 </body>
 </html>
