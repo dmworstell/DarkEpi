@@ -78,12 +78,12 @@ function peptideChemistry(seq) {
   }
   const gravy = s.length ? kd / s.length : 0;
   const alerts = [];
-  if (s.includes('C')) alerts.push('Contains Cys (disulfide dimerization risk)');
-  if (s.includes('M')) alerts.push('Contains Met (oxidation-sensitive)');
-  if (s.startsWith('Q')) alerts.push('N-terminal Gln (pyroglutamate cyclization risk)');
-  if (gravy > 1.2) alerts.push(`Hydrophobic (GRAVY ${gravy.toFixed(2)}) — reconstitute in DMSO first`);
+  if (s.includes('C')) alerts.push('Contains Cys — dimerization risk');
+  if (s.includes('M')) alerts.push('Contains Met — oxidation-sensitive');
+  if (s.startsWith('Q')) alerts.push('N-terminal Gln — cyclization risk');
+  if (gravy > 1.2) alerts.push(`Hydrophobic, GRAVY ${gravy.toFixed(2)} — dissolve in DMSO`);
   if (/[DE]{3}|[KR]{3}/.test(s)) alerts.push('Charged run — check HPLC purification');
-  const note = alerts.length ? alerts.join('; ') : 'Favorable synthesis & solubility profile';
+  const note = alerts.length ? alerts.join('; ') : 'Favorable synthesis & solubility';
   return { len: s.length, mw: mw.toFixed(1), gravy: gravy.toFixed(2), charge: (charge >= 0 ? '+' : '') + charge.toFixed(1), alerts, note };
 }
 
@@ -92,12 +92,54 @@ function tcrRiskClass(pepLen, dIl, mmPos) {
   if (dIl === 1 && mmPos && mmPos.length === 1) {
     const p = mmPos[0];
     if (p === 2 || p === pepLen) {
-      return { label: `Anchor-only diff (P${p})`, detail: 'TCR-facing core identical — elevated cross-reactivity risk', severity: 1 };
+      return { label: `Anchor-only diff at P${p}`, detail: 'TCR-facing core identical — elevated cross-reactivity risk', severity: 1 };
     }
-    return { label: `TCR-facing diff (P${p})`, detail: `Differs in central TCR contact region (P${p})`, severity: 2 };
+    return { label: `TCR-facing diff at P${p}`, detail: `Differs in central TCR contact region at P${p}`, severity: 2 };
   }
-  if (dIl === 2) return { label: '2 aa different', detail: 'Distinct sequence (2 aa from nearest normal protein)', severity: 3 };
-  return { label: 'Distinct (≥3 aa)', detail: 'No close match across 20,429 human proteins', severity: 4 };
+  if (dIl === 2) return { label: '2 aa different', detail: '2 aa from nearest normal protein', severity: 3 };
+  return { label: 'Distinct, ≥3 aa', detail: 'No match within 2 aa across 20,429 human proteins', severity: 4 };
+}
+
+function shortEvidence(ev) {
+  if (ev === 'Internal transcription (predicted ORF)') return 'Internal transcription';
+  return ev || '';
+}
+
+function shortCancerName(name) {
+  return String(name || '')
+    .replace(/Lung \(squamous\)/gi, 'Lung sq.')
+    .replace(/Lung \(adeno\)/gi, 'Lung adeno')
+    .replace(/Kidney \(clear cell\)/gi, 'Kidney cc')
+    .replace(/Kidney \(chromophobe\)/gi, 'Kidney ch')
+    .replace(/Uveal Melanoma/gi, 'Uveal Mel.')
+    .trim();
+}
+
+function parseCancerPcts(cancerSummary) {
+  if (!cancerSummary) return [];
+  const out = [];
+  const re = /([^,;]+?)\s*\((\d+(?:\.\d+)?)%\)/g;
+  let m;
+  while ((m = re.exec(cancerSummary)) !== null) {
+    const pct = Math.round(Number(m[2]));
+    const nm = shortCancerName(m[1]);
+    if (nm) out.push({ name: nm, pct });
+  }
+  const nonZero = out.filter(x => x.pct > 0);
+  return nonZero.length ? nonZero : out;
+}
+
+function renderTissueCellHtml(cancerSummary, tissues, trigger) {
+  const pcts = parseCancerPcts(cancerSummary);
+  if (pcts.length) {
+    const chips = pcts.slice(0, 3).map(p =>
+      `<span class="cancer-chip">${esc(p.name)} <span class="cancer-pct">${p.pct}%</span></span>`
+    ).join('');
+    return `<div class="cancer-chips">${chips}</div><span class="sub">${esc(trigger)}</span>`;
+  }
+  const cleanTissues = (tissues || []).filter(t => !/unassigned/i.test(t)).map(shortCancerName);
+  const line = cleanTissues.slice(0, 3).join(', ') || 'Multiple tumors';
+  return `<span class="cell-primary">${esc(line)}</span><span class="sub">${esc(trigger)}</span>`;
 }
 
 function resetFindFilters() {
@@ -137,7 +179,7 @@ function updateSortHeaders(tableKey) {
 function toggleSort(tableKey, col) {
   const st = SORT_STATE[tableKey];
   if (st.col === col) st.dir *= -1;
-  else { st.col = col; st.dir = (tableKey === 'tgt' && (col === 'safe' || col === 'donors')) ? -1 : 1; }
+  else { st.col = col; st.dir = (col === 'tissue' || (tableKey === 'tgt' && (col === 'safe' || col === 'donors'))) ? -1 : 1; }
   updateSortHeaders(tableKey);
   if (tableKey === 'ep') { epPage = 1; renderEpitopes(); }
   else if (tableKey === 'tgt') renderTargetsTable();
@@ -231,6 +273,8 @@ async function init() {
   epitopes.forEach(ep => {
     ep._hay = buildSearchHaystack(ep);
     ep._hlas = extractHlaList(ep);
+    const pcts = parseCancerPcts(ep.cancer_summary);
+    ep._maxPct = pcts.length ? Math.max(...pcts.map(x => x.pct)) : -1;
     APP.epitopesByPep[ep.pep] = ep;
   });
   Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs });
@@ -370,7 +414,7 @@ function renderEpitopes() {
       let c = 0;
       if (st.col === 'pep') c = a.pep.localeCompare(b.pep) || (a.el - b.el);
       else if (st.col === 'gene') c = a.gene.localeCompare(b.gene, undefined, { numeric: true }) || (a.el - b.el);
-      else if (st.col === 'tissue') c = (a.tissues[0] || '').localeCompare(b.tissues[0] || '') || a.trigger.localeCompare(b.trigger);
+      else if (st.col === 'tissue') c = ((a._maxPct ?? -1) - (b._maxPct ?? -1)) || (a.tissues[0] || '').localeCompare(b.tissues[0] || '');
       else if (st.col === 'evidence') c = (evOrder[a.evidence] ?? 9) - (evOrder[b.evidence] ?? 9) || a.gene.localeCompare(b.gene);
       else if (st.col === 'safety') c = (safOrder[a.safety] ?? 9) - (safOrder[b.safety] ?? 9) || (b.hprc_pct - a.hprc_pct);
       return c * st.dir;
@@ -391,7 +435,6 @@ function renderEpitopes() {
   slice.forEach(e => {
     const tr = document.createElement('tr');
     tr.className = 'row-click';
-    const tissueLine = e.tissues.slice(0, 3).join(', ') || 'Multiple tumors';
     const cellsLine = e.cells && e.cells.length ? `Models: ${e.cells.slice(0, 3).join(', ')}` : 'Check Cell Lines tab';
     const elStr = e.el != null ? ` · EL ${Number(e.el).toFixed(2)}%` : '';
     const locTag = e.cytoband ? ` · ${e.cytoband}` : (e.chrom === 'Multi-locus' ? ' · Multi-locus' : '');
@@ -407,11 +450,10 @@ function renderEpitopes() {
         <span class="sub">${esc(e.orf)}${esc(locTag)}${esc(upAcc)}</span>
       </td>
       <td>
-        <span class="cell-primary">${esc(tissueLine)}</span>
-        <span class="sub">${esc(e.trigger)}</span>
+        ${renderTissueCellHtml(e.cancer_summary, e.tissues, e.trigger)}
       </td>
       <td>
-        <span class="cell-primary">${esc(e.evidence)}</span>
+        <span class="cell-primary">${esc(shortEvidence(e.evidence))}</span>
         <span class="sub">${esc(cellsLine)}</span>
       </td>
       <td>
@@ -447,6 +489,7 @@ function buildTargetSummaryRows(epList) {
         refGenome: e.ref_genome, chrom: e.chrom, start: e.start_hg38, end: e.end_hg38, strand: e.strand,
         cytoband: e.cytoband, altRef: e.alt_genome_ref, ensg: e.ensg, uniprot: e.source_uniprot,
         tissues: new Set(), hlas: new Set(), cells: new Set(),
+        cancerSummary: e.cancer_summary || '', maxPct: e._maxPct ?? -1,
         topEv: e.evidence, topEvRank: evOrder[e.evidence] ?? 9,
         total: 0, safe: 0, caution: 0, avoid: 0, hprcPct: e.hprc_pct ?? 100, popNote: e.pop_note,
         anc: e.hprc_anc || null, safePeps: [],
@@ -458,6 +501,7 @@ function buildTargetSummaryRows(epList) {
     else if (e.safety === 'Caution') g.caution++;
     else g.avoid++;
     if (!g.uniprot && e.source_uniprot) g.uniprot = e.source_uniprot;
+    if ((e._maxPct ?? -1) > g.maxPct) { g.maxPct = e._maxPct; g.cancerSummary = e.cancer_summary || g.cancerSummary; }
     (e.tissues || []).forEach(t => g.tissues.add(t));
     e._hlas.forEach(h => g.hlas.add(h));
     (e.cells || []).forEach(c => g.cells.add(c));
@@ -473,7 +517,7 @@ function renderTargetsTable() {
   rows.sort((a, b) => {
     let c = 0;
     if (st.col === 'gene') c = a.gene.localeCompare(b.gene, undefined, { numeric: true });
-    else if (st.col === 'tissue') c = ([...a.tissues][0] || '').localeCompare([...b.tissues][0] || '') || a.trigger.localeCompare(b.trigger);
+    else if (st.col === 'tissue') c = ((a.maxPct ?? -1) - (b.maxPct ?? -1)) || ([...a.tissues][0] || '').localeCompare([...b.tissues][0] || '');
     else if (st.col === 'evidence') c = (a.topEvRank - b.topEvRank) || (b.safe - a.safe);
     else if (st.col === 'donors') c = (a.hprcPct - b.hprcPct) || (a.hlas.size - b.hlas.size);
     else c = (a.safe - b.safe) || (a.total - b.total);
@@ -487,15 +531,14 @@ function renderTargetsTable() {
   rows.forEach(g => {
     const tr = document.createElement('tr');
     tr.className = 'row-click';
-    const tissueLine = [...g.tissues].slice(0, 3).join(', ') || 'Multiple tumors';
     const flagStr = (g.caution || g.avoid) ? `${g.caution ? g.caution + ' caution' : ''}${g.caution && g.avoid ? ' · ' : ''}${g.avoid ? g.avoid + ' avoid' : ''}` : 'All clean vs. normal proteome';
     const dotCls = g.safe > 0 ? 'dot-ok' : (g.caution > 0 ? 'dot-warn' : 'dot-danger');
     const locTxt = g.cytoband ? `${g.cytoband} (${g.chrom})` : (g.chrom || '');
     const upTxt = g.uniprot ? ` · ${g.uniprot.split(' ')[0]}` : '';
     tr.innerHTML = `
       <td><span class="cell-primary">${esc(g.gene)}</span><span class="sub">${esc(g.elemType)} · ${esc(locTxt)}${esc(upTxt)}</span></td>
-      <td><span class="cell-primary">${esc(tissueLine)}</span><span class="sub">${esc(g.trigger)}</span></td>
-      <td><span class="cell-primary">${esc(g.topEv)}</span><span class="sub">${g.cells.size ? 'Models: ' + [...g.cells].slice(0, 3).join(', ') : 'Check Cell Lines tab'}</span></td>
+      <td>${renderTissueCellHtml(g.cancerSummary, [...g.tissues], g.trigger)}</td>
+      <td><span class="cell-primary">${esc(shortEvidence(g.topEv))}</span><span class="sub">${g.cells.size ? 'Models: ' + [...g.cells].slice(0, 3).join(', ') : 'Check Cell Lines tab'}</span></td>
       <td><span class="status"><span class="dot ${dotCls}"></span>${g.safe} safe / ${g.total} total</span><span class="sub">${esc(flagStr)}</span></td>
       <td><span class="cell-primary">${g.hlas.size} HLA allele${g.hlas.size === 1 ? '' : 's'}</span><span class="sub">${esc(g.popNote)}</span></td>
     `;
@@ -805,8 +848,8 @@ function openEpitopeSheet(e) {
     </div>` : '';
 
   const closestLine = e.closest_pep
-    ? `<span class="mono">${highlightDiff(e.pep, e.closest_pep)}</span> in <a href="https://www.uniprot.org/uniprotkb/${esc(e.closest_acc)}" target="_blank" rel="noopener">${esc(e.closest_gene)} (${esc(e.closest_acc)})</a> (${tcr.label}; ${esc(e.organ_note)})`
-    : 'No close match across 20,429 canonical human proteins (≥3 aa different even treating leucine and isoleucine identically).';
+    ? `<span class="mono">${highlightDiff(e.pep, e.closest_pep)}</span> in <a href="https://www.uniprot.org/uniprotkb/${esc(e.closest_acc)}" target="_blank" rel="noopener">${esc(e.closest_gene)}</a> · ${esc(e.closest_acc)} · ${tcr.label} · ${esc(e.organ_note)}`
+    : 'No match within 2 aa across 20,429 human proteins.';
 
   const panQuery = (e.gene || '').replace(/\s*\([^)]*\)/g, '').trim();
   const hasHg38 = e.chrom && e.chrom.startsWith('chr') && e.start_hg38 > 0;
@@ -1000,7 +1043,7 @@ function runLiveScreen() {
   }
   const MAX_PEPS = 1500;
   APP.lastMetaMap = metaMap;
-  APP.lastCapNote = uniq.length > MAX_PEPS ? ` (capped at first ${MAX_PEPS.toLocaleString()} of ${uniq.length.toLocaleString()} unique peptides)` : '';
+  APP.lastCapNote = uniq.length > MAX_PEPS ? ` · capped at first ${MAX_PEPS.toLocaleString()} of ${uniq.length.toLocaleString()} peptides` : '';
   const batch = uniq.slice(0, MAX_PEPS);
   const btn = document.getElementById('btn-run-screen');
   btn.disabled = true;
@@ -1045,7 +1088,7 @@ function openScreenDetailSheet(pep) {
           </tr>`;
         }).join('')}</tbody>
       </table></div>`
-    : `<p class="note-line">No match within 2 amino-acid substitutions across all 20,429 reviewed human Swiss-Prot proteins (even treating I = L).</p>`;
+    : `<p class="note-line">No match within 2 aa across 20,429 reviewed human Swiss-Prot proteins.</p>`;
 
   openSheet(x.pep, `${topTcr.label}${x.meta?.src ? ' · ' + x.meta.src + (x.meta.pos ? ' (aa ' + x.meta.pos + ')' : '') : ''}`, `
     <div class="sheet-sec">
@@ -1063,7 +1106,7 @@ function openScreenDetailSheet(pep) {
     </div>` : ''}
 
     <div class="sheet-sec">
-      <h4>Closest normal human proteins (up to 4 shown)</h4>
+      <h4>Closest normal human proteins</h4>
       ${hitsHtml}
     </div>
   `);
@@ -1307,7 +1350,7 @@ function populateCoveragePresets() {
       hlas: useHlas.length ? useHlas : ['HLA-A*02:01'],
       note: `${g.gene} (${g.orf}) — ${g.nSafe} safe / ${g.nTot} total epitopes · ${g.popNote}.`,
     };
-    opts.push(`<option value="${esc(key)}">${esc(g.gene)} (${g.nSafe} safe epitopes · ${esc(g.popNote)})</option>`);
+    opts.push(`<option value="${esc(key)}">${esc(g.gene)} — ${g.nSafe} safe · ${esc(g.popNote)}</option>`);
   });
 
   sel.innerHTML = opts.join('');

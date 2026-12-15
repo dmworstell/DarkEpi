@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      <link rel="stylesheet" href="css/style.css?v=2.3" />
+  <link rel="stylesheet" href="css/style.css?v=2.4" />
 </head>
 <body>
   <header class="site-header">
@@ -32,13 +32,13 @@
       <div class="page-head">
         <h1>Find dark-genome epitopes</h1>
         <p>
-          Browse candidate peptides or compare targets at the gene level — with GRCh38 and pangenome/CHM13 coordinates, UniProt references, parent ORF sequences, and ancestry carrier frequencies — by cancer type (CRC, GBM, AML, HCC), induction trigger, or HLA allele.
+          Browse candidate peptides or compare targets at the gene level with GRCh38 and CHM13 coordinates, UniProt references, parent ORF sequences, and ancestry carrier frequencies across cancers, induction triggers, and HLA alleles.
         </p>
       </div>
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input id="f-q" type="text" placeholder="Search gene, HERV, peptide, cancer (CRC, GBM, AML...), UniProt, HLA, or cell line..." oninput="epPage=1;renderFind()" />
+          <input id="f-q" type="text" placeholder="Search gene, HERV, peptide, cancer, UniProt, HLA, or cell line..." oninput="epPage=1;renderFind()" />
           <select id="f-tissue" onchange="epPage=1;renderFind()">
             <option value="">Any cancer / tissue</option>
           </select>
@@ -148,13 +148,13 @@
       <div class="page-head">
         <h1>Screen your own peptides or ORFs</h1>
         <p>
-          Upload a peptide table or multi-FASTA — or paste sequences below — to screen against 20,429 human proteins (treating leucine and isoleucine as equivalent), distinguish anchor vs. TCR-facing mismatches, flag vital-organ hits, and check DarkEpi overlap.
+          Upload a peptide table or multi-FASTA, or paste sequences below, to screen against 20,429 human proteins with I/L equivalence, separate anchor from TCR-facing mismatches, flag vital-organ hits, and check DarkEpi overlap.
         </p>
       </div>
 
       <div class="panel-box">
         <div id="pep-dropzone" class="upload-bar">
-          <span>Drop a <code>.fasta</code>, <code>.fa</code>, <code>.txt</code>, <code>.tsv</code>, or <code>.csv</code> file here (runs locally in your browser — no sequences leave your machine)</span>
+          <span>Drop a <code>.fasta</code>, <code>.fa</code>, <code>.txt</code>, <code>.tsv</code>, or <code>.csv</code> file here · runs locally in your browser</span>
           <label class="btn btn-sm" style="margin:0;">
             Choose file
             <input id="pep-file" type="file" accept=".fasta,.fa,.faa,.txt,.tsv,.csv" style="display:none;" onchange="handlePepFile(this.files[0])" />
@@ -163,12 +163,12 @@
 
         <div class="examples">
           <span>Try an example:</span>
-          <button onclick="loadDemo('linc00520')">LINC00520 peptides (flags liver match)</button>
+          <button onclick="loadDemo('linc00520')">LINC00520 peptides</button>
           <button onclick="loadDemo('ervv2')">Radiation-induced ERVV-2 epitopes</button>
           <button onclick="loadDemo('rp4_orf')">RP4-718J7.4 full 120 aa fusion ORF</button>
         </div>
 
-        <textarea id="pep-input" class="pep-box" placeholder="Paste HLA-I peptides (one per line) or one or more FASTA protein sequences to tile..."></textarea>
+        <textarea id="pep-input" class="pep-box" placeholder="Paste HLA-I peptides one per line, or FASTA protein sequences to tile..."></textarea>
 
         <div class="actions-row">
           <button class="btn btn-primary" id="btn-run-screen" onclick="runLiveScreen()">Screen peptides</button>
@@ -284,7 +284,7 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>All 358 curated epitopes (incl. Caution &amp; Avoid)</strong></td>
+                <td><strong>All 358 curated epitopes</strong></td>
                 <td class="note-line">Complete catalog with off-target UniProt matches, normal-organ risks, coordinates &amp; parent ORF sequences</td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-sm" onclick="exportCurated('all','tsv')">TSV</button>
@@ -294,7 +294,7 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>Target-level summary (all 87 targets)</strong></td>
+                <td><strong>Target-level summary</strong></td>
                 <td class="note-line">One row per gene/HERV/TE with safe vs. flagged epitope counts, GRCh38/CHM13 coords, UniProt, HLAs &amp; donor reach</td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-sm" onclick="exportCurated('targets','tsv')">TSV</button>
@@ -303,7 +303,7 @@
               </tr>
               <tr>
                 <td><strong>Radiation &amp; drug/epigenetic-inducible epitopes</strong></td>
-                <td class="note-line">RT-induced (ERVV-2, ERVV-1, GBM dark matter) &amp; DNMTi/HDACi-inducible candidates with coords &amp; UniProt</td>
+                <td class="note-line">RT-induced and DNMTi/HDACi-inducible candidates with coordinates and UniProt refs</td>
                 <td style="white-space:nowrap;">
                   <button class="btn btn-sm" onclick="exportCurated('inducible','tsv')">TSV</button>
                   <button class="btn btn-sm" onclick="exportCurated('inducible','csv')">CSV</button>
@@ -334,7 +334,7 @@
 
       <div class="section-gap">
         <div class="sec-head">
-          <h2>HLA-typed cell lines (CCLE)</h2>
+          <h2>HLA-typed cell lines</h2>
           <div style="display:flex;gap:6px;align-items:center;">
             <span id="ccle-count" class="note-line"></span>
             <button class="btn btn-sm" onclick="exportCcle('tsv')">Export TSV</button>
@@ -344,8 +344,8 @@
         <div class="toolbar">
           <div class="toolbar-row" style="grid-template-columns:1fr 1fr 1.1fr auto;">
             <select id="ccle-orf" onchange="renderCcleTable()"><option value="">All target ORFs</option></select>
-            <input id="ccle-hla-q" type="text" placeholder="Filter HLA allele (e.g. A*02:01, B*07:02)" oninput="renderCcleTable()" />
-            <input id="ccle-cell-q" type="text" placeholder="Your lab's cell line(s) — e.g. HS294T, MeWo, EM-2" oninput="renderCcleTable()" />
+            <input id="ccle-hla-q" type="text" placeholder="Filter HLA allele, e.g. A*02:01" oninput="renderCcleTable()" />
+            <input id="ccle-cell-q" type="text" placeholder="Cell line, e.g. HS294T, MeWo, EM-2" oninput="renderCcleTable()" />
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;">
               <input id="ccle-verified-a" type="checkbox" onchange="renderCcleTable()" /> Verified carriers only
             </label>
@@ -358,7 +358,7 @@
                 <th class="sortable" data-sort="orf" onclick="toggleSort('ccle','orf')">Target<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="cell" onclick="toggleSort('ccle','cell')">Cell Line<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="hla" onclick="toggleSort('ccle','hla')">4-Digit HLA-I Genotype<span class="sort-ico"></span></th>
-                <th>Matched Epitopes (click to inspect)</th>
+                <th>Matched Epitopes</th>
               </tr>
             </thead>
             <tbody id="ccle-tbody"></tbody>
@@ -379,7 +379,7 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'</div>
           </div>
           <div style="font-size:13.5px;color:var(--muted);line-height:1.6;">
-            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins (with leucine/isoleucine equivalence) and Human Protein Atlas single-cell expression across 18,929 genes.<br/><br/>
+            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes.<br/><br/>
             Worstell D., Coffin Lab (Tufts University), 2026. Open source at <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.
           </div>
         </div>
@@ -407,6 +407,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=2.3"></script>
+  <script src="js/app.js?v=2.4"></script>
 </body>
 </html>
