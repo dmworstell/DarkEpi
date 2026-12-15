@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 
-let findView = 'epitopes'; // 'epitopes' | 'targets'
+let findView = 'epitopes'; // 'epitopes' | 'targets' | 'cancers'
 let activeTrigger = '';
 let activeCellHlaFilter = null;
 let epPage = 1;
@@ -22,6 +22,7 @@ const PAGE_SIZE = 25;
 const SORT_STATE = {
   ep:     { col: 'default', dir: 1 },
   tgt:    { col: 'safe', dir: -1 },
+  can:    { col: 'safe', dir: -1 },
   screen: { col: 'assess', dir: 1 },
   ccle:   { col: 'orf', dir: 1 },
 };
@@ -159,6 +160,7 @@ function goHome() {
   document.querySelectorAll('#view-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'epitopes'));
   document.getElementById('view-epitopes').style.display = 'block';
   document.getElementById('view-targets').style.display = 'none';
+  document.getElementById('view-cancers').style.display = 'none';
   resetFindFilters();
   switchTab('find');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -179,10 +181,11 @@ function updateSortHeaders(tableKey) {
 function toggleSort(tableKey, col) {
   const st = SORT_STATE[tableKey];
   if (st.col === col) st.dir *= -1;
-  else { st.col = col; st.dir = (col === 'tissue' || (tableKey === 'tgt' && (col === 'safe' || col === 'donors'))) ? -1 : 1; }
+  else { st.col = col; st.dir = (col === 'tissue' || ((tableKey === 'tgt' || tableKey === 'can') && col !== 'gene' && col !== 'tissue')) ? -1 : 1; }
   updateSortHeaders(tableKey);
   if (tableKey === 'ep') { epPage = 1; renderEpitopes(); }
   else if (tableKey === 'tgt') renderTargetsTable();
+  else if (tableKey === 'can') renderCancersTable();
   else if (tableKey === 'screen') renderScreenTable();
   else if (tableKey === 'ccle') renderCcleTable();
 }
@@ -283,6 +286,7 @@ async function init() {
   initPepDropzone();
   updateSortHeaders('ep');
   updateSortHeaders('tgt');
+  updateSortHeaders('can');
   updateSortHeaders('screen');
   updateSortHeaders('ccle');
   buildHlaCheckboxes();
@@ -340,6 +344,41 @@ function setFindView(v) {
   document.querySelectorAll('#view-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.getElementById('view-epitopes').style.display = v === 'epitopes' ? 'block' : 'none';
   document.getElementById('view-targets').style.display = v === 'targets' ? 'block' : 'none';
+  document.getElementById('view-cancers').style.display = v === 'cancers' ? 'block' : 'none';
+  renderFind();
+}
+
+function togglePatientHlaDrawer() {
+  const el = document.getElementById('patient-hla-drawer');
+  if (!el) return;
+  const open = el.style.display === 'none';
+  el.style.display = open ? 'flex' : 'none';
+  if (open) document.getElementById('patient-hla-input')?.focus();
+}
+
+function loadExampleHla() {
+  document.getElementById('patient-hla-input').value = 'A*02:01, A*24:02, B*07:02, B*44:02, C*05:01, C*07:02';
+  applyPatientHla();
+}
+
+function applyPatientHla() {
+  const raw = (document.getElementById('patient-hla-input')?.value || '').toUpperCase();
+  const matches = raw.match(/(?:HLA-)?[ABC]\*?\d{2}:\d{2}/g) || [];
+  const alleles = new Set(matches.map(m => {
+    const clean = m.replace(/^HLA-/, '').replace(/^([ABC])(\d)/, '$1*$2');
+    return `HLA-${clean}`;
+  }));
+  if (!alleles.size) {
+    clearCellHlaFilter();
+    return;
+  }
+  activeCellHlaFilter = { cell: 'Patient / Cohort HLA-I', alleles };
+  const banner = document.getElementById('cell-hla-banner');
+  banner.style.display = 'flex';
+  banner.innerHTML = `<span><strong>Matched to ${alleles.size} HLA-I alleles:</strong> <span class="mono">${esc([...alleles].map(a => a.replace('HLA-', '')).join(', '))}</span></span>
+    <button class="btn btn-sm" onclick="clearCellHlaFilter()">Clear HLA match</button>`;
+  document.getElementById('f-hla').value = '';
+  epPage = 1;
   renderFind();
 }
 
@@ -401,7 +440,8 @@ function getFilteredEpitopes() {
 function renderFind() {
   filteredEpitopes = getFilteredEpitopes();
   if (findView === 'epitopes') renderEpitopes();
-  else renderTargetsTable();
+  else if (findView === 'targets') renderTargetsTable();
+  else renderCancersTable();
 }
 
 function renderEpitopes() {
@@ -544,6 +584,69 @@ function renderTargetsTable() {
     `;
     tr.onclick = () => {
       document.getElementById('f-q').value = g.gene;
+      epPage = 1;
+      setFindView('epitopes');
+    };
+    tb.appendChild(tr);
+  });
+}
+
+function renderCancersTable() {
+  const byTissue = new Map();
+  filteredEpitopes.forEach(e => {
+    const pctMap = {};
+    parseCancerPcts(e.cancer_summary).forEach(p => { pctMap[p.name.toLowerCase()] = p.pct; });
+    (e.tissues || []).forEach(t => {
+      if (!t || /unassigned/i.test(t)) return;
+      let c = byTissue.get(t);
+      if (!c) {
+        c = { tissue: t, safe: 0, total: 0, targets: new Set(), hlas: new Set(), triggers: new Set(), topGene: '', topPct: -1 };
+        byTissue.set(t, c);
+      }
+      c.total++;
+      if (e.safety === 'Safe') c.safe++;
+      c.targets.add(e.gene);
+      e._hlas.forEach(h => c.hlas.add(h));
+      c.triggers.add(e.trigger);
+      const shortT = shortCancerName(t).toLowerCase();
+      const myPct = pctMap[shortT] ?? pctMap[t.toLowerCase()] ?? -1;
+      if (myPct > c.topPct) { c.topPct = myPct; c.topGene = e.gene; }
+      else if (!c.topGene) c.topGene = e.gene;
+    });
+  });
+
+  const rows = [...byTissue.values()];
+  const st = SORT_STATE.can;
+  rows.sort((a, b) => {
+    let c = 0;
+    if (st.col === 'tissue') c = a.tissue.localeCompare(b.tissue);
+    else if (st.col === 'targets') c = (a.targets.size - b.targets.size) || (a.safe - b.safe);
+    else if (st.col === 'topPct') c = (a.topPct - b.topPct) || (a.safe - b.safe);
+    else if (st.col === 'hlas') c = (a.hlas.size - b.hlas.size) || (a.safe - b.safe);
+    else c = (a.safe - b.safe) || (a.total - b.total);
+    return c * st.dir;
+  });
+
+  document.getElementById('ep-count').textContent = `${rows.length} cancer types (${filteredEpitopes.length} epitopes)`;
+  const tb = document.getElementById('can-tbody');
+  tb.innerHTML = '';
+  rows.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.className = 'row-click';
+    const topHtml = c.topPct >= 0
+      ? `<span class="cancer-chip">${esc(c.topGene)} <span class="cancer-pct">${c.topPct}%</span></span>`
+      : `<span class="cell-primary">${esc(c.topGene || '—')}</span>`;
+    tr.innerHTML = `
+      <td><span class="cell-primary">${esc(shortCancerName(c.tissue))}</span><span class="sub">${esc(c.tissue)}</span></td>
+      <td><span class="status"><span class="dot ${c.safe > 0 ? 'dot-ok' : 'dot-warn'}"></span>${c.safe} safe / ${c.total} total</span></td>
+      <td class="mono"><strong>${c.targets.size}</strong> target${c.targets.size === 1 ? '' : 's'}</td>
+      <td>${topHtml}</td>
+      <td><span class="cell-primary">${c.hlas.size} HLA alleles</span><span class="sub">${esc([...c.triggers].join(' · '))}</span></td>
+    `;
+    tr.onclick = () => {
+      document.getElementById('f-tissue').value = c.tissue;
+      SORT_STATE.ep = { col: 'tissue', dir: -1 };
+      updateSortHeaders('ep');
       epPage = 1;
       setFindView('epitopes');
     };
@@ -830,6 +933,75 @@ function highlightEpitopeInOrf(orfSeq, pep) {
   return `${esc(orfSeq.slice(0, idx))}<strong style="background:#f3e3e8;color:#7f1d3a;padding:0 2px;border-radius:2px;">${esc(pep)}</strong>${esc(orfSeq.slice(idx + pep.length))}`;
 }
 
+function parseAaRange(posStr, orfSeq, pep) {
+  const m = String(posStr || '').match(/(\d+)\s*[-–]\s*(\d+)/);
+  if (m) return [parseInt(m[1], 10), parseInt(m[2], 10)];
+  if (orfSeq && pep) {
+    const idx = orfSeq.indexOf(pep);
+    if (idx >= 0) return [idx + 1, idx + pep.length];
+  }
+  return null;
+}
+
+function renderOrfEpitopeMapSvg(e) {
+  const siblings = APP.epitopes.filter(x => x.gene === e.gene);
+  const orfLen = e.orf_seq ? e.orf_seq.length : Math.max(100, ...siblings.map(x => {
+    const r = parseAaRange(x.source_aa_pos, x.orf_seq, x.pep);
+    return r ? r[1] + 10 : 0;
+  }));
+  const placed = siblings.map(x => {
+    const rng = parseAaRange(x.source_aa_pos, x.orf_seq || e.orf_seq, x.pep);
+    return rng ? { ep: x, s: rng[0], end: rng[1] } : null;
+  }).filter(Boolean);
+  if (!placed.length || !orfLen) return '';
+
+  const xOf = aa => 22 + ((aa - 1) / Math.max(1, orfLen)) * 496;
+  const bars = placed.map((p, idx) => {
+    const x1 = xOf(p.s);
+    const w = Math.max(7, xOf(p.end) - x1);
+    const active = p.ep.pep === e.pep;
+    const fill = p.ep.safety === 'Safe' ? '#15803d' : (p.ep.safety === 'Caution' ? '#b45309' : '#b91c1c');
+    const y = 32 + (idx % 3) * 11;
+    return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopesByPep['${esc(p.ep.pep)}'])">
+      <title>${esc(p.ep.pep)} · ${esc(p.ep.hla)} · aa ${p.s}-${p.end} · ${esc(p.ep.safety)}</title>
+      <rect x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="8" rx="2" fill="${fill}" opacity="${active ? '1' : '0.68'}" stroke="${active ? '#1c1917' : 'none'}" stroke-width="${active ? '1.6' : '0'}"/>
+    </g>`;
+  }).join('');
+
+  return `<div class="svg-card">
+    <svg viewBox="0 0 540 82" width="100%" style="display:block;">
+      <text x="22" y="13" font-size="10" font-weight="600" fill="#57534e">Linear ORF epitope map · ${esc(e.gene)} (${orfLen} aa · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'} — click any bar)</text>
+      <rect x="22" y="21" width="496" height="6" rx="3" fill="#e7e5e0"/>
+      ${bars}
+      <text x="22" y="77" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#78716c">1 aa</text>
+      <text x="270" y="77" text-anchor="middle" font-size="8.5" fill="#78716c">Green = Safe · Amber = Check tissue · Red = Avoid · Outlined = current</text>
+      <text x="518" y="77" text-anchor="end" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#78716c">${orfLen} aa</text>
+    </svg></div>`;
+}
+
+function renderPeptideRulerHtml(queryPep, hitPep, hitGene, hitAcc) {
+  if (!queryPep || !hitPep || queryPep.length !== hitPep.length) return '';
+  const L = queryPep.length;
+  const qa = queryPep.replace(/I/g, 'L');
+  const ha = hitPep.replace(/I/g, 'L');
+  const cols = [...queryPep].map((ch, i) => {
+    const p = i + 1;
+    const isAnchor = p === 2 || p === L;
+    const isDiff = qa[i] !== ha[i];
+    const cls = !isDiff ? 'same' : (isAnchor ? 'diff-anc' : 'diff-tcr');
+    const posLbl = p === L ? `P${p}*` : (p === 2 ? 'P2*' : `P${p}`);
+    return `<div class="r-col">
+      <span class="r-pos ${isAnchor ? 'anc' : ''}">${posLbl}</span>
+      <span class="r-aa">${esc(ch)}</span>
+      <span class="r-aa hit ${cls}">${esc(hitPep[i])}</span>
+    </div>`;
+  }).join('');
+  return `<div class="svg-card" style="margin-top:8px;">
+    <div class="note-line" style="margin-bottom:6px;">Anchor (*) vs. TCR-contact alignment against closest human peptide (<a href="https://www.uniprot.org/uniprotkb/${esc(hitAcc)}" target="_blank" rel="noopener">${esc(hitGene)}</a>) · Green = TCR-facing diff · Amber = Anchor diff · Red = Identical (I=L)</div>
+    <div class="ruler-wrap"><div class="ruler-grid">${cols}</div></div>
+  </div>`;
+}
+
 function openEpitopeSheet(e) {
   currentSheetEp = e;
   document.getElementById('sheet-export-btn').style.display = 'inline-flex';
@@ -860,9 +1032,11 @@ function openEpitopeSheet(e) {
     ? `<a href="https://www.uniprot.org/uniprotkb/${esc(e.source_uniprot.split(' ')[0])}" target="_blank" rel="noopener" class="mono">${esc(e.source_uniprot)}</a>${e.source_aa_pos ? ' · ' + esc(e.source_aa_pos) : ''}`
     : `<span class="note-line">Novel dark ORF — not in reviewed UniProtKB/Swiss-Prot</span>${e.source_aa_pos ? ' · <span class="mono">' + esc(e.source_aa_pos) + '</span>' : ''}`;
 
-  const orfSeqHtml = e.orf_seq || hasHg38 ? `
+  const orfMapSvg = renderOrfEpitopeMapSvg(e);
+  const orfSeqHtml = orfMapSvg || e.orf_seq || hasHg38 ? `
     <div class="sheet-sec">
-      <h4>Parent ORF amino acid &amp; DNA sequences</h4>
+      <h4>Parent ORF epitope map &amp; sequences</h4>
+      ${orfMapSvg}
       ${e.orf_seq ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(e.orf)}|${esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
         ${e.orf_seq ? `<button class="btn btn-sm" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">Copy ORF AA (${e.orf_seq.length} aa)</button>
@@ -924,13 +1098,16 @@ function openEpitopeSheet(e) {
       <h4>Normal-tissue safety</h4>
       <p class="sheet-p">${safetyHtml(e)} — ${esc(e.safety_note)}</p>
       <p class="note-line" style="font-size:13px;"><strong>Closest normal protein:</strong> ${closestLine}</p>
+      ${e.closest_pep ? renderPeptideRulerHtml(e.pep, e.closest_pep, e.closest_gene, e.closest_acc) : ''}
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-primary btn-sm" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${inPanel ? 'Remove from panel' : '+ Add to panel'}</button>
       <button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${esc(e.pep)}')">Copy peptide</button>
       <button class="btn btn-sm" onclick="sendPepToScreener('${esc(e.pep)}')">Run proteome screen</button>
-      <a class="btn btn-sm" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">View variation in PanDarkDB &nearr;</a>
+      <a class="btn btn-sm" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">PanDarkDB &nearr;</a>
+      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(e.pep)}" target="_blank" rel="noopener">BLASTp &nearr;</a>
+      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB &nearr;</a>
     </div>
   `);
 }
@@ -1107,7 +1284,13 @@ function openScreenDetailSheet(pep) {
 
     <div class="sheet-sec">
       <h4>Closest normal human proteins</h4>
+      ${x.hits[0] ? renderPeptideRulerHtml(x.pep, x.hits[0].pep, x.hits[0].gene, x.hits[0].acc) : ''}
       ${hitsHtml}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${esc(x.pep)}')">Copy peptide</button>
+      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(x.pep)}" target="_blank" rel="noopener">BLASTp vs. Swiss-Prot &nearr;</a>
+      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">Check IEDB &nearr;</a>
     </div>
   `);
 }
@@ -1140,8 +1323,20 @@ function renderScreenTable() {
   updateSortHeaders('screen');
   document.getElementById('screen-results').style.display = 'block';
   const nClean = APP.lastResults.filter(x => x.d_il >= 2).length;
+  const nExact = APP.lastResults.filter(x => x.d_il === 0).length;
+  const nAnchor = APP.lastResults.filter(x => x.d_il === 1 && tcrRiskClass(x.pep.length, x.d_il, x.hits[0]?.mmPos).severity === 1).length;
+  const nTcr1 = APP.lastResults.filter(x => x.d_il === 1 && tcrRiskClass(x.pep.length, x.d_il, x.hits[0]?.mmPos).severity === 2).length;
   const nFlag = APP.lastResults.length - nClean;
   document.getElementById('screen-heading').textContent = `${nClean} clean · ${nFlag} close to a normal protein`;
+  const pillEl = document.getElementById('screen-summary-pills');
+  if (pillEl) {
+    pillEl.innerHTML = [
+      `<span class="sum-pill"><strong>${nClean}</strong> clean ≥2 aa</span>`,
+      `<span class="sum-pill"><strong>${nTcr1}</strong> 1 aa TCR-facing diff</span>`,
+      `<span class="sum-pill"><strong>${nAnchor}</strong> 1 aa anchor-only risk</span>`,
+      `<span class="sum-pill"><strong>${nExact}</strong> exact human match</span>`,
+    ].join('');
+  }
 
   document.getElementById('screen-tbody').innerHTML = rows.map(x => {
     const top = x.hits[0];
@@ -1368,14 +1563,26 @@ function applyCovPreset() {
     singleBox.style.display = 'none';
     panelBox.style.display = 'block';
     const eps = [...selectedPanel.values()];
+    const panelHlas = new Set(eps.flatMap(e => e._hlas));
+    const matchedCells = Object.entries(APP.ccle.hla_types || {}).map(([cell, hObj]) => {
+      const cellAlleles = [];
+      ['A', 'B', 'C'].forEach(loc => (hObj[loc] || []).forEach(v => cellAlleles.push(`HLA-${loc}*${v}`)));
+      const hits = cellAlleles.filter(a => panelHlas.has(a));
+      return hits.length ? { cell, hits: [...new Set(hits)] } : null;
+    }).filter(Boolean).sort((a, b) => b.hits.length - a.hits.length);
+
     panelBox.innerHTML = `<div style="font-size:12.5px;color:var(--faint);margin-bottom:8px;">Selected panel epitopes (${eps.length})</div>` +
       eps.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--bg);font-size:12.5px;">
-        <span><strong class="mono">${esc(e.pep)}</strong> · ${esc(e.gene)} <span class="note-line">(${esc(e.hla)})</span></span>
+        <span><strong class="mono">${esc(e.pep)}</strong> · ${esc(e.gene)} <span class="note-line">${esc(e.hla)}</span></span>
         <button class="pep-link" style="font-family:var(--font);" onclick="togglePanelPep('${esc(e.pep)}');populateCoveragePresets();applyCovPreset()">Remove</button>
       </div>`).join('') +
+      (matchedCells.length ? `<div style="margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:12px;">
+        <div style="color:var(--faint);margin-bottom:4px;">HLA-matched CCLE bench test lines (${matchedCells.length})</div>
+        <div>${matchedCells.slice(0, 8).map(m => `<button class="pep-link" style="margin-right:8px;" onclick="jumpToCellLineHlas('${esc(m.cell)}')">${esc(m.cell)}</button>`).join('')}</div>
+      </div>` : '') +
       `<div style="margin-top:10px;display:flex;gap:6px;">
         <button class="btn btn-sm" onclick="exportPanelSynthesis('tsv')">Synthesis TSV</button>
-        <button class="btn btn-sm" onclick="exportPanelSynthesis('csv')">Excel CSV</button>
+        <button class="btn btn-sm" onclick="exportPanelSynthesis('csv')">CSV</button>
       </div>`;
     recalcCoverage();
     return;

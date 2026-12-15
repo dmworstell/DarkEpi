@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=2.5" />
+  <link rel="stylesheet" href="css/style.css?v=2.6" />
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +37,7 @@
       </div>
 
       <div class="toolbar">
-        <div class="toolbar-row">
+        <div class="toolbar-row" style="grid-template-columns:1.8fr 1fr 1fr auto auto;">
           <input id="f-q" type="text" placeholder="Search gene, HERV, peptide, cancer, UniProt, HLA, or cell line..." oninput="epPage=1;renderFind()" />
           <select id="f-tissue" onchange="epPage=1;renderFind()">
             <option value="">Any cancer / tissue</option>
@@ -45,7 +45,15 @@
           <select id="f-hla" onchange="epPage=1;renderFind()">
             <option value="">Any HLA allele</option>
           </select>
+          <button class="btn btn-sm" id="btn-hla-drawer" onclick="togglePatientHlaDrawer()">Match Patient HLA</button>
           <button class="btn btn-sm" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;">Reset filters</button>
+        </div>
+
+        <div id="patient-hla-drawer" class="hla-drawer" style="display:none;">
+          <input id="patient-hla-input" type="text" placeholder="Paste patient or cohort HLA-I alleles, e.g. A*02:01, A*24:02, B*07:02, B*44:02, C*05:01, C*07:02" onkeydown="if(event.key==='Enter') applyPatientHla()" />
+          <button class="btn btn-primary btn-sm" onclick="applyPatientHla()">Apply HLA genotype</button>
+          <button class="btn btn-sm" onclick="loadExampleHla()">Example 6-allele typing</button>
+          <button class="btn btn-sm" onclick="clearCellHlaFilter()">Clear</button>
         </div>
 
         <div class="filter-matrix" aria-label="Multi-select filters">
@@ -80,6 +88,7 @@
         <div class="seg-group" id="view-seg">
           <button class="seg-btn active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
           <button class="seg-btn" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
+          <button class="seg-btn" data-view="cancers" onclick="setFindView('cancers')">By Cancer Type</button>
         </div>
         <div class="strip-right">
           <span id="ep-count"></span>
@@ -141,6 +150,24 @@
           </table>
         </div>
       </div>
+
+      <!-- View C: Grouped By Cancer Type -->
+      <div id="view-cancers" style="display:none;">
+        <div class="table-surface">
+          <table>
+            <thead id="can-thead">
+              <tr>
+                <th class="sortable" data-sort="tissue" onclick="toggleSort('can','tissue')">Cancer / Tissue<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="safe" onclick="toggleSort('can','safe')">Safe Epitopes<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="targets" onclick="toggleSort('can','targets')">Distinct Targets<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="topPct" onclick="toggleSort('can','topPct')">Top Target &amp; Prevalence<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="hlas" onclick="toggleSort('can','hlas')">HLA Breadth &amp; Triggers<span class="sort-ico"></span></th>
+              </tr>
+            </thead>
+            <tbody id="can-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: SCREEN YOUR OWN SEQUENCE -->
@@ -191,7 +218,7 @@
         <div class="sec-head">
           <h2 id="screen-heading">Screening results</h2>
           <div style="display:flex;gap:8px;align-items:center;">
-            <span class="note-line">Click any row for all top normal matches &amp; synthesis notes</span>
+            <span class="note-line">Click any row for all top normal matches &amp; alignment</span>
             <select id="res-filter" onchange="renderScreenTable()" style="padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;font-size:13px;background:#fff;">
               <option value="">Show all</option>
               <option value="FLAGGED">Show flagged matches only</option>
@@ -199,6 +226,7 @@
             </select>
           </div>
         </div>
+        <div id="screen-summary-pills" class="summary-pills"></div>
         <div class="table-surface">
           <table>
             <thead id="screen-thead">
@@ -407,6 +435,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=2.4"></script>
+  <script src="js/app.js?v=2.6"></script>
 </body>
 </html>
