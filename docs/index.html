@@ -7,19 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=2.0" />
+  <link rel="stylesheet" href="css/style.css?v=2.2" />
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="#find" onclick="switchTab('find')">
+      <a class="wordmark" href="#find" onclick="event.preventDefault();goHome()">
         <!-- Drop custom logo here: <img src="img/logo.svg" height="24" alt="" /> -->
         <span>DarkEpi</span>
       </a>
       <nav class="nav" aria-label="Primary navigation">
         <button class="nav-btn active" data-tab="find">Find Epitopes</button>
         <button class="nav-btn" data-tab="screen">Screen a Sequence</button>
-        <button class="nav-btn" data-tab="models">Cell Lines &amp; Coverage</button>
+        <button class="nav-btn" data-tab="models">Cell Lines, Coverage &amp; Exports</button>
         <span class="nav-sep"></span>
         <a class="nav-ext" href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB &nearr;</a>
       </nav>
@@ -32,13 +32,13 @@
       <div class="page-head">
         <h1>Find dark-genome epitopes</h1>
         <p>
-          Browse candidate peptides or compare targets at the gene level — from mass-spec confirmed hits to internally transcribed predicted ORFs — by cancer type (e.g., CRC, GBM, AML, HCC), induction trigger, or HLA allele.
+          Browse candidate peptides or compare targets at the gene level — with GRCh38 and pangenome/CHM13 coordinates, UniProt references, parent ORF sequences, and ancestry carrier frequencies — by cancer type (CRC, GBM, AML, HCC), induction trigger, or HLA allele.
         </p>
       </div>
 
       <div class="toolbar">
         <div class="toolbar-row">
-          <input id="f-q" type="text" placeholder="Search gene, HERV, peptide, cancer (CRC, GBM, AML...), HLA allele, or cell line..." oninput="epPage=1;renderFind()" />
+          <input id="f-q" type="text" placeholder="Search gene, HERV, peptide, cancer (CRC, GBM, AML...), UniProt, HLA, or cell line..." oninput="epPage=1;renderFind()" />
           <select id="f-tissue" onchange="epPage=1;renderFind()">
             <option value="">Any cancer / tissue</option>
           </select>
@@ -72,8 +72,10 @@
           <label><input id="f-herv" type="checkbox" onchange="epPage=1;renderFind()" /> HERVs &amp; TEs</label>
           <label><input id="f-safe" type="checkbox" onchange="epPage=1;renderFind()" /> Safe only</label>
           <span id="ep-count"></span>
-          <button class="btn btn-sm" onclick="exportEpitopesTsv()">TSV</button>
-          <button class="btn btn-sm" onclick="exportEpitopesFasta()">FASTA</button>
+          <button class="btn btn-sm" onclick="exportCurrentFind('tsv')">TSV</button>
+          <button class="btn btn-sm" onclick="exportCurrentFind('csv')">CSV</button>
+          <button class="btn btn-sm" onclick="exportCurrentFind('bed')">BED6</button>
+          <button class="btn btn-sm" onclick="exportCurrentFind('fasta')">FASTA</button>
         </div>
       </div>
 
@@ -83,9 +85,10 @@
       <!-- Multi-epitope Panel Shortlist Bar (hidden until >=1 epitope selected) -->
       <div id="panel-bar" class="panel-bar" style="display:none;">
         <div id="panel-bar-info"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="openPanelCoverage()">Coverage &amp; cell lines</button>
-          <button class="btn btn-sm" onclick="exportPanelSynthesisTsv()">Synthesis sheet (TSV)</button>
+          <button class="btn btn-sm" onclick="exportPanelSynthesis('tsv')">Synthesis TSV</button>
+          <button class="btn btn-sm" onclick="exportPanelSynthesis('csv')">Excel CSV</button>
           <button class="btn btn-sm" onclick="clearPanel()">Clear</button>
         </div>
       </div>
@@ -97,7 +100,7 @@
             <thead id="ep-thead">
               <tr>
                 <th class="sortable" data-sort="pep" onclick="toggleSort('ep','pep')">Epitope &amp; HLA<span class="sort-ico"></span></th>
-                <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene &amp; Locus<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Tissue &amp; Induction<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Cell Lines<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="safety" onclick="toggleSort('ep','safety')">Safety &amp; Donors<span class="sort-ico"></span></th>
@@ -116,7 +119,7 @@
           <table>
             <thead id="tgt-thead">
               <tr>
-                <th class="sortable" data-sort="gene" onclick="toggleSort('tgt','gene')">Target / Gene<span class="sort-ico"></span></th>
+                <th class="sortable" data-sort="gene" onclick="toggleSort('tgt','gene')">Target / Gene &amp; Locus<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="tissue" onclick="toggleSort('tgt','tissue')">Cancer &amp; Trigger<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="evidence" onclick="toggleSort('tgt','evidence')">Top Evidence<span class="sort-ico"></span></th>
                 <th class="sortable" data-sort="safe" onclick="toggleSort('tgt','safe')">Epitopes &amp; Safety<span class="sort-ico"></span></th>
@@ -167,7 +170,8 @@
               <option value="8-11">8–11-mers</option>
             </select>
           </label>
-          <button class="btn btn-sm" onclick="exportScreenTsv()">Export TSV</button>
+          <button class="btn btn-sm" onclick="exportScreen('tsv')">Export TSV</button>
+          <button class="btn btn-sm" onclick="exportScreen('csv')">Excel CSV</button>
           <span id="screen-meta" class="note-line"></span>
         </div>
       </div>
@@ -200,18 +204,22 @@
       </div>
     </section>
 
-    <!-- TAB 3: CELL LINES & COVERAGE -->
+    <!-- TAB 3: CELL LINES, COVERAGE & CURATED EXPORT TABLES -->
     <section id="tab-models" class="tab-panel">
       <div class="page-head">
-        <h1>Cell lines &amp; population coverage</h1>
+        <h1>Cell lines, coverage &amp; export tables</h1>
         <p>
-          Estimate ancestry-aware patient coverage for any target or custom multi-epitope panel, and match epitopes to HLA-typed cell lines you have in culture.
+          Estimate ancestry-aware patient coverage for any target or custom multi-epitope panel, match epitopes to HLA-typed cell lines in culture, and export publication- and Excel-ready tables with coordinates and UniProt references.
         </p>
       </div>
 
       <div class="sec-head">
         <h2>Patient population coverage</h2>
-        <span class="note-line">Combines diploid ORF carrier frequency with presenting HLA-I allele prevalence across 5 ancestries</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="note-line">Diploid ORF carrier &times; presenting HLA-I prevalence</span>
+          <button class="btn btn-sm" onclick="exportCoverage('tsv')">Export TSV</button>
+          <button class="btn btn-sm" onclick="exportCoverage('csv')">CSV</button>
+        </div>
       </div>
       <div class="panel-box">
         <div class="two-col">
@@ -244,12 +252,82 @@
         </div>
       </div>
 
+      <!-- Ready-to-Use Curated Export Tables -->
+      <div class="section-gap">
+        <div class="sec-head">
+          <h2>Ready-to-use candidate epitope &amp; target tables</h2>
+          <span class="note-line">Includes GRCh38 + alt-genome/T2T-CHM13 coords, UniProt &amp; Ensembl refs, ancestry frequencies &amp; synthesis notes</span>
+        </div>
+        <div class="table-surface">
+          <table>
+            <thead><tr><th>Curated Table</th><th>What It Contains</th><th style="width:265px;">Download</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Top safe candidate epitopes (319)</strong></td>
+                <td class="note-line">Clean vs. human proteome; GRCh38 &amp; alt-genome coords, source/off-target UniProt, ancestry reach, %Rank EL &amp; chemistry</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm" onclick="exportCurated('safe','tsv')">TSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('safe','csv')">CSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('safe','bed')">BED6</button>
+                  <button class="btn btn-sm" onclick="exportCurated('safe','fasta')">FASTA</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>All 358 curated epitopes (incl. Caution &amp; Avoid)</strong></td>
+                <td class="note-line">Complete catalog with off-target UniProt matches, normal-organ risks, coordinates &amp; parent ORF sequences</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm" onclick="exportCurated('all','tsv')">TSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('all','csv')">CSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('all','bed')">BED6</button>
+                  <button class="btn btn-sm" onclick="exportCurated('all','fasta')">FASTA</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Target-level summary (all 87 targets)</strong></td>
+                <td class="note-line">One row per gene/HERV/TE with safe vs. flagged epitope counts, GRCh38/CHM13 coords, UniProt, HLAs &amp; donor reach</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm" onclick="exportCurated('targets','tsv')">TSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('targets','csv')">CSV</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Radiation &amp; drug/epigenetic-inducible epitopes</strong></td>
+                <td class="note-line">RT-induced (ERVV-2, ERVV-1, GBM dark matter) &amp; DNMTi/HDACi-inducible candidates with coords &amp; UniProt</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm" onclick="exportCurated('inducible','tsv')">TSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('inducible','csv')">CSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('inducible','fasta')">FASTA</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>HERV &amp; transposon epitopes (106)</strong></td>
+                <td class="note-line">HERV-K113, ERVV-1/2, ERVK-6/7/18/19, ERVMER34-1, LINE-1 &amp; TE-chimeras with UniProt, GRCh38 &amp; T2T-CHM13 refs</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm" onclick="exportCurated('herv','tsv')">TSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('herv','csv')">CSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('herv','bed')">BED6</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Population-variant &amp; non-reference ORF epitopes</strong></td>
+                <td class="note-line">Absent or disrupted in GRCh38; AFR/AMR/EAS/EUR/SAS carrier frequencies, HPRC provenance &amp; coordinates</td>
+                <td style="white-space:nowrap;">
+                  <button class="btn btn-sm" onclick="exportCurated('popvar','tsv')">TSV</button>
+                  <button class="btn btn-sm" onclick="exportCurated('popvar','csv')">CSV</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="section-gap">
         <div class="sec-head">
           <h2>HLA-typed cell lines (CCLE)</h2>
-          <div style="display:flex;gap:10px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;">
             <span id="ccle-count" class="note-line"></span>
-            <button class="btn btn-sm" onclick="exportCcleTsv()">Export TSV</button>
+            <button class="btn btn-sm" onclick="exportCcle('tsv')">Export TSV</button>
+            <button class="btn btn-sm" onclick="exportCcle('csv')">CSV</button>
           </div>
         </div>
         <div class="toolbar">
@@ -305,7 +383,10 @@ curl -X POST http://127.0.0.1:8020/api/screen \
         <h3 id="sheet-title">Epitope</h3>
         <div id="sheet-sub" class="note-line" style="margin-top:3px;"></div>
       </div>
-      <button class="btn btn-sm" onclick="closeSheet()">Close</button>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="btn btn-sm" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Export TSV</button>
+        <button class="btn btn-sm" onclick="closeSheet()">Close</button>
+      </div>
     </div>
     <div class="sheet-body" id="sheet-body"></div>
   </aside>
@@ -315,6 +396,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=2.0"></script>
+  <script src="js/app.js?v=2.2"></script>
 </body>
 </html>
