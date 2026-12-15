@@ -253,6 +253,35 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
 
+function linkifyBio(s) {
+  let h = esc(s);
+  h = h.replace(/\bPMID[:\s]+(\d{6,9})\b/g, (m, id) =>
+    `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener">PMID:${id}</a>`);
+  h = h.replace(/\b(PXD\d{6})\b/g, (m, id) =>
+    `<a href="https://www.ebi.ac.uk/pride/archive/projects/${id}" target="_blank" rel="noopener">${id}</a>`);
+  h = h.replace(/\b(GSE\d{4,7})\b/g, (m, id) =>
+    `<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${id}" target="_blank" rel="noopener">${id}</a>`);
+  h = h.replace(/\b(PRJNA\d{5,9})\b/g, (m, id) =>
+    `<a href="https://www.ncbi.nlm.nih.gov/bioproject/${id}" target="_blank" rel="noopener">${id}</a>`);
+  h = h.replace(/\b(ENSG\d{11}(?:\.\d+)?)\b/g, (m, id) =>
+    `<a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${id.split('.')[0]}" target="_blank" rel="noopener">${id}</a>`);
+  h = h.replace(/\b(ENST\d{11}(?:\.\d+)?)\b/g, (m, id) =>
+    `<a href="https://www.ensembl.org/Homo_sapiens/Transcript/Summary?t=${id.split('.')[0]}" target="_blank" rel="noopener">${id}</a>`);
+  return h;
+}
+
+function shortProvenanceSub(e) {
+  if (e.cells && e.cells.length) return `Models: ${e.cells.slice(0, 3).join(', ')}`;
+  const ribo = String(e.ribo || '');
+  if (/GENCODE/i.test(ribo)) return 'GENCODE Phase-I Ribo-seq';
+  if (/nuORFdb/i.test(ribo)) return 'nuORFdb Ribo-seq';
+  if (/HMel1|melanocyte/i.test(ribo)) return 'Primary melanocyte Ribo-seq';
+  if (e.trigger === 'Radiation-induced') return 'GBM fractionated RT RNA-seq';
+  if (e.trigger === 'Population variant') return 'HPRC non-ref pangenome';
+  if (/TCGA/i.test(String(e.trigger_detail || ''))) return 'TCGA internal transcription';
+  return e.elem_type || 'Dark-genome screen';
+}
+
 function switchTab(id) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${id}`));
@@ -297,11 +326,11 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs] = await Promise.all([
-    fetch('data/epitopes.json?v=2.2').then(r => r.json()),
-    fetch('data/targets.json?v=2.2').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?v=2.2').then(r => r.json()),
-    fetch('data/ccle_models.json?v=2.2').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?v=2.2').then(r => r.json()),
+    fetch('data/epitopes.json?v=3.1').then(r => r.json()),
+    fetch('data/targets.json?v=3.1').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?v=3.1').then(r => r.json()),
+    fetch('data/ccle_models.json?v=3.1').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?v=3.1').then(r => r.json()),
   ]);
   epitopes.forEach(ep => {
     ep._hay = buildSearchHaystack(ep);
@@ -521,7 +550,7 @@ function renderEpitopes() {
   slice.forEach(e => {
     const tr = document.createElement('tr');
     tr.className = 'row-click';
-    const cellsLine = e.cells && e.cells.length ? `Models: ${e.cells.slice(0, 3).join(', ')}` : 'Check Cell Lines tab';
+    const cellsLine = shortProvenanceSub(e);
     const elStr = e.el != null ? ` · EL ${Number(e.el).toFixed(2)}%` : '';
     const locTag = e.cytoband ? ` · ${e.cytoband}` : (e.chrom === 'Multi-locus' ? ' · Multi-locus' : '');
     const upAcc = e.source_uniprot ? ` · ${e.source_uniprot.split(' ')[0]}` : '';
@@ -624,7 +653,7 @@ function renderTargetsTable() {
     tr.innerHTML = `
       <td><span class="cell-primary">${esc(g.gene)}</span><span class="sub">${esc(g.elemType)} · ${esc(locTxt)}${esc(upTxt)}</span></td>
       <td>${renderTissueCellHtml(g.cancerSummary, [...g.tissues], g.trigger)}</td>
-      <td><span class="cell-primary">${esc(shortEvidence(g.topEv))}</span><span class="sub">${g.cells.size ? 'Models: ' + [...g.cells].slice(0, 3).join(', ') : 'Check Cell Lines tab'}</span></td>
+      <td><span class="cell-primary">${esc(shortEvidence(g.topEv))}</span><span class="sub">${g.cells.size ? 'Models: ' + [...g.cells].slice(0, 3).join(', ') : esc(g.elemType || 'Dark-genome screen')}</span></td>
       <td><span class="status"><span class="dot ${dotCls}"></span>${g.safe} safe / ${g.total} total</span><span class="sub">${esc(flagStr)}</span></td>
       <td><span class="cell-primary">${g.hlas.size} HLA allele${g.hlas.size === 1 ? '' : 's'}</span><span class="sub">${esc(g.popNote)}</span></td>
     `;
@@ -954,30 +983,30 @@ function renderMirrorSvg(m) {
       let ly = y + 11;
       if (Math.abs(x - lastX) < 34 && Math.abs(ly - lastY) < 12) ly += 11;
       lastX = x; lastY = ly;
-      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="${hit ? '#0f5f66' : '#667085'}">${ann}</text>`;
+      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="${hit ? '#0b57a4' : '#6b6b6b'}">${ann}</text>`;
     }
-    return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hit ? '#0f5f66' : '#c2cbd5'}" stroke-width="${hit ? 1.6 : 0.9}"/>${lbl}`;
+    return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hit ? '#0b57a4' : '#cccccc'}" stroke-width="${hit ? 1.6 : 0.9}"/>${lbl}`;
   }).join('');
 
   const ticks = [];
   for (let mz = minMz; mz <= maxMz; mz += 150) {
     const x = xOf(mz);
-    ticks.push(`<line x1="${x.toFixed(1)}" y1="${midY-2}" x2="${x.toFixed(1)}" y2="${midY+2}" stroke="#78716c"/><text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="9" font-family="Menlo,Consolas,monospace" fill="#78716c">${mz}</text>`);
+    ticks.push(`<line x1="${x.toFixed(1)}" y1="${midY-2}" x2="${x.toFixed(1)}" y2="${midY+2}" stroke="#6b6b6b"/><text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="9" font-family="Menlo,Consolas,monospace" fill="#6b6b6b">${mz}</text>`);
   }
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
-    <text x="${padL}" y="14" font-size="10" font-weight="600" fill="#1c1917">&uarr; Observed HLA-I MS2</text>
-    <text x="${padL}" y="${H-28}" font-size="10" font-weight="600" fill="#0f5f66">&darr; Prosit prediction (cosine ${m.cos.toFixed(3)}, ${m.matched} matched ions)</text>
-    <line x1="${padL}" y1="${midY}" x2="${W-padR}" y2="${midY}" stroke="#57534e" stroke-width="1"/>
+    <text x="${padL}" y="14" font-size="10" font-weight="600" fill="#1a1a1a">&uarr; Observed HLA-I MS2</text>
+    <text x="${padL}" y="${H-28}" font-size="10" font-weight="600" fill="#0b57a4">&darr; Prosit prediction (cosine ${m.cos.toFixed(3)}, ${m.matched} matched ions)</text>
+    <line x1="${padL}" y1="${midY}" x2="${W-padR}" y2="${midY}" stroke="#4d4d4d" stroke-width="1"/>
     ${obs}${pred}${ticks.join('')}
-    <text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="9.5" fill="#57534e">Fragment m/z</text>
+    <text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="9.5" fill="#4d4d4d">Fragment m/z</text>
   </svg>`;
 }
 
 function highlightEpitopeInOrf(orfSeq, pep) {
   const idx = orfSeq.indexOf(pep);
   if (idx < 0) return esc(orfSeq);
-  return `${esc(orfSeq.slice(0, idx))}<strong style="background:#d9f0f1;color:#0a494f;padding:0 2px;border-radius:2px;">${esc(pep)}</strong>${esc(orfSeq.slice(idx + pep.length))}`;
+  return `${esc(orfSeq.slice(0, idx))}<strong style="background:#dcebfa;color:#08407a;padding:0 2px;border-radius:1px;">${esc(pep)}</strong>${esc(orfSeq.slice(idx + pep.length))}`;
 }
 
 function parseAaRange(posStr, orfSeq, pep) {
@@ -1168,17 +1197,32 @@ function openEpitopeSheet(e) {
       <div id="orf-dna-box" style="display:none;margin-top:10px;"></div>
     </div>` : '';
 
+  const isInduced = e.trigger === 'Radiation-induced' || e.trigger === 'Epigenetic / Drug';
+  const refsHtml = (e.refs && e.refs.length)
+    ? `<ul class="ref-list">${e.refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)} ${bi('box-arrow-up-right', 11)}</a></li>`).join('')}</ul>`
+    : '';
+  const orfSafBadge = e.orf_safety === 'Avoid'
+    ? `<span class="status st-danger">${bi('x-circle-fill', 11)} Avoid</span>`
+    : (e.orf_safety === 'Caution'
+      ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 11)} Check normal tissue</span>`
+      : `<span class="status st-ok">${bi('check-circle-fill', 11)} Quiet in healthy organs</span>`);
+  const pepSafBadge = e.peptide_safety === 'Avoid'
+    ? `<span class="status st-danger">${bi('x-circle-fill', 11)} High mimicry risk</span>`
+    : (e.peptide_safety === 'Caution'
+      ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 11)} Check mimicry</span>`
+      : `<span class="status st-ok">${bi('check-circle-fill', 11)} Distinct from normal proteome</span>`);
+
   openSheet(e.pep, `${e.gene} · ${e.hla_all}${e.el != null ? ' · %Rank EL ' + Number(e.el).toFixed(2) : ''}`, `
     <div class="sheet-sec">
       <h4>Overview</h4>
-      <p class="sheet-p">${esc(e.summary)}</p>
+      <p class="sheet-p">${linkifyBio(e.summary)}</p>
       <dl class="kv">
         <dt>Where expressed</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}</dd>
-        <dt>Induction trigger</dt><dd>${esc(e.trigger_detail)}</dd>
+        <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
         <dt>Source ORF</dt><dd>${esc(e.gene)} — ${esc(e.orf)}</dd>
         <dt>Presenting HLA</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (EL ${Number(e.el).toFixed(2)}%)` : ''}</dd>
         <dt>Donor reach</dt><dd>${esc(e.pop_note)}</dd>
-        <dt>Ready cell lines</dt><dd>${e.cells && e.cells.length ? esc(e.cells.join(', ')) : 'See Cell Lines tab'}</dd>
+        ${e.cells && e.cells.length ? `<dt>Matched cell lines</dt><dd>${esc(e.cells.join(', '))}</dd>` : ''}
       </dl>
     </div>
 
@@ -1188,9 +1232,9 @@ function openEpitopeSheet(e) {
         <dt>Reference genome</dt><dd>${esc(e.ref_genome || 'GRCh38')}</dd>
         <dt>GRCh38 coords</dt><dd>${coordStr}</dd>
         ${e.alt_genome_ref ? `<dt>Alt / pangenome</dt><dd>${esc(e.alt_genome_ref)}</dd>` : ''}
-        ${e.ensg || e.tx ? `<dt>Ensembl / Tx</dt><dd class="mono">${esc([e.ensg, e.tx].filter(Boolean).join(' · '))}</dd>` : ''}
+        ${e.ensg || e.tx ? `<dt>Ensembl / Tx</dt><dd class="mono">${linkifyBio([e.ensg, e.tx].filter(Boolean).join(' · '))}</dd>` : ''}
         <dt>Source UniProt</dt><dd>${srcUpHtml}</dd>
-        <dt>Origin</dt><dd>${esc(e.orf_origin || '')}</dd>
+        <dt>Origin</dt><dd>${linkifyBio(e.orf_origin || '')}</dd>
       </dl>
     </div>
 
@@ -1207,19 +1251,23 @@ function openEpitopeSheet(e) {
     ${ancHtml}
 
     <div class="sheet-sec">
-      <h4>Evidence</h4>
+      <h4>Evidence &amp; references</h4>
       <dl class="kv">
-        <dt>Translation</dt><dd>${esc(e.ribo)}</dd>
-        <dt>Mass spec</dt><dd>${esc(e.ms)}</dd>
-        <dt>Literature</dt><dd>${esc(e.literature)}</dd>
+        <dt>Translation</dt><dd>${linkifyBio(e.ribo)}</dd>
+        <dt>Mass spec</dt><dd>${linkifyBio(e.ms)}</dd>
+        <dt>Literature</dt><dd>${linkifyBio(e.literature)}</dd>
+        ${refsHtml ? `<dt>Primary links</dt><dd>${refsHtml}</dd>` : ''}
       </dl>
       ${mirror ? `<div class="plot-box">${renderMirrorSvg(mirror)}</div>` : ''}
     </div>
 
     <div class="sheet-sec">
       <h4>Normal-tissue safety</h4>
-      <p class="sheet-p">${safetyHtml(e)} — ${esc(e.safety_note)}</p>
-      <p class="note-line" style="font-size:13px;"><strong>Closest normal protein:</strong> ${closestLine}</p>
+      <p class="sheet-p">${safetyHtml(e)}</p>
+      <dl class="kv">
+        <dt>Parent ORF / locus</dt><dd>${orfSafBadge}<div style="margin-top:3px;">${linkifyBio(e.orf_safety_note || e.safety_note)}</div></dd>
+        <dt>Peptide mimicry</dt><dd>${pepSafBadge}<div style="margin-top:3px;">${closestLine}</div></dd>
+      </dl>
       ${e.closest_pep ? renderPeptideRulerHtml(e.pep, e.closest_pep, e.closest_gene, e.closest_acc) : ''}
     </div>
 

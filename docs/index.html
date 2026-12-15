@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Safety Screener</title>
-  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?v=3.0" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg?v=3.1" />
+  <link rel="stylesheet" href="css/style.css?v=3.1" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -46,7 +46,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="#find" onclick="event.preventDefault();goHome()">
-        <img src="img/logo.svg" width="28" height="28" alt="" />
+        <img src="img/logo.svg?v=3.1" width="28" height="28" alt="" />
         <span class="wordmark-text">
           <span class="wordmark-title">DarkEpi</span>
           <span class="wordmark-sub">Dark-Genome Epitope &amp; Safety Atlas</span>
@@ -129,7 +129,7 @@
 
           <div class="facet-group">
             <div class="facet-head">
-              <span class="facet-title">Expression trigger</span>
+              <span class="facet-title">Expression &amp; induction</span>
               <label class="facet-all"><input type="checkbox" id="f-trig-all" checked onchange="toggleDarkEpiGroup('.f-trig-box', this.checked)" /> All</label>
             </div>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-trig-box" value="Tumor-expressed" checked onchange="onDarkEpiFacetChange()" /> Tumor-expressed</span><span class="facet-cnt" id="cnt-trig-tumor"></span></label>
@@ -191,8 +191,8 @@
                   <tr>
                     <th class="sortable" data-sort="pep" onclick="toggleSort('ep','pep')">Epitope &amp; HLA<span class="sort-ico"></span></th>
                     <th class="sortable" data-sort="gene" onclick="toggleSort('ep','gene')">Source Gene &amp; Locus<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Cancer % &amp; Trigger<span class="sort-ico"></span></th>
-                    <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Cell Lines<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="tissue" onclick="toggleSort('ep','tissue')">Cancer % &amp; Context<span class="sort-ico"></span></th>
+                    <th class="sortable" data-sort="evidence" onclick="toggleSort('ep','evidence')">Evidence &amp; Models<span class="sort-ico"></span></th>
                     <th class="sortable" data-sort="safety" onclick="toggleSort('ep','safety')">Safety &amp; Donors<span class="sort-ico"></span></th>
                     <th style="width:74px;text-align:right;">Panel</th>
                   </tr>
@@ -468,6 +468,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=3.0"></script>
+  <script src="js/app.js?v=3.1"></script>
 </body>
 </html>
