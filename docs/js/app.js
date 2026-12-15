@@ -27,9 +27,7 @@ const SORT_STATE = {
   ccle:   { col: 'orf', dir: 1 },
 };
 
-const DIAMOND_BOTH = '<svg width="8" height="11" viewBox="0 0 8 11" style="vertical-align:-1px"><path d="M4 0L7.5 4.2H0.5Z" fill="currentColor" opacity="0.45"/><path d="M4 11L0.5 6.8H7.5Z" fill="currentColor" opacity="0.45"/></svg>';
-const DIAMOND_ASC  = '<svg width="8" height="11" viewBox="0 0 8 11" style="vertical-align:-1px"><path d="M4 0L7.5 4.2H0.5Z" fill="currentColor"/><path d="M4 11L0.5 6.8H7.5Z" fill="currentColor" opacity="0.22"/></svg>';
-const DIAMOND_DESC = '<svg width="8" height="11" viewBox="0 0 8 11" style="vertical-align:-1px"><path d="M4 0L7.5 4.2H0.5Z" fill="currentColor" opacity="0.22"/><path d="M4 11L0.5 6.8H7.5Z" fill="currentColor"/></svg>';
+// Sort indicators are rendered via CSS triangles on .sort-ico (.sort-asc / .sort-desc)
 
 const TISSUE_SYNONYMS = {
   'Colon': 'colorectal cancer crc colon coad gi gastrointestinal',
@@ -171,10 +169,10 @@ function updateSortHeaders(tableKey) {
   if (!thead) return;
   const st = SORT_STATE[tableKey];
   thead.querySelectorAll('th.sortable').forEach(th => {
-    const ico = th.querySelector('.sort-ico');
     const active = th.dataset.sort === st.col;
     th.classList.toggle('sorted', active);
-    if (ico) ico.innerHTML = active ? (st.dir === 1 ? DIAMOND_ASC : DIAMOND_DESC) : DIAMOND_BOTH;
+    th.classList.toggle('sort-asc', active && st.dir === 1);
+    th.classList.toggle('sort-desc', active && st.dir === -1);
   });
 }
 
@@ -908,7 +906,7 @@ function renderMirrorSvg(m) {
       let ly = y + 11;
       if (Math.abs(x - lastX) < 34 && Math.abs(ly - lastY) < 12) ly += 11;
       lastX = x; lastY = ly;
-      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="${hit ? '#0f5f66' : '#667085'}">${ann}</text>`;
+      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="${hit ? '#0f5f66' : '#667085'}">${ann}</text>`;
     }
     return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hit ? '#0f5f66' : '#c2cbd5'}" stroke-width="${hit ? 1.6 : 0.9}"/>${lbl}`;
   }).join('');
@@ -916,7 +914,7 @@ function renderMirrorSvg(m) {
   const ticks = [];
   for (let mz = minMz; mz <= maxMz; mz += 150) {
     const x = xOf(mz);
-    ticks.push(`<line x1="${x.toFixed(1)}" y1="${midY-2}" x2="${x.toFixed(1)}" y2="${midY+2}" stroke="#78716c"/><text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="9" font-family="IBM Plex Mono,monospace" fill="#78716c">${mz}</text>`);
+    ticks.push(`<line x1="${x.toFixed(1)}" y1="${midY-2}" x2="${x.toFixed(1)}" y2="${midY+2}" stroke="#78716c"/><text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="9" font-family="Menlo,Consolas,monospace" fill="#78716c">${mz}</text>`);
   }
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
@@ -988,16 +986,16 @@ function renderOrfMapInto() {
     return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopesByPep['${esc(p.ep.pep)}'])">
       <title>${esc(p.ep.pep)} · ${esc(p.ep.hla)} · aa ${p.s}-${p.end} · ${esc(p.ep.safety)}</title>
       <rect x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="8" rx="1" fill="${fill}" opacity="${active ? '1' : '0.72'}" stroke="${active ? '#1b2430' : 'none'}" stroke-width="${active ? '1.5' : '0'}"/>
-      ${showLbl ? `<text x="${(x1 + w / 2).toFixed(1)}" y="${y - 2}" text-anchor="middle" font-size="8" font-family="IBM Plex Mono,monospace" fill="#1b2430">${esc(p.ep.pep)}</text>` : ''}
+      ${showLbl ? `<text x="${(x1 + w / 2).toFixed(1)}" y="${y - 2}" text-anchor="middle" font-size="8" font-family="Menlo,Consolas,monospace" fill="#1b2430">${esc(p.ep.pep)}</text>` : ''}
     </g>`;
   }).join('');
 
   host.innerHTML = `<svg viewBox="0 0 540 80" width="100%" style="display:block;cursor:grab;user-select:none;">
     <rect x="22" y="14" width="496" height="5" rx="1" fill="#dce2e8"/>
     ${bars}
-    <text x="22" y="74" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#667085">${Math.round(s)} aa</text>
+    <text x="22" y="74" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="#667085">${Math.round(s)} aa</text>
     <text x="270" y="74" text-anchor="middle" font-size="8.5" fill="#667085">Green = Safe · Amber = Check · Red = Avoid · Scroll to zoom</text>
-    <text x="518" y="74" text-anchor="end" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#667085">${Math.round(e)} aa</text>
+    <text x="518" y="74" text-anchor="end" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="#667085">${Math.round(e)} aa</text>
   </svg>`;
 }
 
@@ -1181,9 +1179,9 @@ function openEpitopeSheet(e) {
       <button class="btn btn-primary btn-sm" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${inPanel ? 'Remove from panel' : '+ Add to panel'}</button>
       <button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${esc(e.pep)}')">Copy peptide</button>
       <button class="btn btn-sm" onclick="sendPepToScreener('${esc(e.pep)}')">Run proteome screen</button>
-      <a class="btn btn-sm" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">PanDarkDB &nearr;</a>
-      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(e.pep)}" target="_blank" rel="noopener">BLASTp &nearr;</a>
-      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB &nearr;</a>
+      <a class="btn btn-sm" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">PanDarkDB</a>
+      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(e.pep)}" target="_blank" rel="noopener">BLASTp</a>
+      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB</a>
     </div>
   `);
   if (ORF_MAP_VIEW) {
@@ -1369,8 +1367,8 @@ function openScreenDetailSheet(pep) {
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-sm" onclick="navigator.clipboard?.writeText('${esc(x.pep)}')">Copy peptide</button>
-      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(x.pep)}" target="_blank" rel="noopener">BLASTp vs. Swiss-Prot &nearr;</a>
-      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">Check IEDB &nearr;</a>
+      <a class="btn btn-sm" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(x.pep)}" target="_blank" rel="noopener">BLASTp vs. Swiss-Prot</a>
+      <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">Check IEDB</a>
     </div>
   `);
   if (ORF_MAP_VIEW) {
@@ -1731,12 +1729,12 @@ function recalcCoverage() {
     const y = 26 + i * 34;
     const wn = (r.naive / 100) * 300, wa = (r.adj / 100) * 300;
     return `
-      <text x="0" y="${y + 13}" font-size="11.5" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#4b5563">${r.p}</text>
+      <text x="0" y="${y + 13}" font-size="11.5" font-weight="600" font-family="Menlo,Consolas,monospace" fill="#4b5563">${r.p}</text>
       <rect x="42" y="${y}" width="300" height="7" rx="1" fill="#f3f5f8"/>
       <rect x="42" y="${y}" width="${wn.toFixed(1)}" height="7" rx="1" fill="#c2cbd5"/>
       <rect x="42" y="${y + 10}" width="300" height="10" rx="1" fill="#f3f5f8"/>
       <rect x="42" y="${y + 10}" width="${wa.toFixed(1)}" height="10" rx="1" fill="#0f5f66"/>
-      <text x="352" y="${y + 18}" font-size="11.5" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#1b2430">${r.adj.toFixed(0)}%</text>
+      <text x="352" y="${y + 18}" font-size="11.5" font-weight="600" font-family="Menlo,Consolas,monospace" fill="#1b2430">${r.adj.toFixed(0)}%</text>
     `;
   }).join('');
 
