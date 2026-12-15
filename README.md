@@ -1,16 +1,15 @@
 # DarkEpi
 
-**Dark-Genome and Radiation-Triggered Epitope Safety, Pangenome Coverage, and Validation Server**
+**Dark-Genome Epitope Finder, Safety Screener, and Cell-Line Matcher**
 
-Live server: https://dmworstell.github.io/DarkEpi/
+Live site: https://dmworstell.github.io/DarkEpi/
 Sister variation database: https://dmworstell.github.io/PanDarkDB/
 
-## Capabilities (v1.0)
+## What DarkEpi Does
 
-- **Live `I=L` Swiss-Prot + HPA Screener (in-browser Web Worker):** Exact pigeonhole Hamming scan (`d_IL = 0, 1, 2`) against all **20,429 reviewed human Swiss-Prot proteins** treating Isoleucine and Leucine identically, annotated with **18,929-gene Human Protein Atlas single-cell vital-organ expression**.
-- **Curated Target Atlas:** Constitutive pan-cancer, HPRC non-reference, radiation-triggered (`ERVV-2` / GBM-RT), GI/liver, and lineage-excluded control targets with TCGA survival/immune metrics, normal ceilings, and alias-audited literature.
-- **HPRC × HLA-I Population Coverage & CCLE Matcher:** Diploid HPRC ORF frequency × Hardy-Weinberg HLA-I coverage across 5 superpopulations, paired with 4-digit HLA-typed CCLE cell-line matches.
-- **Prosit 2020 HCD MS2 Mirror Plots:** Interactive Orbitrap observed vs. Prosit HCD spectral comparisons.
+- **Find Epitopes:** Browse 137 cancer-expressed, radiation-induced (`ERVV-2` and GBM-RT dark matter), epigenetic-primed, and population-variable (HPRC non-reference) HLA-I epitopes by cancer type, induction trigger, HLA allele, or evidence level, with ready CCLE cell-line models, Prosit MS2 spectra inside the detail sheet, and normal-tissue safety flags.
+- **Screen a Sequence:** Check candidate peptides or full dark-ORF sequences locally in your browser against 20,429 reviewed human Swiss-Prot proteins (accounting for leucine/isoleucine equivalence) paired with Human Protein Atlas single-cell organ expression (18,929 genes).
+- **Cell Lines & Population Coverage:** Match targets to 4-digit HLA-typed CCLE cell lines (including verified non-reference variant carriers) and estimate patient eligibility across ancestries combining diploid ORF frequency with HLA-I prevalence.
 
 ## Local REST API
 
@@ -18,7 +17,7 @@ Sister variation database: https://dmworstell.github.io/PanDarkDB/
 python3 server/app.py --port 8020
 curl -X POST http://127.0.0.1:8020/api/screen \
   -H "Content-Type: application/json" \
-  -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF","FLLPIKPVL"]}'
+  -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'
 ```
 
 ## Custom Logo
