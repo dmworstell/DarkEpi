@@ -238,9 +238,10 @@ thead th:last-child, tbody td:last-child { padding-right: 18px; }
 th.sorted .sort-ico { color: var(--ink); }
 
 tbody tr { background: #ffffff; }
+tbody tr:nth-child(even) { background: #fafafa; }
 tbody td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
 tbody tr.row-click { cursor: pointer; }
-tbody tr.row-click:hover { background: #f6f8fb; }
+tbody tr.row-click:hover { background: #f0f5fa; }
 
 .pep-seq { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
 .sub { display: block; font-size: 12.5px; color: var(--faint); margin-top: 2px; line-height: 1.38; }
