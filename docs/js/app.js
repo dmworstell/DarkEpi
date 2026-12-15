@@ -636,8 +636,9 @@ function renderCancersTable() {
     const topHtml = c.topPct >= 0
       ? `<span class="cancer-chip">${esc(c.topGene)} <span class="cancer-pct">${c.topPct}%</span></span>`
       : `<span class="cell-primary">${esc(c.topGene || '—')}</span>`;
+    const shortNm = shortCancerName(c.tissue);
     tr.innerHTML = `
-      <td><span class="cell-primary">${esc(shortCancerName(c.tissue))}</span><span class="sub">${esc(c.tissue)}</span></td>
+      <td><span class="cell-primary">${esc(shortNm)}</span>${shortNm !== c.tissue ? `<span class="sub">${esc(c.tissue)}</span>` : ''}</td>
       <td><span class="status"><span class="dot ${c.safe > 0 ? 'dot-ok' : 'dot-warn'}"></span>${c.safe} safe / ${c.total} total</span></td>
       <td class="mono"><strong>${c.targets.size}</strong> target${c.targets.size === 1 ? '' : 's'}</td>
       <td>${topHtml}</td>
