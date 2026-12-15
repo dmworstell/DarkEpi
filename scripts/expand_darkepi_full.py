@@ -179,8 +179,10 @@ def check_sprot_safety(pep, self_gene="", exclude_erv_family=None):
         # Skip self protein (and sister HERV-K/ERVV paralogs when explicitly screening a HERV family)
         if self_gene and gene.upper() == self_gene.upper():
             continue
-        if exclude_erv_family and gene.upper().startswith(exclude_erv_family):
-            continue
+        if exclude_erv_family:
+            prefixes = (exclude_erv_family,) if isinstance(exclude_erv_family, str) else exclude_erv_family
+            if any(gene.upper().startswith(px) for px in prefixes):
+                continue
         mm = 0
         mm_pos = []
         for j in range(L):
@@ -247,7 +249,7 @@ HERV_PANEL = [
 herv_todo = []
 for row in HERV_PANEL:
     key, gene, acc = row[0], row[1], row[2]
-    if key not in cache["herv"]:
+    if not cache["herv"].get(key):
         if acc in sprot_by_acc:
             herv_todo.append((key, sprot_by_acc[acc][3]))
 
@@ -323,16 +325,20 @@ mirrors = json.load(open(f"{OUT}/prosit_mirrors.json"))
 mirror_by_pep = {m["pep"]: m["id"] for m in mirrors if m["tag"] == "DARK_HIT"}
 
 ccle_by_gene = defaultdict(list)
+ccle_seen = defaultdict(set)
+def _add_cell(g, cname):
+    norm = re.sub(r"[^A-Z0-9]", "", cname.upper())
+    if norm and norm not in ccle_seen[g]:
+        ccle_seen[g].add(norm)
+        ccle_by_gene[g].append(cname)
+
 for t in targets:
     for c in t["ccle_top"]:
-        cname = c.split(" ")[0]
-        if cname not in ccle_by_gene[t["id"]]:
-            ccle_by_gene[t["id"]].append(cname)
+        _add_cell(t["id"], c.split(" ")[0])
 for orf_key, cell_map in ccle_models["epitope_matrix"].items():
     gene = orf_key.split("_")[0]
     for cell in cell_map:
-        if cell not in ccle_by_gene[gene]:
-            ccle_by_gene[gene].append(cell)
+        _add_cell(gene, cell)
 
 epitopes = []
 seen_keys = set()
@@ -486,6 +492,7 @@ for r in csv.DictReader(open(f"{DM6}/hprc_v2_epitope_conservation.tsv"), delimit
 for row in HERV_PANEL:
     key, gene, acc, orf_lbl, tissues, csum, trig, trig_d, pnote, hpct, cells, summ, snote, lit, excl_fam = row
     hits = cache["herv"].get(key, [])
+    excl = ("ERVK", "HERVK", "HERV-K") if excl_fam == "ERVK" else excl_fam
     for el, hla, pep in hits[:5]:
         add_epitope({
             "pep": pep, "hla": hla, "hla_all": hla, "el": el,
@@ -499,7 +506,7 @@ for row in HERV_PANEL:
             "ribo": "Internal retroelement transcription; predicted intact ORF (translation not yet uniformly confirmed across tissues)",
             "ms": "Candidate for targeted PRM-MS / immunopeptidomics",
             "featured": (gene in ("HERV-K113", "ERVMER34-1", "ERVV-1", "LINE-1 (L1HS)")),
-        }, exclude_erv_family=excl_fam)
+        }, exclude_erv_family=excl)
 
 # D. ALL 47 Pan-Cancer Transcribed Non-Ribo-seq Dark Genes (Internal Transcription Evidence!)
 for r in no_ribo_genes:

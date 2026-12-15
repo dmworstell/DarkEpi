@@ -50,11 +50,11 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs] = await Promise.all([
-    fetch('data/epitopes.json?v=1.2').then(r => r.json()),
-    fetch('data/targets.json?v=1.2').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?v=1.2').then(r => r.json()),
-    fetch('data/ccle_models.json?v=1.2').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?v=1.2').then(r => r.json()),
+    fetch('data/epitopes.json?v=1.3').then(r => r.json()),
+    fetch('data/targets.json?v=1.3').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?v=1.3').then(r => r.json()),
+    fetch('data/ccle_models.json?v=1.3').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?v=1.3').then(r => r.json()),
   ]);
   Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs });
 
