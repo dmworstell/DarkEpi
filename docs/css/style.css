@@ -178,7 +178,7 @@ tbody tr.row-click:hover { background: var(--bg); }
 .panel-toggle {
   padding: 4px 9px; border-radius: 5px; border: 1px solid var(--line-strong);
   background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12px;
-  font-weight: 500; cursor: pointer;
+  font-weight: 500; cursor: pointer; white-space: nowrap;
 }
 .panel-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .panel-toggle.added { background: var(--accent); color: #fff; border-color: var(--accent); }
