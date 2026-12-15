@@ -100,25 +100,25 @@ function tcrRiskClass(pepLen, dIl, mmPos) {
   return { label: 'Distinct (≥3 aa)', detail: 'No close match across 20,429 human proteins', severity: 4 };
 }
 
-function goHome() {
-  closeSheet();
+function resetFindFilters() {
   document.getElementById('f-q').value = '';
   document.getElementById('f-tissue').value = '';
   document.getElementById('f-hla').value = '';
-  document.getElementById('f-ev').value = '';
-  document.getElementById('f-herv').checked = false;
-  document.getElementById('f-safe').checked = false;
+  document.querySelectorAll('.f-ev-box, .f-saf-box, .f-trig-box, .f-cls-box').forEach(cb => { cb.checked = true; });
   activeCellHlaFilter = null;
   document.getElementById('cell-hla-banner').style.display = 'none';
-  activeTrigger = '';
-  document.querySelectorAll('#trigger-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.trig === ''));
+  epPage = 1;
+  renderFind();
+}
+
+function goHome() {
+  closeSheet();
   findView = 'epitopes';
   document.querySelectorAll('#view-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'epitopes'));
   document.getElementById('view-epitopes').style.display = 'block';
   document.getElementById('view-targets').style.display = 'none';
-  epPage = 1;
+  resetFindFilters();
   switchTab('find');
-  renderFind();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -324,17 +324,30 @@ function getFilteredEpitopes() {
   const qTokens = q ? q.split(/\s+/).map(t => t.replace(/[.,;:!?]+$/g, '')).filter(Boolean) : [];
   const tissue = document.getElementById('f-tissue').value;
   const hla = document.getElementById('f-hla').value;
-  const ev = document.getElementById('f-ev').value;
-  const hervOnly = document.getElementById('f-herv').checked;
-  const safeOnly = document.getElementById('f-safe').checked;
+
+  const evBoxes = [...document.querySelectorAll('.f-ev-box')];
+  const safBoxes = [...document.querySelectorAll('.f-saf-box')];
+  const trigBoxes = [...document.querySelectorAll('.f-trig-box')];
+  const clsBoxes = [...document.querySelectorAll('.f-cls-box')];
+
+  const evSet = new Set(evBoxes.filter(c => c.checked).map(c => c.value));
+  const safSet = new Set(safBoxes.filter(c => c.checked).map(c => c.value));
+  const trigSet = new Set(trigBoxes.filter(c => c.checked).map(c => c.value));
+  const clsSet = new Set(clsBoxes.filter(c => c.checked).map(c => c.value));
+
+  const narrowed = Boolean(q || tissue || hla || activeCellHlaFilter ||
+    evSet.size < evBoxes.length || safSet.size < safBoxes.length ||
+    trigSet.size < trigBoxes.length || clsSet.size < clsBoxes.length);
+  const resetBtn = document.getElementById('btn-reset-filters');
+  if (resetBtn) resetBtn.style.display = narrowed ? 'inline-flex' : 'none';
 
   return APP.epitopes.filter(e => {
-    if (activeTrigger && e.trigger !== activeTrigger) return false;
+    if (!evSet.has(e.evidence)) return false;
+    if (!safSet.has(e.safety)) return false;
+    if (!trigSet.has(e.trigger)) return false;
+    if (!clsSet.has(e.elem_type || 'Non-canonical ORF')) return false;
     if (tissue && !e.tissues.includes(tissue)) return false;
     if (hla && !e._hlas.includes(hla)) return false;
-    if (ev && e.evidence !== ev) return false;
-    if (hervOnly && e.elem_type !== 'HERV / TE') return false;
-    if (safeOnly && e.safety !== 'Safe') return false;
     if (activeCellHlaFilter && !e._hlas.some(al => activeCellHlaFilter.alleles.has(al))) return false;
     if (qTokens.length && !qTokens.every(tok => e._hay.includes(tok))) return false;
     return true;

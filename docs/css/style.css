@@ -71,8 +71,26 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; font-variant-numeric:
   padding: 14px 16px; margin-bottom: 14px;
 }
 .toolbar-row {
-  display: grid; grid-template-columns: 1.8fr 1fr 0.9fr 0.9fr; gap: 10px;
+  display: grid; grid-template-columns: 1.8fr 1fr 0.9fr auto; gap: 10px; align-items: center;
 }
+.filter-matrix {
+  display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px;
+  padding-top: 12px; border-top: 1px solid var(--line); align-items: center;
+}
+.fgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fgroup-lbl {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--faint); margin-right: 2px;
+}
+.fbox {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 5px; border: 1px solid var(--line-strong);
+  background: var(--bg); color: var(--muted); font-size: 12.5px; font-weight: 500;
+  cursor: pointer; user-select: none;
+}
+.fbox:hover { border-color: var(--accent); color: var(--ink); }
+.fbox input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.fbox:has(input:checked) { background: var(--surface); border-color: var(--accent); color: var(--ink); }
 .toolbar input[type="text"], .toolbar select, .ctrl-input {
   width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 6px;
   font-family: inherit; font-size: 13.5px; background: #fff; color: var(--ink);

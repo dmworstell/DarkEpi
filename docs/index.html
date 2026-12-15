@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=2.2" />
+      <link rel="stylesheet" href="css/style.css?v=2.3" />
 </head>
 <body>
   <header class="site-header">
@@ -45,32 +45,43 @@
           <select id="f-hla" onchange="epPage=1;renderFind()">
             <option value="">Any HLA allele</option>
           </select>
-          <select id="f-ev" onchange="epPage=1;renderFind()">
-            <option value="">Any evidence level</option>
-            <option value="Mass spec confirmed">Mass spec confirmed</option>
-            <option value="Ribo-seq / polysome">Ribo-seq / polysome</option>
-            <option value="Internal transcription (predicted ORF)">Internal transcription (predicted ORF)</option>
-          </select>
+          <button class="btn btn-sm" id="btn-reset-filters" onclick="resetFindFilters()" style="display:none;">Reset filters</button>
+        </div>
+
+        <div class="filter-matrix" aria-label="Multi-select filters">
+          <div class="fgroup">
+            <span class="fgroup-lbl">Evidence</span>
+            <label class="fbox"><input type="checkbox" class="f-ev-box" value="Mass spec confirmed" checked onchange="epPage=1;renderFind()" /> Mass spec</label>
+            <label class="fbox"><input type="checkbox" class="f-ev-box" value="Ribo-seq / polysome" checked onchange="epPage=1;renderFind()" /> Ribo-seq / polysome</label>
+            <label class="fbox"><input type="checkbox" class="f-ev-box" value="Internal transcription (predicted ORF)" checked onchange="epPage=1;renderFind()" /> Internal transcription</label>
+          </div>
+          <div class="fgroup">
+            <span class="fgroup-lbl">Safety</span>
+            <label class="fbox"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="epPage=1;renderFind()" /> Safe</label>
+            <label class="fbox"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="epPage=1;renderFind()" /> Check normal tissue</label>
+            <label class="fbox"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="epPage=1;renderFind()" /> Avoid</label>
+          </div>
+          <div class="fgroup">
+            <span class="fgroup-lbl">Trigger</span>
+            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Tumor-expressed" checked onchange="epPage=1;renderFind()" /> Tumor</label>
+            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Radiation-induced" checked onchange="epPage=1;renderFind()" /> Radiation</label>
+            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Epigenetic / Drug" checked onchange="epPage=1;renderFind()" /> Drug / Epi</label>
+            <label class="fbox"><input type="checkbox" class="f-trig-box" value="Population variant" checked onchange="epPage=1;renderFind()" /> Pop. variant</label>
+          </div>
+          <div class="fgroup">
+            <span class="fgroup-lbl">Class</span>
+            <label class="fbox"><input type="checkbox" class="f-cls-box" value="HERV / TE" checked onchange="epPage=1;renderFind()" /> HERV / TE</label>
+            <label class="fbox"><input type="checkbox" class="f-cls-box" value="Non-canonical ORF" checked onchange="epPage=1;renderFind()" /> Non-canonical ORF</label>
+          </div>
         </div>
       </div>
 
       <div class="filter-strip">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <div class="seg-group" id="view-seg">
-            <button class="seg-btn active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
-            <button class="seg-btn" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
-          </div>
-          <div class="seg-group" id="trigger-seg">
-            <button class="seg-btn active" data-trig="" onclick="setTrigger('')">All triggers</button>
-            <button class="seg-btn" data-trig="Tumor-expressed" onclick="setTrigger('Tumor-expressed')">Tumor</button>
-            <button class="seg-btn" data-trig="Radiation-induced" onclick="setTrigger('Radiation-induced')">Radiation</button>
-            <button class="seg-btn" data-trig="Epigenetic / Drug" onclick="setTrigger('Epigenetic / Drug')">Drug / Epi</button>
-            <button class="seg-btn" data-trig="Population variant" onclick="setTrigger('Population variant')">Pop. variant</button>
-          </div>
+        <div class="seg-group" id="view-seg">
+          <button class="seg-btn active" data-view="epitopes" onclick="setFindView('epitopes')">Epitopes</button>
+          <button class="seg-btn" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
         </div>
         <div class="strip-right">
-          <label><input id="f-herv" type="checkbox" onchange="epPage=1;renderFind()" /> HERVs &amp; TEs</label>
-          <label><input id="f-safe" type="checkbox" onchange="epPage=1;renderFind()" /> Safe only</label>
           <span id="ep-count"></span>
           <button class="btn btn-sm" onclick="exportCurrentFind('tsv')">TSV</button>
           <button class="btn btn-sm" onclick="exportCurrentFind('csv')">CSV</button>
@@ -396,6 +407,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?v=2.2"></script>
+  <script src="js/app.js?v=2.3"></script>
 </body>
 </html>
