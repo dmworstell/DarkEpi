@@ -1466,7 +1466,7 @@ function openEpitopeSheet(e, syncUrl = true) {
       <h4>Overview</h4>
       <p class="sheet-p">${linkifyBio(e.summary)}</p>
       <dl class="kv">
-        <dt>TCGA tumor %</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))} <span class="note-line">(% of profiled tumors)</span></dd>
+        <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA tumor %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ' <span class="note-line">(% of profiled tumors)</span>' : ''}</dd>
         <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
         <dt>Source ORF</dt><dd>${esc(e.gene)} — ${esc(e.orf)}</dd>
         <dt>Predicted presentation</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (NetMHCpan 4.1 EL ${Number(e.el).toFixed(2)}%Rank)` : ' (HLA binding unmeasured)'}</dd>
