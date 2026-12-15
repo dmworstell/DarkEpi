@@ -908,9 +908,9 @@ function renderMirrorSvg(m) {
       let ly = y + 11;
       if (Math.abs(x - lastX) < 34 && Math.abs(ly - lastY) < 12) ly += 11;
       lastX = x; lastY = ly;
-      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="${hit ? '#7f1d3a' : '#78716c'}">${ann}</text>`;
+      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="${hit ? '#0f5f66' : '#667085'}">${ann}</text>`;
     }
-    return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hit ? '#7f1d3a' : '#d6d3cc'}" stroke-width="${hit ? 1.6 : 0.9}"/>${lbl}`;
+    return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hit ? '#0f5f66' : '#c2cbd5'}" stroke-width="${hit ? 1.6 : 0.9}"/>${lbl}`;
   }).join('');
 
   const ticks = [];
@@ -921,7 +921,7 @@ function renderMirrorSvg(m) {
 
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
     <text x="${padL}" y="14" font-size="10" font-weight="600" fill="#1c1917">&uarr; Observed HLA-I MS2</text>
-    <text x="${padL}" y="${H-28}" font-size="10" font-weight="600" fill="#7f1d3a">&darr; Prosit prediction (cosine ${m.cos.toFixed(3)}, ${m.matched} matched ions)</text>
+    <text x="${padL}" y="${H-28}" font-size="10" font-weight="600" fill="#0f5f66">&darr; Prosit prediction (cosine ${m.cos.toFixed(3)}, ${m.matched} matched ions)</text>
     <line x1="${padL}" y1="${midY}" x2="${W-padR}" y2="${midY}" stroke="#57534e" stroke-width="1"/>
     ${obs}${pred}${ticks.join('')}
     <text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="9.5" fill="#57534e">Fragment m/z</text>
@@ -931,7 +931,7 @@ function renderMirrorSvg(m) {
 function highlightEpitopeInOrf(orfSeq, pep) {
   const idx = orfSeq.indexOf(pep);
   if (idx < 0) return esc(orfSeq);
-  return `${esc(orfSeq.slice(0, idx))}<strong style="background:#f3e3e8;color:#7f1d3a;padding:0 2px;border-radius:2px;">${esc(pep)}</strong>${esc(orfSeq.slice(idx + pep.length))}`;
+  return `${esc(orfSeq.slice(0, idx))}<strong style="background:#d9f0f1;color:#0a494f;padding:0 2px;border-radius:2px;">${esc(pep)}</strong>${esc(orfSeq.slice(idx + pep.length))}`;
 }
 
 function parseAaRange(posStr, orfSeq, pep) {
@@ -944,6 +944,90 @@ function parseAaRange(posStr, orfSeq, pep) {
   return null;
 }
 
+let ORF_MAP_VIEW = null;
+
+function zoomOrfMap(factor) {
+  if (!ORF_MAP_VIEW) return;
+  const v = ORF_MAP_VIEW;
+  const curSpan = v.end - v.start;
+  const mid = (v.start + v.end) / 2;
+  const newSpan = Math.max(Math.min(20, v.orfLen), Math.min(v.orfLen, curSpan * factor));
+  let ns = Math.max(1, mid - newSpan / 2);
+  let ne = Math.min(v.orfLen, ns + newSpan);
+  ns = Math.max(1, ne - newSpan);
+  v.start = ns; v.end = ne;
+  renderOrfMapInto();
+}
+
+function resetOrfMap() {
+  if (!ORF_MAP_VIEW) return;
+  ORF_MAP_VIEW.start = 1;
+  ORF_MAP_VIEW.end = ORF_MAP_VIEW.orfLen;
+  renderOrfMapInto();
+}
+
+function renderOrfMapInto() {
+  const v = ORF_MAP_VIEW;
+  const host = document.getElementById('orf-map-svg-host');
+  const lbl = document.getElementById('orf-map-range-lbl');
+  if (!v || !host) return;
+  const s = Math.max(1, v.start), e = Math.min(v.orfLen, v.end);
+  const span = Math.max(1, e - s);
+  if (lbl) lbl.textContent = `aa ${Math.round(s)}–${Math.round(e)} / ${v.orfLen}`;
+
+  const xOf = aa => 22 + ((aa - s) / span) * 496;
+  const visible = v.placed.filter(p => p.end >= s && p.s <= e);
+  const bars = visible.map((p, idx) => {
+    const x1 = Math.max(22, xOf(p.s));
+    const x2 = Math.min(518, xOf(p.end));
+    const w = Math.max(6, x2 - x1);
+    const active = p.ep.pep === v.curPep;
+    const fill = p.ep.safety === 'Safe' ? '#1b7340' : (p.ep.safety === 'Caution' ? '#a15500' : '#b42318');
+    const y = 26 + (idx % 3) * 12;
+    const showLbl = w >= 48 || active;
+    return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopesByPep['${esc(p.ep.pep)}'])">
+      <title>${esc(p.ep.pep)} · ${esc(p.ep.hla)} · aa ${p.s}-${p.end} · ${esc(p.ep.safety)}</title>
+      <rect x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="8" rx="1" fill="${fill}" opacity="${active ? '1' : '0.72'}" stroke="${active ? '#1b2430' : 'none'}" stroke-width="${active ? '1.5' : '0'}"/>
+      ${showLbl ? `<text x="${(x1 + w / 2).toFixed(1)}" y="${y - 2}" text-anchor="middle" font-size="8" font-family="IBM Plex Mono,monospace" fill="#1b2430">${esc(p.ep.pep)}</text>` : ''}
+    </g>`;
+  }).join('');
+
+  host.innerHTML = `<svg viewBox="0 0 540 80" width="100%" style="display:block;cursor:grab;user-select:none;">
+    <rect x="22" y="14" width="496" height="5" rx="1" fill="#dce2e8"/>
+    ${bars}
+    <text x="22" y="74" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#667085">${Math.round(s)} aa</text>
+    <text x="270" y="74" text-anchor="middle" font-size="8.5" fill="#667085">Green = Safe · Amber = Check · Red = Avoid · Scroll to zoom</text>
+    <text x="518" y="74" text-anchor="end" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#667085">${Math.round(e)} aa</text>
+  </svg>`;
+}
+
+function initOrfMapControls() {
+  const card = document.getElementById('orf-map-card');
+  if (!card || card._bound) return;
+  card._bound = true;
+  card.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    zoomOrfMap(ev.deltaY < 0 ? 0.72 : 1.38);
+  }, { passive: false });
+  let dragX = null, dragStart = 1, dragSpan = 1;
+  card.addEventListener('mousedown', ev => {
+    if (ev.target.closest('button, g') || !ORF_MAP_VIEW) return;
+    dragX = ev.clientX;
+    dragStart = ORF_MAP_VIEW.start;
+    dragSpan = ORF_MAP_VIEW.end - ORF_MAP_VIEW.start;
+  });
+  window.addEventListener('mousemove', ev => {
+    if (dragX === null || !ORF_MAP_VIEW) return;
+    const rect = card.getBoundingClientRect();
+    const dx = (ev.clientX - dragX) / Math.max(200, rect.width);
+    let ns = Math.max(1, Math.min(ORF_MAP_VIEW.orfLen - dragSpan, dragStart - dx * dragSpan));
+    ORF_MAP_VIEW.start = ns;
+    ORF_MAP_VIEW.end = Math.min(ORF_MAP_VIEW.orfLen, ns + dragSpan);
+    renderOrfMapInto();
+  });
+  window.addEventListener('mouseup', () => { dragX = null; });
+}
+
 function renderOrfEpitopeMapSvg(e) {
   const siblings = APP.epitopes.filter(x => x.gene === e.gene);
   const orfLen = e.orf_seq ? e.orf_seq.length : Math.max(100, ...siblings.map(x => {
@@ -954,30 +1038,21 @@ function renderOrfEpitopeMapSvg(e) {
     const rng = parseAaRange(x.source_aa_pos, x.orf_seq || e.orf_seq, x.pep);
     return rng ? { ep: x, s: rng[0], end: rng[1] } : null;
   }).filter(Boolean);
-  if (!placed.length || !orfLen) return '';
+  if (!placed.length || !orfLen) { ORF_MAP_VIEW = null; return ''; }
 
-  const xOf = aa => 22 + ((aa - 1) / Math.max(1, orfLen)) * 496;
-  const bars = placed.map((p, idx) => {
-    const x1 = xOf(p.s);
-    const w = Math.max(7, xOf(p.end) - x1);
-    const active = p.ep.pep === e.pep;
-    const fill = p.ep.safety === 'Safe' ? '#15803d' : (p.ep.safety === 'Caution' ? '#b45309' : '#b91c1c');
-    const y = 32 + (idx % 3) * 11;
-    return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopesByPep['${esc(p.ep.pep)}'])">
-      <title>${esc(p.ep.pep)} · ${esc(p.ep.hla)} · aa ${p.s}-${p.end} · ${esc(p.ep.safety)}</title>
-      <rect x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="8" rx="2" fill="${fill}" opacity="${active ? '1' : '0.68'}" stroke="${active ? '#1c1917' : 'none'}" stroke-width="${active ? '1.6' : '0'}"/>
-    </g>`;
-  }).join('');
-
-  return `<div class="svg-card">
-    <svg viewBox="0 0 540 82" width="100%" style="display:block;">
-      <text x="22" y="13" font-size="10" font-weight="600" fill="#57534e">Linear ORF epitope map · ${esc(e.gene)} (${orfLen} aa · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'} — click any bar)</text>
-      <rect x="22" y="21" width="496" height="6" rx="3" fill="#e7e5e0"/>
-      ${bars}
-      <text x="22" y="77" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#78716c">1 aa</text>
-      <text x="270" y="77" text-anchor="middle" font-size="8.5" fill="#78716c">Green = Safe · Amber = Check tissue · Red = Avoid · Outlined = current</text>
-      <text x="518" y="77" text-anchor="end" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#78716c">${orfLen} aa</text>
-    </svg></div>`;
+  ORF_MAP_VIEW = { gene: e.gene, curPep: e.pep, orfLen, placed, start: 1, end: orfLen };
+  return `<div id="orf-map-card" class="svg-card" title="Scroll wheel to zoom · drag to pan">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+      <span class="note-line"><strong>${esc(e.gene)}</strong> · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'}</span>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <span id="orf-map-range-lbl" class="note-line mono">aa 1–${orfLen}</span>
+        <button class="btn btn-sm" style="padding:1px 7px;" onclick="zoomOrfMap(0.5)" title="Zoom in">+</button>
+        <button class="btn btn-sm" style="padding:1px 7px;" onclick="zoomOrfMap(2)" title="Zoom out">&minus;</button>
+        <button class="btn btn-sm" style="padding:1px 7px;" onclick="resetOrfMap()" title="Reset">Reset</button>
+      </div>
+    </div>
+    <div id="orf-map-svg-host"></div>
+  </div>`;
 }
 
 function renderPeptideRulerHtml(queryPep, hitPep, hitGene, hitAcc) {
@@ -1111,6 +1186,10 @@ function openEpitopeSheet(e) {
       <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB &nearr;</a>
     </div>
   `);
+  if (ORF_MAP_VIEW) {
+    renderOrfMapInto();
+    initOrfMapControls();
+  }
 }
 
 function exportCurrentEpitopeRecord() {
@@ -1294,6 +1373,10 @@ function openScreenDetailSheet(pep) {
       <a class="btn btn-sm" href="https://www.iedb.org/" target="_blank" rel="noopener">Check IEDB &nearr;</a>
     </div>
   `);
+  if (ORF_MAP_VIEW) {
+    renderOrfMapInto();
+    initOrfMapControls();
+  }
 }
 
 function renderScreenTable() {
@@ -1648,18 +1731,18 @@ function recalcCoverage() {
     const y = 26 + i * 34;
     const wn = (r.naive / 100) * 300, wa = (r.adj / 100) * 300;
     return `
-      <text x="0" y="${y + 13}" font-size="11.5" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#57534e">${r.p}</text>
-      <rect x="42" y="${y}" width="300" height="7" rx="2" fill="#f4f3ef"/>
-      <rect x="42" y="${y}" width="${wn.toFixed(1)}" height="7" rx="2" fill="#d6d3cc"/>
-      <rect x="42" y="${y + 10}" width="300" height="10" rx="2" fill="#f4f3ef"/>
-      <rect x="42" y="${y + 10}" width="${wa.toFixed(1)}" height="10" rx="2" fill="#7f1d3a"/>
-      <text x="352" y="${y + 18}" font-size="11.5" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#1c1917">${r.adj.toFixed(0)}%</text>
+      <text x="0" y="${y + 13}" font-size="11.5" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#4b5563">${r.p}</text>
+      <rect x="42" y="${y}" width="300" height="7" rx="1" fill="#f3f5f8"/>
+      <rect x="42" y="${y}" width="${wn.toFixed(1)}" height="7" rx="1" fill="#c2cbd5"/>
+      <rect x="42" y="${y + 10}" width="300" height="10" rx="1" fill="#f3f5f8"/>
+      <rect x="42" y="${y + 10}" width="${wa.toFixed(1)}" height="10" rx="1" fill="#0f5f66"/>
+      <text x="352" y="${y + 18}" font-size="11.5" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#1b2430">${r.adj.toFixed(0)}%</text>
     `;
   }).join('');
 
   document.getElementById('cov-chart').innerHTML = `
     <svg viewBox="0 0 400 202" width="100%" style="display:block;">
-      <text x="42" y="13" font-size="10.5" fill="#78716c">Gray = HLA only · Burgundy = ORF carrier &times; HLA</text>
+      <text x="42" y="13" font-size="10.5" fill="#667085">Gray = HLA only · Teal = ORF carrier &times; HLA</text>
       ${svgRows}
     </svg>`;
 }
