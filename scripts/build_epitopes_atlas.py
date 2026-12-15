@@ -133,18 +133,18 @@ vg_by_sym = {}
 for r in csv.DictReader(open(f"{PANC}/verified_clean_pancancer_dark_genes.tsv"), delimiter="\t"):
     vg_by_sym[r["sym"]] = r
 
-# Map gene -> ready CCLE cell lines from ccle_models
+# Map gene -> ready CCLE cell lines (prioritizing curated verified carrier lines from targets.json first!)
 ccle_by_gene = defaultdict(list)
-for orf_key, cell_map in ccle_models["epitope_matrix"].items():
-    gene = orf_key.split("_")[0]
-    for cell, info in cell_map.items():
-        if cell not in ccle_by_gene[gene]:
-            ccle_by_gene[gene].append(cell)
 for t in targets:
     for c in t["ccle_top"]:
         cname = c.split(" ")[0]
         if cname not in ccle_by_gene[t["id"]]:
             ccle_by_gene[t["id"]].append(cname)
+for orf_key, cell_map in ccle_models["epitope_matrix"].items():
+    gene = orf_key.split("_")[0]
+    for cell, info in cell_map.items():
+        if cell not in ccle_by_gene[gene]:
+            ccle_by_gene[gene].append(cell)
 
 # Known HLA alleles for GBM-RT epitopes (from Phase1_Dark_Matter_GBM_RT_Report.md)
 RT_HLA_MAP = {
@@ -243,6 +243,21 @@ for t in targets:
     else:
         pop_note = f"{t['hprc_global']:.0f}% of haplotypes"
 
+    clean_orf = {
+        "RP11-297P16.4": "42 aa non-canonical ORF",
+        "LINC00520": "48 aa MS-verified ORF",
+        "ERVH-3": "129 / 99 aa ERV-H ORFs",
+        "RP4-718J7.4": "120 aa non-ref fusion (7 bp del)",
+        "RP4-566L20.1": "102 aa non-ref ORF",
+        "RP11-59E19.4": "84 aa non-canonical ORF",
+        "LINC00973": "77 aa L3EMP microprotein",
+        "ERVV-2": "535 aa envelope ORF",
+        "LINC01531": "94 aa conserved ORF",
+        "LINC01419": "31 aa short ORF",
+        "AC005256.1": "117 aa Exon 3 ORF",
+        "LINC02099": "76 aa melanocyte-lineage ORF",
+    }.get(t["id"], t["orf_name"])
+
     for ep in t["hero_epitopes"]:
         hla_main = ep["hla"].split("/")[0].strip()
         if not hla_main.startswith("HLA-"):
@@ -254,7 +269,7 @@ for t in targets:
             force = "Avoid" if "AGMO" in ep["closest"] or "Melanocyte" in ep["closest"] else "Caution"
         add_epitope({
             "pep": ep["pep"], "hla": hla_main, "hla_all": ep["hla"], "el": ep["el"],
-            "gene": t["id"], "aliases": t["aliases"], "orf": t["orf_name"],
+            "gene": t["id"], "aliases": t["aliases"], "orf": clean_orf,
             "tissues": tissues, "cancer_summary": cancer_sum,
             "trigger": trig_cat, "trigger_detail": trig_desc,
             "evidence": ev, "cells": ccle_by_gene.get(t["id"], [])[:4],

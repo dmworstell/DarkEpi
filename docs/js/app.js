@@ -416,6 +416,16 @@ function populateCcleSelect() {
   });
 }
 
+function cleanGt(raw) {
+  return String(raw || '')
+    .replace(/VERIFIED_AIM_A_CARRIER|VERIFIED_CARRIER/g, 'Verified carrier')
+    .replace(/PUTATIVE_HOM_ALT_DEL7/g, 'Candidate carrier (del7)')
+    .replace(/HOM_REF/g, 'Reference allele')
+    .replace(/HET_CARRIER|HET/g, 'Heterozygous carrier')
+    .replace(/NO_COV/g, 'Low coverage')
+    .replace(/_/g, ' ');
+}
+
 function renderCcleTable() {
   const orfF = document.getElementById('ccle-orf').value;
   const hlaQ = document.getElementById('ccle-hla-q').value.trim().toUpperCase();
@@ -432,7 +442,7 @@ function renderCcleTable() {
       const gtObj = APP.ccle.aim_a_genotypes[cell];
       let gtSummary = '';
       if (gtObj && gtObj.loci) {
-        gtSummary = Object.entries(gtObj.loci).map(([k, v]) => `${k.split('_').slice(-1)[0]}: ${v.gt}`).join('; ');
+        gtSummary = Object.entries(gtObj.loci).map(([k, v]) => `${k.split('_').slice(-1)[0]}: ${cleanGt(v.gt)}`).join(' · ');
       }
       if (verA && !gtSummary) continue;
       rows.push({ orf, cell, allelesStr, gtSummary, top3: info.top3 });
