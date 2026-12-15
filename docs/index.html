@@ -3,87 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DarkEpi — Dark-Genome &amp; Radiation-Triggered Epitope Safety, Pangenome Coverage &amp; Validation Server</title>
+  <title>DarkEpi — Dark-Genome &amp; Radiation-Triggered Epitope Safety Server</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#screener" onclick="switchTab('screener')">
-        <div class="brand-mark">DE</div>
-        <div>
-          <span class="brand-title">DarkEpi</span>
-          <span class="brand-sub">Dark-Genome Epitope Safety &amp; Validation Server</span>
-        </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#screener" onclick="switchTab('screener')">
+        <!-- Drop custom logo here: <img src="img/logo.svg" height="24" alt="" /> -->
+        <span>DarkEpi</span>
+        <span class="wordmark-tag">v1.0 · Swiss-Prot + HPA</span>
       </a>
-      <nav class="nav-tabs" aria-label="Main navigation">
-        <button class="nav-tab active" data-tab="screener">Live I=L TCR Screener</button>
-        <button class="nav-tab" data-tab="targets">Curated Target Atlas &amp; RT-ERVV2</button>
-        <button class="nav-tab" data-tab="coverage">HPRC × HLA-I Coverage</button>
-        <button class="nav-tab" data-tab="mirrors">Prosit MS2 Mirror Plots</button>
-        <button class="nav-tab" data-tab="ccle">CCLE Model &amp; HLA Matcher</button>
-        <button class="nav-tab" data-tab="api">API &amp; Methods</button>
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="screener">Screener</button>
+        <button class="nav-btn" data-tab="targets">Targets</button>
+        <button class="nav-btn" data-tab="coverage">Coverage &amp; Models</button>
+        <button class="nav-btn" data-tab="spectra">Spectra &amp; API</button>
+        <span class="nav-sep"></span>
+        <a class="nav-ext" href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB &nearr;</a>
       </nav>
-      <a class="sister-pill" href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB &rarr;</a>
     </div>
   </header>
 
-  <main class="container">
-    <div class="hero">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
-        <div>
-          <h1>Real-Time Safety, Pangenome Equity &amp; Validation for Dark-Genome Cancer Antigens</h1>
-          <p>
-            Screen any candidate non-canonical ORF or HLA-I peptide against all <strong>20,429 reviewed human Swiss-Prot proteins under Isoleucine=Leucine (I=L) equivalence</strong> paired with <strong>18,929-gene HPA single-cell vital-organ expression</strong>, compute true HPRC × HLA-I global patient coverage, inspect Prosit 2020 HCD MS2 mirror plots, and match targets to 4-digit HLA-typed CCLE cell lines. Free, instant, zero login.
-          </p>
-        </div>
-        <span id="engine-status" class="status-pill">Loading 20,429 Swiss-Prot + 18,929 HPA genes...</span>
-      </div>
-    </div>
-
-    <!-- TAB 1: LIVE I=L TCR OFF-TARGET SCREENER -->
+  <main class="main">
+    <!-- TAB 1: LIVE I=L SCREENER -->
     <section id="tab-screener" class="tab-panel active">
-      <div class="card">
-        <div class="card-header">
-          <h2>Live I=L Swiss-Prot TCR Off-Target &amp; Vital-Organ Safety Screener</h2>
-          <span class="muted">Exact pigeonhole scan for d<sub>IL</sub> = 0, 1, 2 across 11.4M canonical residues</span>
-        </div>
-        <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <span class="muted">Load example:</span>
-          <span class="chip" onclick="loadDemo('linc00520')">LINC00520 (Catches AGMO &amp; NFKB2!)</span>
-          <span class="chip" onclick="loadDemo('pancancer')">Top 12 Pan-Cancer + Aim (a) + ERVV-2</span>
-          <span class="chip" onclick="loadDemo('rp4_orf')">Full RP4-718J7.4 120 aa Fusion ORF</span>
-          <span class="chip" onclick="loadDemo('ervv2')">Radiation-Triggered ERVV-2 Epitopes</span>
-        </div>
-        <textarea id="pep-input" class="code-input" placeholder="Paste HLA-I peptides (8–14 aa, one per line) OR paste a full protein/ORF sequence (>header optional) to auto-tile into 9-mers..."></textarea>
-        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-primary" id="btn-run-screen" onclick="runLiveScreen()">Run Live I=L Safety Screen</button>
-          <label class="muted" style="display:inline-flex;align-items:center;gap:5px;">
-            <input id="opt-tile" type="checkbox" checked /> Auto-tile sequences &gt;14 aa into 9-mers
-          </label>
-          <button class="btn btn-sm" onclick="exportScreenTsv()">Export Results (.TSV)</button>
-          <span id="screen-meta" class="muted"></span>
-        </div>
+      <div class="intro">
+        <h1>DarkEpi</h1>
+        <p>
+          Screen candidate HLA-I peptides or non-canonical ORFs against all 20,429 reviewed human Swiss-Prot proteins under Isoleucine = Leucine (I=L) equivalence, paired with Human Protein Atlas single-cell vital-organ expression (18,929 genes). Runs locally in your browser.
+        </p>
+        <div id="engine-status" class="engine-line">Loading Swiss-Prot proteome and HPA single-cell index...</div>
       </div>
 
-      <div id="screen-summary-kpis" class="kpi-grid" style="display:none;"></div>
+      <div class="examples">
+        <span>Examples:</span>
+        <button onclick="loadDemo('linc00520')">LINC00520 (flags AGMO &amp; NFKB2)</button>
+        <button onclick="loadDemo('pancancer')">Top 14 pan-cancer &amp; ERVV-2 peptides</button>
+        <button onclick="loadDemo('rp4_orf')">RP4-718J7.4 120 aa fusion ORF</button>
+        <button onclick="loadDemo('ervv2')">Radiation-induced ERVV-2 epitopes</button>
+      </div>
 
-      <div id="screen-results-card" class="card" style="display:none;">
-        <div class="card-header">
-          <h3>Screening Results</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <select id="res-filter" onchange="renderScreenTable()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);font-size:12px;">
-              <option value="">All Peptides</option>
-              <option value="EXACT_SELF">EXACT SELF (d_IL = 0)</option>
-              <option value="CAUTION_D1">CAUTION (d_IL = 1)</option>
-              <option value="SAFE">SAFE (d_IL &ge; 2)</option>
-            </select>
-          </div>
+      <textarea id="pep-input" class="pep-box" placeholder="Paste HLA-I peptides (8–14 aa, one per line) or a FASTA/protein sequence to auto-tile into 9-mers..."></textarea>
+
+      <div class="controls" style="margin-top:10px;">
+        <button class="btn btn-primary" id="btn-run-screen" onclick="runLiveScreen()">Run I=L screen</button>
+        <label><input id="opt-tile" type="checkbox" checked /> Auto-tile sequences &gt;14 aa into 9-mers</label>
+        <button class="btn btn-sm" onclick="exportScreenTsv()">Export TSV</button>
+        <span id="screen-meta" class="sec-note"></span>
+      </div>
+
+      <div id="screen-summary" class="stats-strip" style="display:none;"></div>
+
+      <div id="screen-results" style="display:none;">
+        <div class="sec-head">
+          <h2>Off-Target Screening Results</h2>
+          <select id="res-filter" onchange="renderScreenTable()" style="padding:4px 8px;border:1px solid var(--line-strong);border-radius:4px;font-size:12px;">
+            <option value="">All peptides</option>
+            <option value="EXACT_SELF">Exact self (d_IL = 0)</option>
+            <option value="CAUTION_D1">Caution (d_IL = 1)</option>
+            <option value="SAFE">Clean (d_IL &ge; 2)</option>
+          </select>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Query Peptide</th><th>Safety Verdict</th><th>Min d<sub>IL</sub></th><th>Closest Human Self-Peptide</th><th>Self Protein (UniProt)</th><th>Mismatch Pos (1-based)</th><th>HPA Single-Cell Vital-Organ Expression (nTPM)</th></tr>
+              <tr>
+                <th>Peptide</th>
+                <th>Verdict</th>
+                <th class="num">Min d<sub>IL</sub></th>
+                <th>Closest Self-Peptide</th>
+                <th>UniProt Protein</th>
+                <th>Mismatch</th>
+                <th>HPA Vital-Organ Expression (nTPM)</th>
+              </tr>
             </thead>
             <tbody id="screen-tbody"></tbody>
           </table>
@@ -91,118 +84,110 @@
       </div>
     </section>
 
-    <!-- TAB 2: CURATED TARGET ATLAS (PAN-CANCER + AIM a + RADIATION ERVV-2) -->
+    <!-- TAB 2: CURATED TARGETS -->
     <section id="tab-targets" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2>Curated Dark-Genome &amp; Radiation-Triggered Immunotherapy Atlas</h2>
-          <span class="muted">Constitutive Pan-Cancer · HPRC Aim (a) Non-Ref · Fractionated RT ERVV-2 · GI/Liver · Safety Controls</span>
-        </div>
-        <div class="filter-bar">
-          <input id="tg-q" type="text" placeholder="Search gene, alias (LEENE, L3EMP, EnvV2), cancer, PMID..." oninput="renderTargets()" style="min-width:250px;" />
-          <select id="tg-track" onchange="renderTargets()">
-            <option value="">All Tracks</option>
-            <option value="Constitutive Pan-Cancer">Constitutive Pan-Cancer</option>
-            <option value="HPRC Non-Reference (Aim a)">HPRC Non-Reference (Aim a)</option>
-            <option value="Radiation-Triggered (GBM-RT)">Radiation-Triggered (GBM-RT)</option>
-            <option value="Constitutive + RT-Synergistic">Constitutive + RT-Synergistic</option>
-            <option value="Liver / GI Subset">Liver / GI Subset</option>
-            <option value="Safety Control / Excluded">Safety Control / Excluded</option>
-          </select>
-          <select id="tg-safety" onchange="renderTargets()">
-            <option value="">All Safety Verdicts</option>
-            <option value="CLEAN">CLEAN</option>
-            <option value="GATE">GATE (Specific Normal Check)</option>
-            <option value="EXCLUDED">EXCLUDED (Lineage Self)</option>
-          </select>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Target (Aliases)</th><th>Track / Tier</th><th>Cancers &amp; TCGA Clinical Signal</th><th>HPRC %</th><th>GTEx / Roadmap / Thymus</th><th>Safety Verdict</th><th>Top Safe Epitopes</th></tr>
-            </thead>
-            <tbody id="targets-tbody"></tbody>
-          </table>
-        </div>
+      <div class="sec-head">
+        <h2>Curated Dark-Genome &amp; Radiation-Induced Targets</h2>
+        <span class="sec-note">Select a row for TCGA survival, immune metrics, safety gates, and epitopes</span>
+      </div>
+      <div class="controls">
+        <input id="tg-q" type="text" placeholder="Filter gene, alias, cancer, PMID..." oninput="renderTargets()" style="min-width:240px;" />
+        <select id="tg-track" onchange="renderTargets()">
+          <option value="">All tracks</option>
+          <option value="Constitutive Pan-Cancer">Constitutive pan-cancer</option>
+          <option value="HPRC Non-Reference (Aim a)">Non-reference (HPRC)</option>
+          <option value="Radiation-Triggered (GBM-RT)">Radiation-induced (GBM-RT)</option>
+          <option value="Constitutive + RT-Synergistic">Constitutive + RT</option>
+          <option value="Liver / GI Subset">Liver / GI subset</option>
+          <option value="Safety Control / Excluded">Safety control / excluded</option>
+        </select>
+        <select id="tg-safety" onchange="renderTargets()">
+          <option value="">All safety statuses</option>
+          <option value="CLEAN">Clean</option>
+          <option value="GATE">Needs specific normal check</option>
+          <option value="EXCLUDED">Excluded (lineage self)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target</th>
+              <th>Track</th>
+              <th>Cancers &amp; Clinical Signal</th>
+              <th class="num">HPRC %</th>
+              <th>Normal Ceilings</th>
+              <th>Safety</th>
+              <th>Clean Epitopes</th>
+            </tr>
+          </thead>
+          <tbody id="targets-tbody"></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- TAB 3: HPRC x HLA-I POPULATION COVERAGE CALCULATOR -->
+    <!-- TAB 3: COVERAGE & CCLE MODELS -->
     <section id="tab-coverage" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h2>Configure ORF HPRC Intactness &amp; Binding HLA-I Alleles</h2></div>
-          <div class="filter-bar" style="margin-bottom:10px;">
-            <label>Load Curated Preset:
-              <select id="cov-preset" onchange="applyCovPreset()">
-                <option value="rp11_297">RP11-297P16.4 42 aa (100% Pan-Human, 10/12 HLAs)</option>
-                <option value="ervv2">ERVV-2 535 aa RT-Triggered (100% Pan-Human)</option>
-                <option value="rp4_120">RP4-718J7.4 120 aa Aim (a) Fusion (20% EUR, 12/12 HLAs)</option>
-                <option value="rp4_566">RP4-566L20.1 102 aa Aim (a) (74% AFR vs 15% EUR)</option>
-                <option value="linc1531_broken">LINC01531 113 aa Broken Example (56% AFR vs 92% EAS!)</option>
-                <option value="linc00520">LINC00520 48 aa Safe ORF (VFLKFSRRF + KLDWAQEYV)</option>
+      <div class="sec-head">
+        <h2>HPRC &times; HLA-I Population Coverage</h2>
+        <span class="sec-note">Diploid ORF carrier frequency &times; Hardy-Weinberg HLA-I allele coverage</span>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="controls">
+            <label>Preset
+              <select id="cov-preset" onchange="applyCovPreset()" style="max-width:380px;">
+                <option value="rp11_297">RP11-297P16.4 42 aa (100% pan-human, 10/12 HLAs)</option>
+                <option value="ervv2">ERVV-2 535 aa RT-induced (100% pan-human)</option>
+                <option value="rp4_120">RP4-718J7.4 120 aa fusion (20% EUR, 12/12 HLAs)</option>
+                <option value="rp4_566">RP4-566L20.1 102 aa AML (74% AFR vs. 15% EUR)</option>
+                <option value="linc1531_broken">LINC01531 113 aa polymorphic ORF (56% AFR vs. 92% EAS)</option>
+                <option value="linc00520">LINC00520 48 aa clean pair (VFLKFSRRF + KLDWAQEYV)</option>
               </select>
             </label>
           </div>
-          <div style="font-size:12px;font-weight:600;color:var(--slate);margin-bottom:6px;">HPRC Haplotype Intact / Carrier Frequency (%) by Superpopulation:</div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;">
-            <label style="font-size:11.5px;font-weight:700;color:var(--pop-afr);">AFR %<input id="cov-afr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" style="width:100%;padding:5px;border:1px solid var(--border-strong);border-radius:5px;margin-top:2px;"></label>
-            <label style="font-size:11.5px;font-weight:700;color:var(--pop-amr);">AMR %<input id="cov-amr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" style="width:100%;padding:5px;border:1px solid var(--border-strong);border-radius:5px;margin-top:2px;"></label>
-            <label style="font-size:11.5px;font-weight:700;color:var(--pop-eas);">EAS %<input id="cov-eas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" style="width:100%;padding:5px;border:1px solid var(--border-strong);border-radius:5px;margin-top:2px;"></label>
-            <label style="font-size:11.5px;font-weight:700;color:var(--pop-eur);">EUR %<input id="cov-eur" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" style="width:100%;padding:5px;border:1px solid var(--border-strong);border-radius:5px;margin-top:2px;"></label>
-            <label style="font-size:11.5px;font-weight:700;color:var(--pop-sas);">SAS %<input id="cov-sas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" style="width:100%;padding:5px;border:1px solid var(--border-strong);border-radius:5px;margin-top:2px;"></label>
+          <div class="sec-note" style="margin-bottom:6px;">HPRC haplotype intact frequency (%)</div>
+          <div class="pop-grid">
+            <label>AFR<input id="cov-afr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+            <label>AMR<input id="cov-amr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+            <label>EAS<input id="cov-eas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+            <label>EUR<input id="cov-eur" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+            <label>SAS<input id="cov-sas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
           </div>
-          <div style="font-size:12px;font-weight:600;color:var(--slate);margin-bottom:4px;">Select Restricting HLA-I Alleles (d<sub>IL</sub> &ge; 2 Strong Binders):</div>
+          <div class="sec-note" style="margin-bottom:6px;">Restricting HLA-I alleles</div>
           <div id="hla-checkboxes" class="hla-grid"></div>
-          <p class="muted" style="margin:8px 0 0;font-size:12px;">
-            Formula: Diploid carrier rate <code>1 - (1 - p_HPRC)^2</code> multiplied by Hardy-Weinberg combined HLA-I carrier probability <code>1 - &Pi;(1 - f_allele)</code> per superpopulation.
-          </p>
         </div>
 
-        <div class="card">
-          <div class="card-header"><h2>Reference-Naive vs. True HPRC-Adjusted Patient Eligibility</h2></div>
-          <div id="cov-kpis" class="kpi-grid" style="margin-bottom:12px;"></div>
+        <div>
+          <div id="cov-summary" class="stats-strip" style="margin-top:0;"></div>
           <div id="cov-chart"></div>
-          <div id="cov-note" class="muted" style="margin-top:10px;font-size:12.5px;"></div>
+          <p id="cov-note" class="sec-note" style="margin-top:10px;line-height:1.5;"></p>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 4: INTERACTIVE PROSIT 2020 HCD MS2 MIRROR PLOTS -->
-    <section id="tab-mirrors" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2>Interactive Prosit 2020 HCD MS2 Spectral Mirror Plots (Real Orbitrap HLA-I Detections)</h2>
-          <span class="badge b-safe">Observed MS2 (Up) vs. Prosit 2020 HCD (Down)</span>
+      <div class="section-gap">
+        <div class="sec-head">
+          <h2>CCLE Cell-Line &amp; 4-Digit HLA-I Matcher</h2>
+          <span class="sec-note" id="ccle-count"></span>
         </div>
-        <div class="filter-bar">
-          <label>Select Verified Spectrum:
-            <select id="mirror-select" onchange="renderMirrorPlot()" style="min-width:340px;"></select>
-          </label>
-          <span id="mirror-badges"></span>
-        </div>
-        <div id="mirror-svg-box" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;"></div>
-        <div id="mirror-details" class="muted" style="margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: CCLE CELL-LINE & 4-DIGIT HLA-I MATCHER -->
-    <section id="tab-ccle" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2>Wet-Lab CCLE Model &amp; 4-Digit HLA-I Matcher (TRON TCLP 2024 + Verified AWS S3 Aim a Genotypes)</h2>
-          <span class="muted" id="ccle-count"></span>
-        </div>
-        <div class="filter-bar">
-          <select id="ccle-orf" onchange="renderCcleTable()"><option value="">All Target ORFs</option></select>
-          <input id="ccle-hla-q" type="text" placeholder="Filter 4-digit HLA (e.g., A*02:01, B*07:02, C*07:02)..." oninput="renderCcleTable()" style="min-width:250px;" />
-          <input id="ccle-cell-q" type="text" placeholder="Filter cell line (HS294T, EM2, C32, NOMO1)..." oninput="renderCcleTable()" />
-          <label><input id="ccle-verified-a" type="checkbox" onchange="renderCcleTable()" /> Verified Aim (a) Genotyped Only</label>
+        <div class="controls">
+          <select id="ccle-orf" onchange="renderCcleTable()"><option value="">All target ORFs</option></select>
+          <input id="ccle-hla-q" type="text" placeholder="Filter 4-digit HLA (e.g. A*02:01, B*07:02)" oninput="renderCcleTable()" style="min-width:240px;" />
+          <input id="ccle-cell-q" type="text" placeholder="Filter cell line (HS294T, EM-2, C32...)" oninput="renderCcleTable()" />
+          <label><input id="ccle-verified-a" type="checkbox" onchange="renderCcleTable()" /> Verified non-ref carriers only</label>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Target ORF</th><th>CCLE Line</th><th>4-Digit HLA-I Genotype (TRON TCLP)</th><th>AWS S3 Aim (a) Genotype</th><th># SBs (&le;0.5% EL)</th><th>Top Matching Peptides (%Rank EL)</th></tr>
+              <tr>
+                <th>Target ORF</th>
+                <th>Cell Line</th>
+                <th>4-Digit HLA-I Genotype (TCLP)</th>
+                <th>HPRC / Non-Ref Genotype</th>
+                <th class="num">Strong Binders</th>
+                <th>Top Matching Peptides (%Rank EL)</th>
+              </tr>
             </thead>
             <tbody id="ccle-tbody"></tbody>
           </table>
@@ -210,52 +195,57 @@
       </div>
     </section>
 
-    <!-- TAB 6: API & METHODS -->
-    <section id="tab-api" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><h2>Programmatic REST API &amp; Self-Hosting</h2></div>
-          <p class="muted" style="margin-top:0;">
-            Every analysis in DarkEpi runs natively in your browser via Web Workers (zero data leaves your machine on GitHub Pages) and is also exposed as a lightweight zero-dependency REST API (<code>server/app.py</code>).
-          </p>
-          <div class="seq-box"># Start local DarkEpi REST server
-python3 server/app.py --port 8020
+    <!-- TAB 4: PROSIT SPECTRA & API -->
+    <section id="tab-spectra" class="tab-panel">
+      <div class="sec-head">
+        <h2>Prosit 2020 HCD MS2 Mirror Plots</h2>
+        <span class="sec-note">Observed Orbitrap HLA-I spectra (up) vs. Prosit 2020 HCD prediction (down)</span>
+      </div>
+      <div class="controls">
+        <select id="mirror-select" onchange="renderMirrorPlot()" style="min-width:360px;"></select>
+      </div>
+      <div id="mirror-metrics" class="metric-row"></div>
+      <div id="mirror-svg-box" class="plot-frame"></div>
+      <p id="mirror-details" class="sec-note" style="margin-top:8px;"></p>
 
-# Live I=L Swiss-Prot + HPA off-target screening via POST
+      <div class="two-col section-gap">
+        <div>
+          <div class="sec-head"><h2>Local REST API</h2><span class="sec-note">Zero-dependency Python server</span></div>
+          <div class="code-block">python3 server/app.py --port 8020
+
 curl -X POST http://127.0.0.1:8020/api/screen \
   -H "Content-Type: application/json" \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF","FLLPIKPVL"]}'
 
-# Fetch curated target atlas, CCLE models, or Prosit mirrors
 curl http://127.0.0.1:8020/api/targets</div>
         </div>
-        <div class="card">
-          <div class="card-header"><h2>Methods, Safety Standards &amp; Citation</h2></div>
-          <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:13.5px;">
-            <li><strong>I=L Swiss-Prot Audit:</strong> Exact pigeonhole 3-mer (L&ge;9) / 2-mer (L=8) seeded Hamming scan across all 20,429 reviewed human UniProtKB/Swiss-Prot entries treating Isoleucine and Leucine identically (essential for both MS ambiguity and TCR cross-reactivity).</li>
-            <li><strong>Single-Cell Vital-Organ Filter:</strong> Every closest canonical human self-match is annotated with Human Protein Atlas single-cell RNA expression (18,929 genes) highlighting hepatocytes, cardiomyocytes, neurons, oligodendrocytes, renal tubules, and vascular cells.</li>
-            <li><strong>Deep Normal &amp; Central Tolerance:</strong> Combines GTEx v8, exact exonic TCGA matched normals, 345 Roadmap Epigenomics hESC/organ samples (SRP000941), postnatal human thymus mTEC (GSE281832), primary melanocyte Ribo-seq (GSE143263), and alias-audited literature (e.g., endothelial <code>LEENE</code>, VSMC <code>RP11-301G19.1</code>).</li>
-            <li><strong>Citation:</strong> Worstell D., Coffin Lab (Tufts University). <em>DarkEpi: Interactive Safety, Pangenome Equity, and Validation Server for Dark-Genome and Radiation-Induced Cancer Antigens</em> (v1.0, 2026). <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.</li>
-          </ul>
+        <div>
+          <div class="sec-head"><h2>Methods &amp; Citation</h2></div>
+          <p class="sec-note" style="font-size:13px;line-height:1.65;margin-top:0;">
+            <strong>I=L proteome scan:</strong> Exact pigeonhole 3-mer (length &ge; 9) / 2-mer (length = 8) Hamming scan across all 20,429 reviewed human UniProtKB/Swiss-Prot entries treating I and L identically, annotated with Human Protein Atlas single-cell expression (18,929 genes).<br/><br/>
+            <strong>Normal-tissue &amp; central-tolerance audit:</strong> Combines GTEx v8, exact exonic TCGA matched normals, 345 Roadmap Epigenomics samples (SRP000941), postnatal human thymus mTEC (GSE281832), primary melanocyte Ribo-seq (GSE143263), and alias-checked PubMed literature.<br/><br/>
+            <strong>Citation:</strong> Worstell D., Coffin Lab (Tufts University). <em>DarkEpi: Interactive Safety, Pangenome Equity, and Validation Server for Dark-Genome and Radiation-Induced Cancer Antigens</em> (v1.0, 2026). <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.
+          </p>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
-  <aside id="detail-drawer" class="drawer" aria-label="Target details">
-    <div class="drawer-head">
+  <div id="backdrop" class="backdrop" onclick="closeSheet()"></div>
+  <aside id="sheet" class="sheet" aria-label="Target dossier">
+    <div class="sheet-head">
       <div>
-        <h3 id="drawer-title">Target</h3>
-        <div id="drawer-sub" style="font-size:12px;color:#cbd5e1;margin-top:2px;"></div>
+        <h3 id="sheet-title">Target</h3>
+        <div id="sheet-sub" class="sec-note" style="margin-top:2px;"></div>
       </div>
-      <button class="btn btn-sm" onclick="closeDrawer()" style="background:rgba(255,255,255,0.15);color:#fff;border-color:transparent;">&times; Close</button>
+      <button class="btn btn-sm" onclick="closeSheet()">Close</button>
     </div>
-    <div class="drawer-body" id="drawer-body"></div>
+    <div class="sheet-body" id="sheet-body"></div>
   </aside>
 
-  <footer class="footer">
-    <strong>DarkEpi v1.0</strong> · Interactive Dark-Genome &amp; Radiation-Triggered Epitope Safety Server · Zero login · Free open access · Sister database: <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a>
+  <footer class="site-footer">
+    <span>DarkEpi v1.0 · Coffin Lab, Tufts University · MIT / CC-BY 4.0</span>
+    <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> · <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
   <script src="js/app.js"></script>
