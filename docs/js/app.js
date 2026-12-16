@@ -1,8 +1,145 @@
 // DarkEpi — Discovery-First Dark-Genome Epitope Finder, Panel Planner & Off-Target Screener
 const APP = {
-  epitopes: [], epitopesByPep: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null,
+  epitopes: [], epitopesByPep: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null, expr: null,
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
+const EXPR_UI = { gtexSort: 'organ', gtexScale: 'log', tcgaMetric: 'pct', tcgaSort: 'val' };
+
+const TCGA_FULL_NAMES = {
+  ACC: 'Adrenocortical carcinoma', BLCA: 'Bladder urothelial', BRCA: 'Breast invasive',
+  CESC: 'Cervical squamous / adeno', CHOL: 'Cholangiocarcinoma', COAD: 'Colon adenocarcinoma',
+  DLBC: 'Diffuse large B-cell lymphoma', ESCA: 'Esophageal carcinoma', GBM: 'Glioblastoma multiforme',
+  HNSC: 'Head & neck squamous', KICH: 'Kidney chromophobe', KIRC: 'Kidney clear cell',
+  KIRP: 'Kidney papillary', LAML: 'Acute myeloid leukemia', LGG: 'Lower-grade glioma',
+  LIHC: 'Liver hepatocellular', LUAD: 'Lung adenocarcinoma', LUSC: 'Lung squamous',
+  MESO: 'Mesothelioma', OV: 'Ovarian serous', PAAD: 'Pancreatic adenocarcinoma',
+  PCPG: 'Pheochromocytoma / paraganglioma', PRAD: 'Prostate adenocarcinoma', READ: 'Rectal adenocarcinoma',
+  SARC: 'Sarcoma', SKCM: 'Skin cutaneous melanoma', STAD: 'Stomach adenocarcinoma',
+  TGCT: 'Testicular germ cell', THCA: 'Thyroid carcinoma', THYM: 'Thymoma',
+  UCEC: 'Uterine corpus endometrial', UCS: 'Uterine carcinosarcoma', UVM: 'Uveal melanoma',
+};
+
+function classifyGtexTissue(name) {
+  const s = String(name || '');
+  if (/^Brain/i.test(s)) return { grp: 'Brain / CNS', ord: 1, col: '#eab308' };
+  if (/^Nerve|^Pituitary/i.test(s)) return { grp: 'Nerve / Pituitary', ord: 2, col: '#ca8a04' };
+  if (/^Whole Blood|^Cells - EBV|^Spleen/i.test(s)) return { grp: 'Blood / Immune', ord: 3, col: '#db2777' };
+  if (/^Heart|^Artery/i.test(s)) return { grp: 'Heart / Vascular', ord: 4, col: '#dc2626' };
+  if (/^Muscle/i.test(s)) return { grp: 'Skeletal Muscle', ord: 5, col: '#9333ea' };
+  if (/^Lung/i.test(s)) return { grp: 'Lung', ord: 6, col: '#16a34a' };
+  if (/^Liver|^Kidney|^Bladder|^Pancreas/i.test(s)) return { grp: 'Liver / Kidney / Pancreas', ord: 7, col: '#0f766e' };
+  if (/^Colon|^Esophagus|^Stomach|^Small Intestine|^Minor Salivary/i.test(s)) return { grp: 'GI / Digestive', ord: 8, col: '#b45309' };
+  if (/^Adrenal|^Thyroid/i.test(s)) return { grp: 'Endocrine', ord: 9, col: '#ea580c' };
+  if (/^Testis/i.test(s)) return { grp: 'Testis (immune-privileged)', ord: 10, col: '#6d28d9' };
+  if (/^Ovary|^Uterus|^Vagina|^Cervix|^Fallopian|^Prostate|^Breast/i.test(s)) return { grp: 'Reproductive / Breast', ord: 11, col: '#7c3aed' };
+  return { grp: 'Skin / Adipose / Connective', ord: 12, col: '#2563eb' };
+}
+
+async function fetchJsonMaybeGz(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (url.includes('.gz') && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('gzip');
+    const txt = await new Response(res.body.pipeThrough(ds)).text();
+    return JSON.parse(txt);
+  }
+  return res.json();
+}
+
+function shortBiotypeBadge(e) {
+  const bt = e.gene_biotype || e.elem_type || '';
+  if (!bt) return '';
+  let cls = 'biotype-pill';
+  if (/herv|retro|line-1/i.test(bt)) cls += ' is-herv';
+  else if (/lncrna|lincrna|antisense|non-coding/i.test(bt)) cls += ' is-lnc';
+  const short = bt
+    .replace('Intergenic lncRNA (lincRNA)', 'lincRNA')
+    .replace('Long non-coding RNA (lncRNA)', 'lncRNA')
+    .replace('Non-coding transcript (lncRNA)', 'lncRNA')
+    .replace('Endogenous retrovirus (HERV)', 'HERV')
+    .replace('HERV-K (HML-2) retrovirus', 'HERV-K HML-2')
+    .replace('LINE-1 retrotransposon', 'LINE-1')
+    .replace("5' UTR upstream ORF (uORF)", 'uORF')
+    .replace("3' UTR downstream ORF (dORF)", 'dORF')
+    .replace('Alternative-frame ORF (intORF)', 'intORF')
+    .replace('Protein-coding host gene (non-canonical ORF)', 'Protein-coding (ncORF)');
+  return `<span class="${cls}">${esc(short)}</span>`;
+}
+
+let DE_TIP_EL = null;
+function initDarkEpiHoverTip() {
+  if (DE_TIP_EL) return;
+  DE_TIP_EL = document.createElement('div');
+  DE_TIP_EL.id = 'de-tip';
+  DE_TIP_EL.className = 'de-tip';
+  DE_TIP_EL.setAttribute('role', 'tooltip');
+  document.body.appendChild(DE_TIP_EL);
+
+  let activeTarget = null;
+  let savedSvgTitle = null;
+  const showTip = (raw, x, y) => {
+    if (!raw) return;
+    const parts = String(raw).split('||').map(s => s.trim()).filter(Boolean);
+    if (!parts.length) return;
+    DE_TIP_EL.innerHTML = `<div class="dt-title">${esc(parts[0])}</div>` +
+      parts.slice(1).map(l => `<div class="dt-line">${esc(l)}</div>`).join('');
+    DE_TIP_EL.classList.add('open');
+    posTip(x, y);
+  };
+  const posTip = (x, y) => {
+    const r = DE_TIP_EL.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let lx = x + 14, ly = y + 14;
+    if (lx + r.width > vw - 10) lx = Math.max(8, x - r.width - 14);
+    if (ly + r.height > vh - 10) ly = Math.max(8, y - r.height - 14);
+    DE_TIP_EL.style.transform = `translate3d(${Math.round(lx)}px, ${Math.round(ly)}px, 0)`;
+  };
+  const hideTip = () => {
+    DE_TIP_EL.classList.remove('open');
+    if (savedSvgTitle) {
+      savedSvgTitle.node.textContent = savedSvgTitle.text;
+      savedSvgTitle = null;
+    }
+    activeTarget = null;
+  };
+  const findTipSource = el => {
+    if (!el || el.nodeType !== 1) return null;
+    const dt = el.closest('[data-tip]');
+    if (dt && dt.getAttribute('data-tip')) return { el: dt, text: dt.getAttribute('data-tip'), svgTitle: null };
+    const svg = el.closest('svg');
+    if (svg) {
+      let cur = el;
+      while (cur && cur !== svg) {
+        const tn = [...cur.children].find(c => c.tagName && c.tagName.toLowerCase() === 'title');
+        if (tn && tn.textContent && tn.textContent.trim()) {
+          return { el: cur, text: tn.textContent.trim(), svgTitle: tn };
+        }
+        cur = cur.parentElement;
+      }
+    }
+    return null;
+  };
+  document.addEventListener('pointerover', ev => {
+    const src = findTipSource(ev.target);
+    if (!src) { if (activeTarget) hideTip(); return; }
+    if (activeTarget !== src.el) {
+      hideTip();
+      activeTarget = src.el;
+      if (src.svgTitle) {
+        savedSvgTitle = { node: src.svgTitle, text: src.svgTitle.textContent };
+        src.svgTitle.textContent = '';
+      }
+      showTip(src.text, ev.clientX, ev.clientY);
+    }
+  });
+  document.addEventListener('pointermove', ev => {
+    if (activeTarget && DE_TIP_EL.classList.contains('open')) posTip(ev.clientX, ev.clientY);
+  });
+  document.addEventListener('pointerout', ev => {
+    if (activeTarget && (!ev.relatedTarget || !activeTarget.contains(ev.relatedTarget))) hideTip();
+  });
+  window.addEventListener('scroll', hideTip, true);
+}
 
 let findView = 'epitopes'; // 'epitopes' | 'targets' | 'cancers'
 let activeTrigger = '';
@@ -471,7 +608,7 @@ function extractHlaList(ep) {
 function buildSearchHaystack(e) {
   const syn = (e.tissues || []).map(t => TISSUE_SYNONYMS[t] || t).join(' ');
   const extraAliases = CANONICAL_LOCUS_ALIASES[e.gene] || '';
-  return `${e.pep} ${e.hla_all} ${e.gene} ${(e.aliases || []).join(' ')} ${extraAliases} ${e.ensg || ''} ${e.source_uniprot || ''} ${e.closest_acc || ''} ${e.closest_gene || ''} ${e.cytoband || ''} ${e.chrom || ''} ${e.cancer_summary} ${syn} ${e.trigger} ${e.elem_type || ''} ${(e.cells || []).join(' ')} ${e.orf}`.toLowerCase();
+  return `${e.pep} ${e.hla_all} ${e.gene} ${(e.aliases || []).join(' ')} ${extraAliases} ${e.ensg || ''} ${e.tx || ''} ${e.tx_name || ''} ${e.gene_biotype || ''} ${e.gene_desc || ''} ${e.source_uniprot || ''} ${e.closest_acc || ''} ${e.closest_gene || ''} ${e.cytoband || ''} ${e.chrom || ''} ${e.cancer_summary} ${syn} ${e.trigger} ${e.elem_type || ''} ${(e.cells || []).join(' ')} ${e.orf}`.toLowerCase();
 }
 
 async function init() {
@@ -498,12 +635,13 @@ async function init() {
   };
   APP.worker.postMessage({ type: 'INIT' });
 
-  const [epitopes, targets, mirrors, ccle, hlaFreqs] = await Promise.all([
-    fetch('data/epitopes.json?v=3.1').then(r => r.json()),
+  const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
+    fetch('data/epitopes.json?v=3.5').then(r => r.json()),
     fetch('data/targets.json?v=3.1').then(r => r.json()),
     fetch('data/prosit_mirrors.json?v=3.1').then(r => r.json()),
     fetch('data/ccle_models.json?v=3.1').then(r => r.json()),
     fetch('data/hla_pop_freqs.json?v=3.1').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?v=3.5').catch(() => null),
   ]);
   epitopes.forEach(ep => {
     ep._hay = buildSearchHaystack(ep);
@@ -512,7 +650,8 @@ async function init() {
     ep._maxPct = pcts.length ? Math.max(...pcts.map(x => x.pct)) : -1;
     APP.epitopesByPep[ep.pep] = ep;
   });
-  Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs });
+  Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs, expr });
+  initDarkEpiHoverTip();
 
   populateDiscoveryFilters();
   initPepDropzone();
@@ -777,7 +916,14 @@ function renderEpitopes(narrowed = null) {
     const cellsLine = shortProvenanceSub(e);
     const elStr = e.el != null ? ` · EL ${Number(e.el).toFixed(2)}%Rank` : '';
     const locTag = e.cytoband ? ` · ${e.cytoband}` : (e.chrom === 'Multi-locus' ? ' · Multi-locus' : '');
+    const txBit = e.tx_name ? `${e.tx_name} · ` : (e.tx ? `${e.tx} · ` : '');
     const upAcc = e.source_uniprot ? ` · ${e.source_uniprot.split(' ')[0]}` : '';
+    const srcTip = [
+      `${e.gene} (${e.gene_biotype || e.elem_type || 'Dark-genome ORF'})`,
+      e.gene_desc || '',
+      e.tx ? `Transcript: ${e.tx_name ? e.tx_name + ' (' + e.tx + ')' : e.tx}${e.tx_exons ? ' · ' + e.tx_exons + ' exons' : ''}` : '',
+      (e.chrom && (e.gene_start || e.start_hg38)) ? `GRCh38: ${e.chrom}:${(e.gene_start || e.start_hg38).toLocaleString()}–${(e.gene_end || e.end_hg38).toLocaleString()} (${e.gene_strand || e.strand || '.'})` : '',
+    ].filter(Boolean).join('||');
     const inPanel = selectedPanel.has(e.pep);
     const panelAria = inPanel
       ? `Remove ${e.pep} (${e.gene}) from panel shortlist`
@@ -787,9 +933,9 @@ function renderEpitopes(narrowed = null) {
         <a class="pep-seq" href="#find?pep=${encodeURIComponent(e.pep)}" onclick="event.preventDefault();event.stopPropagation();openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${esc(e.pep)}</a>
         <span class="sub mono">${esc(e.hla)}${elStr}</span>
       </td>
-      <td>
-        <span class="cell-primary">${esc(e.gene)}</span>
-        <span class="sub">${esc(e.orf)}${esc(locTag)}${esc(upAcc)}</span>
+      <td data-tip="${esc(srcTip)}">
+        <span class="cell-primary">${esc(e.gene)}${shortBiotypeBadge(e)}</span>
+        <span class="sub">${esc(txBit)}${esc(e.orf)}${esc(locTag)}${esc(upAcc)}</span>
       </td>
       <td class="col-ctx">
         ${renderTissueCellHtml(e.cancer_summary, e.tissues, e.trigger)}
@@ -827,7 +973,8 @@ function buildTargetSummaryRows(epList) {
     let g = byGene.get(e.gene);
     if (!g) {
       g = {
-        gene: e.gene, elemType: e.elem_type, orf: e.orf, trigger: e.trigger,
+        gene: e.gene, elemType: e.elem_type, gene_biotype: e.gene_biotype || e.elem_type || '', gene_desc: e.gene_desc || '',
+        tx: e.tx || '', tx_name: e.tx_name || '', orf: e.orf, trigger: e.trigger,
         refGenome: e.ref_genome, chrom: e.chrom, start: e.start_hg38, end: e.end_hg38, strand: e.strand,
         cytoband: e.cytoband, altRef: e.alt_genome_ref, ensg: e.ensg, uniprot: e.source_uniprot,
         tissues: new Set(), hlas: new Set(), cells: new Set(),
@@ -887,7 +1034,7 @@ function renderTargetsTable() {
     const upTxt = g.uniprot ? ` · ${g.uniprot.split(' ')[0]}` : '';
     const drill = `event.preventDefault();event.stopPropagation();document.getElementById('f-q').value='${esc(g.gene)}';epPage=1;setFindView('epitopes')`;
     tr.innerHTML = `
-      <td><a class="cell-primary" href="#find?q=${encodeURIComponent(g.gene)}" onclick="${drill}">${esc(g.gene)}</a><span class="sub">${esc(g.elemType)} · ${esc(locTxt)}${esc(upTxt)}</span></td>
+      <td><a class="cell-primary" href="#find?q=${encodeURIComponent(g.gene)}" onclick="${drill}">${esc(g.gene)}${shortBiotypeBadge(g)}</a><span class="sub">${g.tx_name ? esc(g.tx_name) + ' · ' : ''}${esc(locTxt)}${esc(upTxt)}${g.gene_desc ? ' · ' + esc(g.gene_desc.slice(0, 56)) : ''}</span></td>
       <td>${renderTissueCellHtml(g.cancerSummary, [...g.tissues], g.trigger)}</td>
       <td><span class="cell-primary">${esc(shortEvidence(g.topEv))}</span><span class="sub">${g.cells.size ? 'Models: ' + [...g.cells].slice(0, 3).join(', ') : esc(g.elemType || 'Dark-genome screen')}</span></td>
       <td>${stHtml}<span class="sub">${esc(flagStr)}</span></td>
@@ -978,9 +1125,9 @@ function renderCancersTable() {
 function buildEpitopeExport(arr) {
   const hdr = [
     'peptide', 'length', 'hla_primary', 'hla_all', 'netmhcpan_rank_el',
-    'source_gene', 'aliases', 'source_orf', 'element_type', 'evidence_tier',
-    'reference_genome', 'chrom_hg38', 'start_hg38', 'end_hg38', 'strand', 'cytoband', 'alt_genome_ref',
-    'ensembl_id', 'transcript_id', 'source_uniprot', 'source_aa_pos', 'orf_origin',
+    'source_gene', 'gene_biotype', 'gene_description', 'aliases', 'source_orf', 'element_type', 'evidence_tier',
+    'reference_genome', 'chrom_hg38', 'transcript_start_hg38', 'transcript_end_hg38', 'orf_start_hg38', 'orf_end_hg38', 'strand', 'cytoband', 'alt_genome_ref',
+    'ensembl_id', 'transcript_id', 'transcript_name', 'tx_exons', 'source_uniprot', 'source_aa_pos', 'orf_origin',
     'cancers_tissues', 'cancer_prevalence', 'induction_trigger',
     'safety_verdict', 'tcr_risk_class', 'closest_normal_peptide', 'closest_normal_gene', 'closest_normal_uniprot', 'normal_organ_risk',
     'hprc_global_pct', 'hprc_afr_pct', 'hprc_amr_pct', 'hprc_eas_pct', 'hprc_eur_pct', 'hprc_sas_pct',
@@ -991,16 +1138,18 @@ function buildEpitopeExport(arr) {
     const ch = peptideChemistry(e.pep);
     const tcr = tcrRiskClass(e.pep.length, e.d_il, e.mm_pos);
     const anc = e.hprc_anc || {};
-    const ucsc = (e.chrom && e.chrom.startsWith('chr') && e.start_hg38 > 0)
-      ? `https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.start_hg38 - 500)}-${Math.max(e.end_hg38, e.start_hg38 + 500) + 500}` : '';
+    const ucscS = e.gene_start || e.start_hg38 || 0;
+    const ucscE = e.gene_end || e.end_hg38 || ucscS;
+    const ucsc = (e.chrom && e.chrom.startsWith('chr') && ucscS > 0)
+      ? `https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, ucscS - 500)}-${Math.max(ucscE, ucscS + 500) + 500}` : '';
     const srcUpAcc = e.source_uniprot ? e.source_uniprot.split(' ')[0] : '';
     const srcUpUrl = srcUpAcc ? `https://www.uniprot.org/uniprotkb/${srcUpAcc}` : '';
     const closeUpUrl = e.closest_acc ? `https://www.uniprot.org/uniprotkb/${e.closest_acc}` : '';
     return [
       e.pep, ch.len, e.hla, e.hla_all, e.el ?? '',
-      e.gene, (e.aliases || []).join('; '), e.orf, e.elem_type || '', e.evidence,
-      e.ref_genome || 'GRCh38', e.chrom || '', e.start_hg38 || '', e.end_hg38 || '', e.strand || '', e.cytoband || '', e.alt_genome_ref || '',
-      e.ensg || '', e.tx || '', e.source_uniprot || 'Novel dark ORF (not in Swiss-Prot)', e.source_aa_pos || '', e.orf_origin || '',
+      e.gene, e.gene_biotype || e.elem_type || '', e.gene_desc || '', (e.aliases || []).join('; '), e.orf, e.elem_type || '', e.evidence,
+      e.ref_genome || 'GRCh38', e.chrom || '', e.gene_start || '', e.gene_end || '', e.start_hg38 || '', e.end_hg38 || '', e.gene_strand || e.strand || '', e.cytoband || '', e.alt_genome_ref || '',
+      e.ensg || '', e.tx || '', e.tx_name || '', e.tx_exons || '', e.source_uniprot || 'Novel dark ORF (not in Swiss-Prot)', e.source_aa_pos || '', e.orf_origin || '',
       (e.tissues || []).join('; '), e.cancer_summary || '', e.trigger,
       e.safety, tcr.label, e.closest_pep || '', e.closest_gene || '', e.closest_acc || '', e.organ_note || '',
       e.hprc_pct ?? '', anc.AFR ?? '', anc.AMR ?? '', anc.EAS ?? '', anc.EUR ?? '', anc.SAS ?? '',
@@ -1396,6 +1545,200 @@ function renderPeptideRulerHtml(queryPep, hitPep, hitGene, hitAcc) {
   </div>`;
 }
 
+function setExprOpt(key, val) {
+  EXPR_UI[key] = val;
+  if (currentSheetEp) renderExpressionChartsInto(currentSheetEp);
+}
+
+function renderExpressionSectionHtml(e) {
+  const prof = (APP.expr && e.expr_key) ? APP.expr.profiles?.[e.expr_key] : null;
+  const hasGtex = Boolean(prof && Array.isArray(prof.gtex) && prof.gtex.length);
+  const hasTcga = Boolean(prof && prof.tcga && Object.keys(prof.tcga).length > 0);
+  const parsedFallback = !hasTcga ? parseCancerPcts(e.cancer_summary) : [];
+  if (!hasGtex && !hasTcga && !parsedFallback.length) return '';
+  return `<div class="sheet-sec">
+    <h4>Expression across TCGA cancers &amp; GTEx normal tissues</h4>
+    <div id="de-expr-charts-host"></div>
+  </div>`;
+}
+
+function renderExpressionChartsInto(e) {
+  const host = document.getElementById('de-expr-charts-host');
+  if (!host || !e) return;
+  const prof = (APP.expr && e.expr_key) ? APP.expr.profiles?.[e.expr_key] : null;
+  const parts = [];
+
+  if (prof && prof.tcga && Object.keys(prof.tcga).length > 0) {
+    const cohorts = (APP.expr.tcga_cohorts || Object.keys(prof.tcga)).filter(c => prof.tcga[c]);
+    const isPct = EXPR_UI.tcgaMetric === 'pct';
+    const items = cohorts.map(c => {
+      const [pct1, tMed, tP90, nP90, nTum, nNorm] = prof.tcga[c];
+      return { code: c, name: TCGA_FULL_NAMES[c] || c, pct1, tMed, tP90, nP90, nTum, nNorm, val: isPct ? pct1 : tP90 };
+    });
+    if (EXPR_UI.tcgaSort === 'val') items.sort((a, b) => (b.val - a.val) || (b.pct1 - a.pct1) || a.code.localeCompare(b.code));
+    else items.sort((a, b) => a.code.localeCompare(b.code));
+
+    const maxV = isPct ? Math.max(25, Math.ceil(Math.max(...items.map(x => x.val), 1) / 10) * 10) : Math.max(2, Math.max(...items.map(x => Math.max(x.tP90, x.nP90 > 0 ? x.nP90 : 0)), 1) * 1.12);
+    const padL = 34, padR = 8, plotW = 540 - padL - padR, topY = 12, plotH = 92, baseY = topY + plotH;
+    const step = plotW / Math.max(1, items.length);
+    const barW = Math.max(5, step - 3.2);
+    const yOf = v => baseY - (Math.max(0, Math.min(maxV, v)) / maxV) * plotH;
+
+    const yTicks = [0, 0.5, 1].map(f => {
+      const v = f * maxV;
+      const y = yOf(v);
+      const lbl = isPct ? `${Math.round(v)}%` : (v >= 10 ? v.toFixed(0) : v.toFixed(1));
+      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${540 - padR}" y2="${y.toFixed(1)}" stroke="#e5e9ef" stroke-width="0.8" ${f > 0 ? 'stroke-dasharray="2,2"' : ''}/>
+        <text x="${padL - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="7.2" font-family="Menlo,Consolas,monospace" fill="#6b7280">${lbl}</text>`;
+    }).join('');
+
+    const bars = items.map((it, idx) => {
+      const x = padL + idx * step + (step - barW) / 2;
+      const y = yOf(it.val);
+      const h = Math.max(it.val > 0 ? 1.5 : 0.8, baseY - y);
+      const col = it.pct1 >= 25 ? '#0b57a4' : (it.pct1 >= 10 ? '#2b70b8' : (it.pct1 >= 3 ? '#7aa4cf' : '#cbd5e1'));
+      const normDot = (!isPct && it.nP90 >= 0)
+        ? `<circle cx="${(x + barW / 2).toFixed(1)}" cy="${yOf(it.nP90).toFixed(1)}" r="2.2" fill="#dc2626" stroke="#ffffff" stroke-width="0.7"/>`
+        : '';
+      const tip = [
+        `${it.name} (${it.code})`,
+        `Tumors ≥1 RPKM: ${it.pct1.toFixed(1)}% (n = ${it.nTum})`,
+        `Tumor median / p90: ${it.tMed.toFixed(2)} / ${it.tP90.toFixed(2)} RPKM`,
+        it.nP90 >= 0 ? `Matched normal p90: ${it.nP90.toFixed(2)} RPKM (n = ${it.nNorm})` : 'Matched normal: not profiled in cohort',
+      ].join('||');
+      return `<g data-tip="${esc(tip)}">
+        <rect x="${x.toFixed(1)}" y="${topY}" width="${barW.toFixed(1)}" height="${plotH}" fill="transparent"/>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="0.6" fill="${col}"/>
+        ${normDot}
+        <text x="${(x + barW / 2).toFixed(1)}" y="${baseY + 8}" text-anchor="end" transform="rotate(-55 ${(x + barW / 2).toFixed(1)} ${baseY + 8})" font-size="6.8" font-family="Menlo,Consolas,monospace" fill="${it.pct1 >= 10 ? '#111827' : '#6b7280'}" font-weight="${it.pct1 >= 10 ? '700' : '400'}">${it.code}</text>
+      </g>`;
+    }).join('');
+
+    const top3 = [...items].sort((a, b) => b.pct1 - a.pct1).filter(x => x.pct1 > 0).slice(0, 4);
+    const nGe10 = items.filter(x => x.pct1 >= 10).length;
+    parts.push(`<div class="expr-chart-box">
+      <div class="expr-chart-head">
+        <strong>TCGA Pan-Cancer (${items.length} cohorts · recount3)</strong>
+        <div class="expr-chart-controls">
+          <button type="button" class="expr-btn ${isPct ? 'is-active' : ''}" onclick="setExprOpt('tcgaMetric','pct')">% Tumors &ge;1 RPKM</button>
+          <button type="button" class="expr-btn ${!isPct ? 'is-active' : ''}" onclick="setExprOpt('tcgaMetric','rpkm')">p90 RPKM (+normal)</button>
+          <button type="button" class="expr-btn ${EXPR_UI.tcgaSort === 'val' ? 'is-active' : ''}" onclick="setExprOpt('tcgaSort','val')">By level</button>
+          <button type="button" class="expr-btn ${EXPR_UI.tcgaSort === 'az' ? 'is-active' : ''}" onclick="setExprOpt('tcgaSort','az')">A–Z</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 540 136" width="100%" style="display:block;">
+        ${yTicks}
+        ${bars}
+      </svg>
+      <div class="note-line" style="margin-top:4px;font-size:11.3px;">
+        <strong>${nGe10}/${items.length}</strong> cohorts &ge;10% positive${top3.length ? ' · Top: ' + top3.map(x => `${x.code} ${x.pct1.toFixed(0)}% (p90 ${x.tP90})`).join(', ') : ''}${!isPct ? ' · <span style="color:#dc2626;font-weight:600;">Red dot = matched normal p90</span>' : ''} · Hover any bar for full stats
+      </div>
+    </div>`);
+  } else {
+    const parsed = parseCancerPcts(e.cancer_summary);
+    if (parsed.length) {
+      const barsHtml = parsed.map(p => `<div class="bar-row" style="grid-template-columns:124px 1fr 48px;">
+        <span style="font-family:var(--sans);font-size:12px;">${esc(p.name)}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, p.pct).toFixed(1)}%"></div></div>
+        <span style="text-align:right;">${p.pct}%</span>
+      </div>`).join('');
+      parts.push(`<div class="expr-chart-box"><div class="expr-chart-head"><strong>Reported TCGA tumor prevalence</strong><span class="note-line">Curated cohort summary</span></div>${barsHtml}</div>`);
+    }
+  }
+
+  if (prof && Array.isArray(prof.gtex) && prof.gtex.length && Array.isArray(APP.expr.gtex_tissues)) {
+    const tisNames = APP.expr.gtex_tissues;
+    const isLog = EXPR_UI.gtexScale === 'log';
+    const items = tisNames.map((nm, i) => {
+      const tpm = Number(prof.gtex[i] ?? 0);
+      const cls = classifyGtexTissue(nm);
+      return { name: nm, tpm, plotV: isLog ? Math.log2(tpm + 1) : tpm, ...cls };
+    });
+    if (EXPR_UI.gtexSort === 'val') items.sort((a, b) => (b.tpm - a.tpm) || a.name.localeCompare(b.name));
+    else items.sort((a, b) => (a.ord - b.ord) || a.name.localeCompare(b.name));
+
+    const maxRaw = Math.max(...items.map(x => x.tpm), 0.5);
+    const maxV = isLog ? Math.max(1.2, Math.log2(maxRaw + 1) * 1.12) : Math.max(0.5, maxRaw * 1.15);
+    const padL = 38, padR = 8, plotW = 540 - padL - padR, topY = 12, plotH = 88, baseY = topY + plotH;
+    const step = plotW / Math.max(1, items.length);
+    const barW = Math.max(4, step - 1.6);
+    const yOf = v => baseY - (Math.max(0, Math.min(maxV, v)) / maxV) * plotH;
+
+    const yTicks = [0, 0.5, 1].map(f => {
+      const v = f * maxV;
+      const y = yOf(v);
+      const rawEquiv = isLog ? (Math.pow(2, v) - 1) : v;
+      const lbl = rawEquiv >= 10 ? rawEquiv.toFixed(0) : (rawEquiv >= 1 ? rawEquiv.toFixed(1) : rawEquiv.toFixed(2));
+      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${540 - padR}" y2="${y.toFixed(1)}" stroke="#e5e9ef" stroke-width="0.8" ${f > 0 ? 'stroke-dasharray="2,2"' : ''}/>
+        <text x="${padL - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="7" font-family="Menlo,Consolas,monospace" fill="#6b7280">${lbl}</text>`;
+    }).join('');
+
+    const thrVal = isLog ? Math.log2(0.25 + 1) : 0.25;
+    const thrLine = thrVal <= maxV
+      ? `<line x1="${padL}" y1="${yOf(thrVal).toFixed(1)}" x2="${540 - padR}" y2="${yOf(thrVal).toFixed(1)}" stroke="#dc2626" stroke-width="0.9" stroke-dasharray="3,2" opacity="0.75"/>`
+      : '';
+
+    const bars = items.map((it, idx) => {
+      const x = padL + idx * step + (step - barW) / 2;
+      const y = yOf(it.plotV);
+      const h = Math.max(it.tpm > 0 ? 1.5 : 0.8, baseY - y);
+      const tip = [
+        it.name,
+        `Organ system: ${it.grp}`,
+        `GTEx v8 median: ${it.tpm.toFixed(4)} TPM`,
+        it.tpm > 0.25 ? (it.name === 'Testis' ? 'Note: Immune-privileged testis expression' : 'Above 0.25 TPM somatic quiet threshold') : 'Below 0.25 TPM quiet threshold',
+      ].join('||');
+      return `<g data-tip="${esc(tip)}">
+        <rect x="${x.toFixed(1)}" y="${topY}" width="${barW.toFixed(1)}" height="${plotH + 4}" fill="transparent"/>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="0.4" fill="${it.col}" opacity="${it.tpm > 0 ? '0.92' : '0.32'}"/>
+      </g>`;
+    }).join('');
+
+    const labeledX = [];
+    const peakLbls = [...items].map((it, idx) => ({ it, idx })).filter(o => o.it.tpm >= 0.05).sort((a, b) => b.it.tpm - a.it.tpm).slice(0, 4).map(({ it, idx }) => {
+      const cx = padL + idx * step + step / 2;
+      const shortNm = it.name.replace(/^Brain - /, 'Br:').replace(/^Cells - /, '').replace(/^Adipose - /, 'Adip:').replace(/^Artery - /, 'Art:').replace(/^Esophagus - /, 'Esoph:').replace(/^Minor Salivary Gland/, 'Salivary').replace(/^Breast - Mammary Tissue/, 'Breast').replace(/^Adrenal Gland/, 'Adrenal').replace(/^Whole Blood/, 'Blood').slice(0, 11);
+      const lx = Math.max(padL + 18, Math.min(540 - padR - 22, cx));
+      if (labeledX.some(px => Math.abs(px - lx) < 46)) return '';
+      labeledX.push(lx);
+      return `<text x="${lx.toFixed(1)}" y="${baseY + 10}" text-anchor="middle" font-size="6.8" font-family="Menlo,Consolas,monospace" font-weight="600" fill="#374151">${esc(shortNm)}</text>`;
+    }).join('');
+
+    const somItems = items.filter(x => !/Testis|Ovary|Cells - EBV|Cells - Cultured/i.test(x.name));
+    const maxSom = somItems.reduce((m, x) => x.tpm > m.tpm ? x : m, { name: 'None', tpm: 0 });
+    const testis = items.find(x => x.name === 'Testis');
+    const legHtml = [
+      ['Brain', '#eab308'], ['Blood/Immune', '#db2777'], ['Heart/Vasc', '#dc2626'],
+      ['Muscle', '#9333ea'], ['Lung/Liver/Kid', '#0f766e'], ['GI', '#b45309'],
+      ['Endocrine', '#ea580c'], ['Testis/Repro', '#6d28d9'], ['Skin/Adip', '#2563eb'],
+    ].map(([l, c]) => `<span><i style="background:${c};"></i>${l}</span>`).join('');
+
+    parts.push(`<div class="expr-chart-box">
+      <div class="expr-chart-head">
+        <strong>GTEx v8 Normal Tissues (54 tissues · TPM)</strong>
+        <div class="expr-chart-controls">
+          <button type="button" class="expr-btn ${EXPR_UI.gtexSort === 'organ' ? 'is-active' : ''}" onclick="setExprOpt('gtexSort','organ')">UCSC organ order</button>
+          <button type="button" class="expr-btn ${EXPR_UI.gtexSort === 'val' ? 'is-active' : ''}" onclick="setExprOpt('gtexSort','val')">Highest first</button>
+          <button type="button" class="expr-btn ${isLog ? 'is-active' : ''}" onclick="setExprOpt('gtexScale','log')">Log₂(TPM+1)</button>
+          <button type="button" class="expr-btn ${!isLog ? 'is-active' : ''}" onclick="setExprOpt('gtexScale','lin')">Linear</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 540 116" width="100%" style="display:block;">
+        ${yTicks}
+        ${thrLine}
+        ${bars}
+        ${peakLbls}
+      </svg>
+      <div class="expr-legend">${legHtml}</div>
+      <div class="note-line" style="margin-top:4px;font-size:11.3px;">
+        Max adult somatic: <strong>${maxSom.tpm.toFixed(3)} TPM</strong> (${esc(maxSom.name)})${testis ? ` · Testis: <strong>${testis.tpm.toFixed(3)} TPM</strong>` : ''} · <span style="color:#dc2626;">Dashed red = 0.25 TPM somatic threshold</span> · Hover any of the 54 bars
+      </div>
+    </div>`);
+  }
+
+  host.innerHTML = parts.join('');
+}
+
 function openEpitopeSheet(e, syncUrl = true) {
   currentSheetEp = e;
   document.getElementById('sheet-export-btn').style.display = 'inline-flex';
@@ -1420,9 +1763,17 @@ function openEpitopeSheet(e, syncUrl = true) {
 
   const panQuery = (e.gene || '').replace(/\s*\([^)]*\)/g, '').trim();
   const hasHg38 = e.chrom && e.chrom.startsWith('chr') && e.start_hg38 > 0;
+  const hasGeneSpan = e.chrom && e.chrom.startsWith('chr') && e.gene_start > 0 && e.gene_end > e.gene_start;
+  const spansDiffer = hasGeneSpan && hasHg38 && (Math.abs(e.gene_start - e.start_hg38) > 50 || Math.abs(e.gene_end - e.end_hg38) > 50);
+  const geneSpanStr = hasGeneSpan
+    ? `<a href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.gene_start - 500)}-${e.gene_end + 500}" target="_blank" rel="noopener" class="mono">${esc(e.chrom)}:${e.gene_start.toLocaleString()}–${e.gene_end.toLocaleString()} (${esc(e.gene_strand || e.strand || '.')})</a>${e.cytoband ? ' · ' + esc(e.cytoband) : ''} · ${((e.gene_end - e.gene_start + 1) / 1000).toFixed(1)} kb`
+    : '';
   const coordStr = hasHg38
     ? `<a href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.start_hg38 - 500)}-${Math.max(e.end_hg38, e.start_hg38 + 500) + 500}" target="_blank" rel="noopener" class="mono">${esc(e.chrom)}:${e.start_hg38.toLocaleString()}–${e.end_hg38.toLocaleString()} (${esc(e.strand || '.')})</a>${e.cytoband ? ' · ' + esc(e.cytoband) : ''}`
     : `<span class="mono">${esc(e.chrom || '—')}</span>`;
+  const txLineHtml = (e.ensg || e.tx)
+    ? `${e.ensg ? linkifyBio(e.ensg) : ''}${e.tx ? ` · ${e.tx_name ? '<strong>' + esc(e.tx_name) + '</strong> (' + linkifyBio(e.tx) + ')' : linkifyBio(e.tx)}` : ''}${e.tx_exons ? ` · ${e.tx_exons} exon${e.tx_exons === 1 ? '' : 's'}${e.tx_bp ? ' (' + e.tx_bp.toLocaleString() + ' spliced bp)' : ''}` : ''}`
+    : '';
   const srcUpHtml = e.source_uniprot
     ? `<a href="https://www.uniprot.org/uniprotkb/${esc(e.source_uniprot.split(' ')[0])}" target="_blank" rel="noopener" class="mono">${esc(e.source_uniprot)}</a>${e.source_aa_pos ? ' · ' + esc(e.source_aa_pos) : ''}`
     : `<span class="note-line">Novel dark ORF — not in reviewed UniProtKB/Swiss-Prot</span>${e.source_aa_pos ? ' · <span class="mono">' + esc(e.source_aa_pos) + '</span>' : ''}`;
@@ -1461,19 +1812,25 @@ function openEpitopeSheet(e, syncUrl = true) {
     ? esc(e.cells.join(', '))
     : '<span class="note-line">Not in curated CCLE HLA-I panel (unmeasured)</span>';
 
-  openSheet(e.pep, `${e.gene} · ${e.hla_all}${e.el != null ? ' · NetMHCpan 4.1 EL %Rank ' + Number(e.el).toFixed(2) : ''}`, `
+  openSheet(e.pep, `${e.gene} (${e.gene_biotype || e.elem_type || 'Dark ORF'}) · ${e.hla_all}${e.el != null ? ' · NetMHCpan 4.1 EL %Rank ' + Number(e.el).toFixed(2) : ''}`, `
     <div class="sheet-sec">
-      <h4>Overview</h4>
+      <h4>Source element &amp; overview</h4>
       <p class="sheet-p">${linkifyBio(e.summary)}</p>
       <dl class="kv">
+        <dt>Element / Biotype</dt><dd><strong>${esc(e.gene_biotype || e.elem_type || 'Non-canonical ORF')}</strong>${e.gene_desc ? ` <span class="note-line">— ${esc(e.gene_desc)}</span>` : ''}</dd>
+        <dt>Gene &amp; Transcript</dt><dd><strong>${esc(e.gene)}</strong>${txLineHtml ? ` · ${txLineHtml}` : ''}</dd>
+        ${hasGeneSpan ? `<dt>Transcript coords</dt><dd>${geneSpanStr}</dd>` : ''}
+        <dt>${spansDiffer ? 'ORF / exon coords' : 'GRCh38 coords'}</dt><dd>${coordStr}</dd>
+        <dt>Source ORF</dt><dd>${esc(e.orf)}${e.source_aa_pos ? ` <span class="mono note-line">(${esc(e.source_aa_pos)})</span>` : ''}</dd>
         <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA tumor %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ' <span class="note-line">(% of profiled tumors)</span>' : ''}</dd>
         <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
-        <dt>Source ORF</dt><dd>${esc(e.gene)} — ${esc(e.orf)}</dd>
         <dt>Predicted presentation</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (NetMHCpan 4.1 EL ${Number(e.el).toFixed(2)}%Rank)` : ' (HLA binding unmeasured)'}</dd>
         <dt>Source-locus freq</dt><dd>${esc(e.pop_note)} <span class="note-line">(HPRC haplotypes; separate from HLA coverage)</span></dd>
         <dt>Curated CCLE lines</dt><dd>${cellsVal}</dd>
       </dl>
     </div>
+
+    ${renderExpressionSectionHtml(e)}
 
     <div class="sheet-sec">
       <h4>Evidence &amp; data sources</h4>
@@ -1531,6 +1888,7 @@ function openEpitopeSheet(e, syncUrl = true) {
     </div>
   `);
   if (syncUrl) syncUrlState(false);
+  renderExpressionChartsInto(e);
   if (ORF_MAP_VIEW) {
     renderOrfMapInto();
     initOrfMapControls();
