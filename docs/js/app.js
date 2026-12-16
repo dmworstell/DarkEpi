@@ -612,7 +612,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?v=2.2');
+  APP.worker = new Worker('js/sprot_worker.js?t=20261215');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -636,19 +636,20 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?v=3.5').then(r => r.json()),
-    fetch('data/targets.json?v=3.1').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?v=3.1').then(r => r.json()),
-    fetch('data/ccle_models.json?v=3.1').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?v=3.1').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?v=3.5').catch(() => null),
+    fetch('data/epitopes.json?t=20261215').then(r => r.json()),
+    fetch('data/targets.json').then(r => r.json()),
+    fetch('data/prosit_mirrors.json').then(r => r.json()),
+    fetch('data/ccle_models.json').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?t=20261215').catch(() => null),
   ]);
-  epitopes.forEach(ep => {
+  epitopes.forEach((ep, idx) => {
+    ep._idx = idx;
     ep._hay = buildSearchHaystack(ep);
     ep._hlas = extractHlaList(ep);
     const pcts = parseCancerPcts(ep.cancer_summary);
     ep._maxPct = pcts.length ? Math.max(...pcts.map(x => x.pct)) : -1;
-    APP.epitopesByPep[ep.pep] = ep;
+    if (!APP.epitopesByPep[ep.pep]) APP.epitopesByPep[ep.pep] = ep;
   });
   Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs, expr });
   initDarkEpiHoverTip();
@@ -930,7 +931,7 @@ function renderEpitopes(narrowed = null) {
       : `Add ${e.pep} (${e.gene}) to panel shortlist`;
     tr.innerHTML = `
       <td>
-        <a class="pep-seq" href="#find?pep=${encodeURIComponent(e.pep)}" onclick="event.preventDefault();event.stopPropagation();openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${esc(e.pep)}</a>
+        <a class="pep-seq" href="#find?pep=${encodeURIComponent(e.pep)}" onclick="event.preventDefault();event.stopPropagation();openEpitopeSheet(APP.epitopes[${e._idx}])">${esc(e.pep)}</a>
         <span class="sub mono">${esc(e.hla)}${elStr}</span>
       </td>
       <td data-tip="${esc(srcTip)}">
@@ -1451,7 +1452,7 @@ function renderOrfMapInto() {
     const fill = p.ep.safety === 'Safe' ? '#1b7340' : (p.ep.safety === 'Caution' ? '#a15500' : '#b42318');
     const y = 26 + (idx % 3) * 12;
     const showLbl = w >= 48 || active;
-    return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopesByPep['${esc(p.ep.pep)}'])">
+    return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopes[${p.ep._idx}])">
       <title>${esc(p.ep.pep)} · ${esc(p.ep.hla)} · aa ${p.s}-${p.end} · ${esc(screenLabel(p.ep.safety))}</title>
       <rect x="${x1.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="8" rx="1" fill="${fill}" opacity="${active ? '1' : '0.72'}" stroke="${active ? '#1b2430' : 'none'}" stroke-width="${active ? '1.5' : '0'}"/>
       ${showLbl ? `<text x="${(x1 + w / 2).toFixed(1)}" y="${y - 2}" text-anchor="middle" font-size="8" font-family="Menlo,Consolas,monospace" fill="#1b2430">${esc(p.ep.pep)}</text>` : ''}
@@ -1554,8 +1555,9 @@ function renderExpressionSectionHtml(e) {
   const prof = (APP.expr && e.expr_key) ? APP.expr.profiles?.[e.expr_key] : null;
   const hasGtex = Boolean(prof && Array.isArray(prof.gtex) && prof.gtex.length);
   const hasTcga = Boolean(prof && prof.tcga && Object.keys(prof.tcga).length > 0);
+  const hasNote = Boolean(prof && (prof.tcga_note || prof.gtex_note));
   const parsedFallback = !hasTcga ? parseCancerPcts(e.cancer_summary) : [];
-  if (!hasGtex && !hasTcga && !parsedFallback.length) return '';
+  if (!hasGtex && !hasTcga && !hasNote && !parsedFallback.length) return '';
   return `<div class="sheet-sec">
     <h4>Expression across TCGA cancers &amp; GTEx normal tissues</h4>
     <div id="de-expr-charts-host"></div>
@@ -1602,9 +1604,9 @@ function renderExpressionChartsInto(e) {
         : '';
       const tip = [
         `${it.name} (${it.code})`,
-        `Tumors ≥1 RPKM: ${it.pct1.toFixed(1)}% (n = ${it.nTum})`,
-        `Tumor median / p90: ${it.tMed.toFixed(2)} / ${it.tP90.toFixed(2)} RPKM`,
-        it.nP90 >= 0 ? `Matched normal p90: ${it.nP90.toFixed(2)} RPKM (n = ${it.nNorm})` : 'Matched normal: not profiled in cohort',
+        `Tumors ≥1 TPM: ${it.pct1.toFixed(1)}% (n = ${it.nTum})`,
+        `Tumor median / p90: ${it.tMed.toFixed(2)} / ${it.tP90.toFixed(2)} TPM`,
+        it.nP90 >= 0 ? `Matched normal p90: ${it.nP90.toFixed(2)} TPM (n = ${it.nNorm})` : 'Matched normal: not profiled in cohort',
       ].join('||');
       return `<g data-tip="${esc(tip)}">
         <rect x="${x.toFixed(1)}" y="${topY}" width="${barW.toFixed(1)}" height="${plotH}" fill="transparent"/>
@@ -1616,12 +1618,13 @@ function renderExpressionChartsInto(e) {
 
     const top3 = [...items].sort((a, b) => b.pct1 - a.pct1).filter(x => x.pct1 > 0).slice(0, 4);
     const nGe10 = items.filter(x => x.pct1 >= 10).length;
+    const tcgaTitle = prof.tcga_src || `TCGA Pan-Cancer (${items.length} cohorts · recount3 exact TPM)`;
     parts.push(`<div class="expr-chart-box">
       <div class="expr-chart-head">
-        <strong>TCGA Pan-Cancer (${items.length} cohorts · recount3)</strong>
+        <strong>${esc(tcgaTitle)}</strong>
         <div class="expr-chart-controls">
-          <button type="button" class="expr-btn ${isPct ? 'is-active' : ''}" onclick="setExprOpt('tcgaMetric','pct')">% Tumors &ge;1 RPKM</button>
-          <button type="button" class="expr-btn ${!isPct ? 'is-active' : ''}" onclick="setExprOpt('tcgaMetric','rpkm')">p90 RPKM (+normal)</button>
+          <button type="button" class="expr-btn ${isPct ? 'is-active' : ''}" onclick="setExprOpt('tcgaMetric','pct')">% Tumors &ge;1 TPM</button>
+          <button type="button" class="expr-btn ${!isPct ? 'is-active' : ''}" onclick="setExprOpt('tcgaMetric','tpm')">p90 TPM (+normal)</button>
           <button type="button" class="expr-btn ${EXPR_UI.tcgaSort === 'val' ? 'is-active' : ''}" onclick="setExprOpt('tcgaSort','val')">By level</button>
           <button type="button" class="expr-btn ${EXPR_UI.tcgaSort === 'az' ? 'is-active' : ''}" onclick="setExprOpt('tcgaSort','az')">A–Z</button>
         </div>
@@ -1631,8 +1634,9 @@ function renderExpressionChartsInto(e) {
         ${bars}
       </svg>
       <div class="note-line" style="margin-top:4px;font-size:11.3px;">
-        <strong>${nGe10}/${items.length}</strong> cohorts &ge;10% positive${top3.length ? ' · Top: ' + top3.map(x => `${x.code} ${x.pct1.toFixed(0)}% (p90 ${x.tP90})`).join(', ') : ''}${!isPct ? ' · <span style="color:#dc2626;font-weight:600;">Red dot = matched normal p90</span>' : ''} · Hover any bar for full stats
+        <strong>${nGe10}/${items.length}</strong> cohorts &ge;10% positive${top3.length ? ' · Top: ' + top3.map(x => `${x.code} ${x.pct1.toFixed(0)}% (p90 ${x.tP90} TPM)`).join(', ') : ''}${!isPct ? ' · <span style="color:#dc2626;font-weight:600;">Red dot = matched normal p90</span>' : ''} · Hover any bar for full stats
       </div>
+      ${prof.tcga_note ? `<div class="note-line" style="margin-top:5px;font-size:11.3px;color:#475569;">${esc(prof.tcga_note)}</div>` : ''}
     </div>`);
   } else {
     const parsed = parseCancerPcts(e.cancer_summary);
@@ -1643,12 +1647,20 @@ function renderExpressionChartsInto(e) {
         <span style="text-align:right;">${p.pct}%</span>
       </div>`).join('');
       parts.push(`<div class="expr-chart-box"><div class="expr-chart-head"><strong>Reported TCGA tumor prevalence</strong><span class="note-line">Curated cohort summary</span></div>${barsHtml}</div>`);
+    } else if (prof && prof.tcga_note) {
+      const tumCtx = (e.tissues && e.tissues.length) ? `<div class="note-line" style="margin-top:6px;font-size:11.5px;color:#334155;"><strong>Reported tumor / model context:</strong> ${esc(e.tissues.join(', '))}${e.cells && e.cells.length ? ` · Cell lines: ${esc(e.cells.join(', '))}` : ''}</div>` : '';
+      parts.push(`<div class="expr-chart-box">
+        <div class="expr-chart-head"><strong>TCGA Pan-Cancer (recount3 / GDC)</strong><span class="note-line">Not in standard GRCh38 gene table</span></div>
+        <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${esc(prof.tcga_note)}</div>
+        ${tumCtx}
+      </div>`);
     }
   }
 
   if (prof && Array.isArray(prof.gtex) && prof.gtex.length && Array.isArray(APP.expr.gtex_tissues)) {
     const tisNames = APP.expr.gtex_tissues;
     const isLog = EXPR_UI.gtexScale === 'log';
+    const gtexTitle = prof.gtex_src || 'GTEx v8 Normal Tissues (54 tissues · TPM)';
     const items = tisNames.map((nm, i) => {
       const tpm = Number(prof.gtex[i] ?? 0);
       const cls = classifyGtexTissue(nm);
@@ -1685,7 +1697,7 @@ function renderExpressionChartsInto(e) {
       const tip = [
         it.name,
         `Organ system: ${it.grp}`,
-        `GTEx v8 median: ${it.tpm.toFixed(4)} TPM`,
+        `GTEx median: ${it.tpm.toFixed(4)} TPM`,
         it.tpm > 0.25 ? (it.name === 'Testis' ? 'Note: Immune-privileged testis expression' : 'Above 0.25 TPM somatic quiet threshold') : 'Below 0.25 TPM quiet threshold',
       ].join('||');
       return `<g data-tip="${esc(tip)}">
@@ -1715,7 +1727,7 @@ function renderExpressionChartsInto(e) {
 
     parts.push(`<div class="expr-chart-box">
       <div class="expr-chart-head">
-        <strong>GTEx v8 Normal Tissues (54 tissues · TPM)</strong>
+        <strong>${esc(gtexTitle)}</strong>
         <div class="expr-chart-controls">
           <button type="button" class="expr-btn ${EXPR_UI.gtexSort === 'organ' ? 'is-active' : ''}" onclick="setExprOpt('gtexSort','organ')">UCSC organ order</button>
           <button type="button" class="expr-btn ${EXPR_UI.gtexSort === 'val' ? 'is-active' : ''}" onclick="setExprOpt('gtexSort','val')">Highest first</button>
@@ -1731,8 +1743,14 @@ function renderExpressionChartsInto(e) {
       </svg>
       <div class="expr-legend">${legHtml}</div>
       <div class="note-line" style="margin-top:4px;font-size:11.3px;">
-        Max adult somatic: <strong>${maxSom.tpm.toFixed(3)} TPM</strong> (${esc(maxSom.name)})${testis ? ` · Testis: <strong>${testis.tpm.toFixed(3)} TPM</strong>` : ''} · <span style="color:#dc2626;">Dashed red = 0.25 TPM somatic threshold</span> · Hover any of the 54 bars
+        Max adult somatic: <strong>${maxSom.tpm.toFixed(3)} TPM</strong> (${esc(maxSom.name)})${testis ? ` · Testis: <strong>${testis.tpm.toFixed(3)} TPM</strong>` : ''} · <span style="color:#dc2626;">Dashed red = 0.25 TPM somatic threshold</span> · Hover any bar
       </div>
+      ${prof.gtex_note ? `<div class="note-line" style="margin-top:5px;font-size:11.3px;color:#475569;">${esc(prof.gtex_note)}</div>` : ''}
+    </div>`);
+  } else if (prof && prof.gtex_note) {
+    parts.push(`<div class="expr-chart-box">
+      <div class="expr-chart-head"><strong>GTEx Normal Tissues</strong><span class="note-line">Not in standard GRCh38 gene table</span></div>
+      <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${esc(prof.gtex_note)}</div>
     </div>`);
   }
 
@@ -1879,7 +1897,7 @@ function openEpitopeSheet(e, syncUrl = true) {
     </div>
 
     <div class="link-bar" style="padding-top:10px;border-top:1px solid var(--line-soft);">
-      <button type="button" class="act-link ${inPanel ? 'active' : ''}" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopesByPep['${esc(e.pep)}'])">${inPanel ? '✓ In panel shortlist' : '+ Add to panel'}</button><span class="sep-dot">&middot;</span>
+      <button type="button" class="act-link ${inPanel ? 'active' : ''}" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopes[${e._idx}])">${inPanel ? '✓ In panel shortlist' : '+ Add to panel'}</button><span class="sep-dot">&middot;</span>
       <button type="button" class="act-link" onclick="navigator.clipboard?.writeText('${esc(e.pep)}')">Copy peptide</button><span class="sep-dot">&middot;</span>
       <button type="button" class="act-link" onclick="sendPepToScreener('${esc(e.pep)}')">Screen proteome</button><span class="sep-dot">&middot;</span>
       <a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">Search PanDarkDB for ${esc(panQuery)} ${bi('box-arrow-up-right', 11)}</a><span class="sep-dot">&middot;</span>
