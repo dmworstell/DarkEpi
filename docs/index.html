@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Proteome Screener</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=bcbda081" />
+  <link rel="stylesheet" href="css/style.css?r=05a242fe" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -412,7 +412,7 @@
             <div>
               <div id="cov-headline" class="cov-headline"></div>
               <div id="cov-chart"></div>
-              <p class="note-line" style="margin-top:8px;line-height:1.5;">We have not verified whether the HLA values count people or alleles. We report the measures separately.</p>
+              <p class="note-line" style="margin-top:8px;line-height:1.5;">*HLA values are observed 2-field carrier frequencies (fraction of unrelated diploid individuals carrying at least one copy) from 2,504 1000 Genomes Phase 3 donors (Abi-Rached et al., PLOS ONE 2018; bundled in <code>data_sources/</code>; allele frequencies and counts are in <code>hla_pop_freqs.json</code>). Source-locus and HLA frequencies are reported separately because they come from different cohorts and alleles at the same locus are not independent.</p>
               <p id="cov-note" class="note-line" style="margin-top:6px;line-height:1.55;"></p>
             </div>
           </div>
@@ -513,7 +513,7 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'</div>
           </div>
           <div style="font-size:13px;color:var(--muted);line-height:1.6;">
-            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes. Expression panels use GTEx v8/v10, Burn et al. 2022 (HML-2 Telescope), and 33-cohort TCGA recount3 (GENCODE v26 TPM). HLA frequencies come from a hardcoded table in <code>scripts/build_darkepi.py</code> whose comment cites AFND/IEDB carrier frequencies, without a bundled primary table to verify carrier vs. allele definition. <code>/api/targets</code> exposes a 12-parent subset; use <code>/api/epitopes</code> for all 358 browser rows.<br/><br/>
+            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes. Expression panels use GTEx v8/v10, Burn et al. 2022 (HML-2 Telescope), and 33-cohort TCGA recount3 (GENCODE v26 TPM). HLA-I carrier frequencies (2-field, 21 alleles) and allele frequencies are computed directly from the bundled 1000 Genomes Phase 3 HLA typing table (Abi-Rached et al., PLOS ONE 2018, DOI:10.1371/journal.pone.0206512), restricted to the 2,504 unrelated Phase 3 individuals in <code>data_sources/</code>. <code>/api/targets</code> exposes a 12-parent subset; use <code>/api/epitopes</code> for all 358 browser rows.<br/><br/>
             <strong>Scope &amp; attribution:</strong> Curated research collection (build 2026-12-17). Not for clinical use. Six Prosit mirror panels cover five distinct sequences (three matching catalog rows, one canonical runner-up <code>LRLAEALAF</code>, one control <code>YQADIERMY</code>); a text or cosine match alone does not validate a spectrum.<br/><br/>
             Worstell D., Coffin Lab (Tufts University), 2026. Open source at <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.
           </div>
@@ -546,6 +546,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?r=bcbda081"></script>
+  <script src="js/app.js?r=05a242fe"></script>
 </body>
 </html>

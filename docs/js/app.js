@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-17';
-const DE_RELEASE_ID = '2026-12-17-bcbda081';
+const DE_RELEASE_ID = '2026-12-17-05a242fe';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -801,7 +801,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=bcbda081');
+  APP.worker = new Worker('js/sprot_worker.js?r=05a242fe');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -825,12 +825,12 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?r=bcbda081').then(r => r.json()),
-    fetch('data/targets.json?r=bcbda081').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=bcbda081').then(r => r.json()),
-    fetch('data/ccle_models.json?r=bcbda081').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=bcbda081').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=bcbda081').catch(() => null),
+    fetch('data/epitopes.json?r=05a242fe').then(r => r.json()),
+    fetch('data/targets.json?r=05a242fe').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=05a242fe').then(r => r.json()),
+    fetch('data/ccle_models.json?r=05a242fe').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=05a242fe').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=05a242fe').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2285,10 +2285,11 @@ function openEpitopeSheet(e, syncUrl = true) {
   const ancHtml = e.hprc_anc ? `
     <div class="sheet-sec">
       <h4>Source-locus frequency by ancestry (HPRC)</h4>
-      <p class="note-line" style="margin-bottom:8px;">% of HPRC haplotypes carrying this intact source locus/allele (measured across 754 haplotypes; separate from HLA-I presentation).</p>
+      <p class="note-line" style="margin-bottom:8px;">${esc(e.pop_denominator || '% of HPRC haplotypes carrying this intact source locus/allele (separate from HLA-I carrier frequency).')}</p>
       ${['AFR','AMR','EAS','EUR','SAS'].map(p => {
         const v = e.hprc_anc[p] ?? 0;
-        return `<div class="bar-row"><span>${p}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,v).toFixed(1)}%"></div></div><span style="text-align:right;">${v.toFixed(0)}%</span></div>`;
+        const cntStr = e.pop_counts && e.pop_counts[p] ? ` title="${esc(e.pop_counts[p])} haplotypes"` : '';
+        return `<div class="bar-row"${cntStr}><span>${p}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,v).toFixed(1)}%"></div></div><span style="text-align:right;">${v.toFixed(1)}%</span></div>`;
       }).join('')}
     </div>` : '';
 
@@ -2366,6 +2367,9 @@ function openEpitopeSheet(e, syncUrl = true) {
   } else if (Array.isArray(e.pandark_candidates) && e.pandark_candidates.length) {
     panLinkHtml = `<span class="note-line">PanDarkDB candidates (ambiguous mapping):</span> ` +
       e.pandark_candidates.slice(0, 4).map(c => `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#browse?uid=${encodeURIComponent(c.uid)}" target="_blank" rel="noopener">${esc(c.label)}</a>`).join(' <span class="sep-dot">&middot;</span> ');
+  } else if (e.pandark_scope === 'multi_locus_family') {
+    const fq = e.pandark_search_query || panQuery;
+    panLinkHtml = `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#browse?q=${encodeURIComponent(fq)}" target="_blank" rel="noopener">Browse ${esc(fq)} family in PanDarkDB (multi-locus family) ${bi('box-arrow-up-right', 11)}</a>`;
   } else {
     panLinkHtml = `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">Search PanDarkDB for ${esc(panQuery)} (no 1:1 locus link) ${bi('box-arrow-up-right', 11)}</a>`;
   }
@@ -3129,7 +3133,7 @@ function recalcCoverage() {
   document.getElementById('cov-chart').innerHTML = `
     <div class="table-wrap">
       <table class="cov-table">
-        <thead><tr><th>Group</th><th>Source-locus freq (HPRC)</th><th>Selected HLA-I freq*</th></tr></thead>
+        <thead><tr><th>Group</th><th>Source-locus freq (HPRC)</th><th>Selected HLA-I carrier freq*</th></tr></thead>
         <tbody>${trs}</tbody>
       </table>
     </div>`;
@@ -3146,7 +3150,7 @@ function exportCoverage(fmt = 'tsv') {
     lastCoverageLabel, lastCoverageMeta.sourceOrfId || '', DE_BUILD_DATE, DE_RELEASE_ID, DE_MANIFEST_URL,
     covInputOrigin, covHlaOrigin, lastCoverageMeta.overall || 'Not estimated',
     r.p, r.locusLabel || 'Not estimated',
-    'unresolved_unverified_beyond_code_comment', r.hlaPairs.join('; '),
+    'observed_carrier_frequency_1kgp_2504', r.hlaPairs.join('; '),
   ]);
   exportTable(hdr, rows, `DarkEpi_frequencies_${lastCoverageLabel.replace(/[^A-Za-z0-9._-]+/g,'_')}`, fmt);
 }

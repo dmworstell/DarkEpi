@@ -5,6 +5,7 @@ Apply December 17, 2026 review fixes to DarkEpi static data bundle and build dat
 Idempotent: safe to re-run against docs/data/epitopes.json without losing preserved caveats
 or double-prefixing parent MS notes.
 """
+import csv
 import gzip
 import hashlib
 import json
@@ -15,6 +16,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DOCS = os.path.join(ROOT, "docs")
 DATA = os.path.join(DOCS, "data")
+SOURCES = os.path.join(ROOT, "data_sources")
 PANDARK_DATA = os.path.abspath(os.path.join(ROOT, "..", "PanDarkDB", "docs", "data"))
 BUILD_DATE = "2026-12-17"
 REQ_ANC_GROUPS = ("AFR", "AMR", "EAS", "EUR", "SAS")
@@ -61,8 +63,26 @@ HML2_GENE_TO_LOC = {
     "ERVK-7": "HML-2_1q22",
     "ERVK-6": "HML-2_7p22.1",
     "ERVK-18": "HML-2_1q23.3",
-    "ERVK-19": "HML-2_19q11",
+    "ERVK-19": "CURATED_ERVK-28",
     "HERV-K113": "DISCOV_HERV_K_chr19_21658733_21658734",
+}
+
+# Verified 1:1 non-HML-2 HERV symbol -> PanDarkDB locus UID (verified against UniProt, HGNC, and GRCh38 DNA)
+ERV_GENE_TO_UID = {
+    "ERVFC1-1": "loc:HERVFC1_7q36.2",   # HGNC:38137, chr7:153409528-153411111 (-), UniProt P60608 527 aa exact
+    "ERVS71-1": "loc:HERVS71_19p12a",   # HGNC:41525, chr19:20369432-20371312 (+), UniProt P61550 626 aa exact
+    "ERVPABLB-1": "loc:PABLB_3p24.3",   # HGNC:39042, chr3:16770303-16771847 (+), UniProt P60509 514 aa exact
+}
+
+# Multi-locus repeat families that cannot map 1:1 to a single genomic locus
+MULTI_LOCUS_FAMILIES = {
+    "LINE-1 (L1HS)": "L1HS",
+}
+
+# Verified GRCh38 strand corrections (Ensembl REST + 6-frame GRCh38 DNA translation vs UniProt)
+STRAND_CORRECTIONS = {
+    "ERVS71-1": "+",
+    "ERVPABLB-1": "+",
 }
 
 EXPR_RELATIONS = {
@@ -224,13 +244,19 @@ def build_pandark_index():
 
 
 def resolve_pandark_link(e, idx):
-    (by_hml2_loc, by_hml2_id), by_ensg, by_sym, _live_uids = idx
+    (by_hml2_loc, by_hml2_id), by_ensg, by_sym, live_uids = idx
     gene = (e.get("gene") or "").strip()
+    if gene in MULTI_LOCUS_FAMILIES:
+        return None, []
     if gene in HML2_GENE_TO_LOC:
         tgt = HML2_GENE_TO_LOC[gene]
         hit = by_hml2_loc.get(tgt) or by_hml2_id.get(tgt)
         if hit:
             return hit[0], None
+    if gene in ERV_GENE_TO_UID:
+        tgt_uid = ERV_GENE_TO_UID[gene]
+        if tgt_uid in live_uids:
+            return tgt_uid, None
 
     # Exact coordinate-filtered HERV/TE locus check when gene is an ERV symbol
     cands = []
@@ -303,18 +329,33 @@ def main():
 
     pandark_idx = build_pandark_index()
 
+    anc_lookup_path = os.path.join(SOURCES, "hprc_ancestry_lookup_20261217.json")
+    anc_lookup = load_json(anc_lookup_path) if os.path.isfile(anc_lookup_path) else {}
+
     seen_ids = set()
     n_not_est = 0
     n_ms_exact = n_ms_prot = n_ms_down = 0
     n_ribo_keep = n_poly_keep = n_ribo_down = 0
     n_rna = n_orf_pred = 0
     n_cleared_mirror = 0
-    n_direct_pd = n_cand_pd = n_none_pd = 0
+    n_direct_pd = n_cand_pd = n_multi_pd = n_none_pd = 0
+    n_anc_attached = 0
 
     for e in eps:
         gene = e.get("gene", "")
         pep = e.get("pep", "")
         key = (gene, pep)
+
+        # 0. Apply verified coordinate/label/strand corrections (idempotent)
+        if gene in STRAND_CORRECTIONS:
+            e["strand"] = STRAND_CORRECTIONS[gene]
+        if gene == "ERVK-19":
+            e["orf_origin"] = (
+                "HML-2 Type 2 (Rec) · HML-2_19q12 (HGNC:39026 ERVK-19 / CURATED_ERVK-28 / K(C19); "
+                "HGNC band 19q11, GRCh38 chr19:27,637,497-27,646,574 -, UniProt O71037 with V375L and T445A vs GRCh38)"
+            )
+        if gene == "MIR4280HG" and pep == "FFKLRMTCL" and len(e.get("orf_seq") or "") == 220:
+            e["orf"] = "220 aa polysome ORF"
 
         # 1. Stable unique ID per peptide-source pair
         base_id = f"{pep}__{slug(gene)}"
@@ -325,6 +366,35 @@ def main():
             suffix += 1
         seen_ids.add(uid)
         e["id"] = uid
+
+        # 1b. Attach verified structured per-ancestry HPRC counts (173 records)
+        if uid in anc_lookup:
+            al = anc_lookup[uid]
+            e["hprc_pct"] = round(float(al["hprc_pct"]), 2)
+            e["hprc_anc"] = {g: round(float(al["hprc_anc"][g]), 2) for g in REQ_ANC_GROUPS}
+            if al.get("counts"):
+                e["pop_counts"] = dict(al["counts"])
+            else:
+                e.pop("pop_counts", None)
+            if al.get("source"):
+                e["pop_source"] = al["source"]
+            if al.get("pop_denominator"):
+                e["pop_denominator"] = al["pop_denominator"]
+            if al.get("pep_hprc_pct") is not None:
+                e["pep_hprc_pct"] = round(float(al["pep_hprc_pct"]), 2)
+            if al.get("pep_hprc_counts"):
+                e["pep_hprc_counts"] = dict(al["pep_hprc_counts"])
+            if al.get("clear_prose_unverified"):
+                e.pop("pop_prose_unverified", None)
+            anc = e["hprc_anc"]
+            pct_v = float(e["hprc_pct"])
+            if pct_v == 100.0 and all(anc[g] == 100.0 for g in REQ_ANC_GROUPS):
+                e["pop_note"] = "All ancestries (100%)"
+            else:
+                min_g = min(REQ_ANC_GROUPS, key=lambda g: (anc[g], g))
+                max_g = max(REQ_ANC_GROUPS, key=lambda g: (anc[g], g))
+                e["pop_note"] = f"{pct_v:.1f}% overall ({anc[min_g]:.1f}% {min_g}–{anc[max_g]:.1f}% {max_g})"
+            n_anc_attached += 1
 
         # 2. 134 fabricated 100% population frequencies -> None / Not estimated
         pn = (e.get("pop_note") or "").strip()
@@ -357,7 +427,8 @@ def main():
                 elif pct_val is not None:
                     pct_s = "100%" if float(pct_val) == 100.0 else f"{float(pct_val):.1f}%"
                     e["pop_note"] = f"{pct_s} overall (no ancestry breakdown)"
-            e["pop_denominator"] = infer_pop_denominator(e)
+            if uid not in anc_lookup:
+                e["pop_denominator"] = infer_pop_denominator(e)
 
         # 2c. Deterministic stable source ORF identifier
         e["source_orf_id"] = f"{slug(gene)}__{slug(e.get('tx') or 'no_tx')}__{slug(e.get('orf') or 'orf')}"
@@ -522,31 +593,199 @@ def main():
             assert c["uid"] in live_uids, f"Dead PanDarkDB candidate link on {e['id']}: {c['uid']}"
         e["pandark_uid"] = pd_uid
         e["pandark_candidates"] = pd_cands or []
-        if pd_uid:
+        if gene in MULTI_LOCUS_FAMILIES:
+            e["pandark_scope"] = "multi_locus_family"
+            e["pandark_search_query"] = MULTI_LOCUS_FAMILIES[gene]
+            n_multi_pd += 1
+        elif pd_uid:
+            e["pandark_scope"] = "single_locus"
+            e.pop("pandark_search_query", None)
             n_direct_pd += 1
         elif pd_cands:
+            e["pandark_scope"] = "candidate_list"
+            e.pop("pandark_search_query", None)
             n_cand_pd += 1
         else:
+            e["pandark_scope"] = "unmapped"
+            e.pop("pandark_search_query", None)
             n_none_pd += 1
 
     with open(ep_path, "w", encoding="utf-8") as f:
         json.dump(eps, f, separators=(",", ":"))
 
-    # Add explicit frequency-type metadata to hla_pop_freqs.json (mark as unresolved beyond code comment)
+    # Build hla_pop_freqs.json directly from bundled primary 1000 Genomes Phase 3 HLA typing
+    # (Abi-Rached et al., PLOS ONE 2018, DOI:10.1371/journal.pone.0206512, S2 Table; PolyPheMe v1.2,
+    # IMGT/HLA 3.28) restricted to the 2,504 unrelated Phase 3 individuals.
     hla_path = os.path.join(DATA, "hla_pop_freqs.json")
     hla = load_json(hla_path)
+    hla_src_txt = os.path.join(SOURCES, "20181129_HLA_types_full_1000_Genomes_Project_panel.txt")
+    hla_readme_txt = os.path.join(SOURCES, "README_20181129_HLA_types_full_1000_Genomes_Project_panel.txt")
+    panel_txt = os.path.join(SOURCES, "integrated_call_samples_v3.20130502.ALL.panel")
+
+    unrel_ids = set()
+    with open(panel_txt, "r", encoding="utf-8") as fh:
+        fh.readline()
+        for ln in fh:
+            parts = ln.strip().split("\t")
+            if parts and parts[0]:
+                unrel_ids.add(parts[0])
+    assert len(unrel_ids) == 2504, f"Expected 2504 unrelated 1000G samples, got {len(unrel_ids)}"
+
+    def parse_hla_2field(raw):
+        v = (raw or "").strip().rstrip("*")
+        if not v or v in ("None", "NA", "."):
+            return None
+        parts = [t.strip().rstrip("*") for t in v.split("/")]
+        prefix = parts[0].split(":")[0] if ":" in parts[0] else ""
+        out = set()
+        for t in parts:
+            if ":" in t:
+                fs = t.split(":")
+                prefix = fs[0]
+                out.add(f"{fs[0]}:{fs[1][:2]}")
+            elif prefix:
+                out.add(f"{prefix}:{t[:2]}")
+        return out if out else None
+
+    kg_rows = []
+    with open(hla_src_txt, "r", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            if r["Sample ID"].strip() in unrel_ids:
+                kg_rows.append(
+                    {
+                        "reg": r["Region"].strip(),
+                        "HLA-A": (parse_hla_2field(r["HLA-A 1"]), parse_hla_2field(r["HLA-A 2"])),
+                        "HLA-B": (parse_hla_2field(r["HLA-B 1"]), parse_hla_2field(r["HLA-B 2"])),
+                        "HLA-C": (parse_hla_2field(r["HLA-C 1"]), parse_hla_2field(r["HLA-C 2"])),
+                    }
+                )
+    assert len(kg_rows) == 2504, f"Expected 2504 matched HLA rows, got {len(kg_rows)}"
+
+    core_12 = [
+        "HLA-A*02:01", "HLA-A*01:01", "HLA-A*03:01", "HLA-A*11:01", "HLA-A*24:02",
+        "HLA-B*07:02", "HLA-B*08:01", "HLA-B*15:01", "HLA-B*35:01", "HLA-B*40:01",
+        "HLA-B*44:02", "HLA-C*07:02",
+    ]
+    all_alleles = set(core_12)
+    for e in eps:
+        for tok in re.split(r"[,;/\s]+", (e.get("hla_all") or e.get("hla") or "")):
+            tok = tok.strip()
+            if re.match(r"^HLA-[ABC]\*\d{2}:\d{2}$", tok):
+                all_alleles.add(tok)
+    for v in (hla.get("target_hla12") or {}).values():
+        for a in v.get("alleles") or []:
+            if re.match(r"^HLA-[ABC]\*\d{2}:\d{2}$", a):
+                all_alleles.add(a)
+    ordered_alleles = core_12 + sorted(all_alleles - set(core_12))
+
+    regs = ("Global", "EUR", "AFR", "EAS", "SAS", "AMR")
+    reg_rows = {reg: (kg_rows if reg == "Global" else [x for x in kg_rows if x["reg"] == reg]) for reg in regs}
+    alleles_car = {}
+    alleles_af = {}
+    alleles_cnt = {}
+    for a in ordered_alleles:
+        loc, code = a.split("*")
+        alleles_car[a] = {}
+        alleles_af[a] = {}
+        alleles_cnt[a] = {}
+        for reg in regs:
+            sub = reg_rows[reg]
+            n_car = n_ok = n_amb = n_al = n_chr = 0
+            for x in sub:
+                s1, s2 = x[loc]
+                if s1 is None or s2 is None:
+                    continue
+                d1 = s1 == {code}
+                d2 = s2 == {code}
+                p1 = code in s1 and len(s1) > 1
+                p2 = code in s2 and len(s2) > 1
+                if d1 or d2:
+                    n_car += 1
+                    n_ok += 1
+                elif p1 or p2:
+                    n_amb += 1
+                else:
+                    n_ok += 1
+                for s in (s1, s2):
+                    if len(s) == 1:
+                        n_chr += 1
+                        if s == {code}:
+                            n_al += 1
+            alleles_car[a][reg] = round(n_car / n_ok, 4) if n_ok else None
+            alleles_af[a][reg] = round(n_al / n_chr, 4) if n_chr else None
+            alleles_cnt[a][reg] = {
+                "carriers": n_car,
+                "n_individuals": n_ok,
+                "ambiguous_individuals": n_amb,
+                "allele_copies": n_al,
+                "n_chromosomes": n_chr,
+            }
+
+    # Recompute exact observed diploid multi-allele carrier coverage for target_hla12 on the 2,504 unrelated donors
+    for tk, tv in (hla.get("target_hla12") or {}).items():
+        t_als = [(a.split("*")[0], a.split("*")[1]) for a in (tv.get("alleles") or []) if "*" in a]
+        if not t_als:
+            continue
+        for reg, key_name in (("Global", "cov_global"), ("EUR", "cov_EUR"), ("AFR", "cov_AFR"), ("EAS", "cov_EAS"), ("SAS", "cov_SAS"), ("AMR", "cov_AMR")):
+            n_hit = n_eval = 0
+            for x in reg_rows[reg]:
+                if any(x[l][0] is None or x[l][1] is None for l, _ in t_als):
+                    continue
+                definite = any(x[l][0] == {c} or x[l][1] == {c} for l, c in t_als)
+                if definite:
+                    n_hit += 1
+                    n_eval += 1
+                else:
+                    possible = any((c in x[l][0] and len(x[l][0]) > 1) or (c in x[l][1] and len(x[l][1]) > 1) for l, c in t_als)
+                    if not possible:
+                        n_eval += 1
+            if n_eval:
+                tv[key_name] = round(100.0 * n_hit / n_eval, 1)
+
+    hla["alleles"] = alleles_car
+    hla["allele_freqs"] = alleles_af
+    hla["counts"] = alleles_cnt
     hla["metadata"] = {
-        "frequency_type": "unresolved_unverified_beyond_code_comment",
-        "code_comment_claim": "build_darkepi.py:384 comment describes these as AFND/IEDB HLA-I carrier frequencies, not independently verified against an upstream primary source table in this repository.",
-        "note": (
-            "The original HLA frequency definition (carrier vs. allele frequency) has not been independently "
-            "verified against a primary AFND/IEDB table in this repository (only labeled as carrier frequencies "
-            "in a build_darkepi.py code comment). Because that definition is unresolved, the 'Global' value uses "
-            "separate weighting from the five superpopulations, and HLA-A/B/C alleles at the same locus are not "
-            "independent, DarkEpi displays source-locus frequency and HLA reference frequency side by side per "
-            "superpopulation and withholds a single combined headline coverage percentage."
+        "frequency_type": "carrier_frequency",
+        "definition": (
+            "Observed 2-field HLA-I carrier frequency: fraction of unrelated diploid individuals carrying "
+            "at least one unambiguous copy of the allele (slash-ambiguous calls spanning multiple 2-field alleles "
+            "are excluded from that allele's denominator and counted separately in ambiguous_individuals). "
+            "Allele frequencies (fraction of unambiguous typed chromosomes) are stored alongside under allele_freqs."
         ),
-        "source": "Hardcoded 12-allele table in scripts/build_darkepi.py (comment cites AFND/IEDB; primary table not bundled)",
+        "allele_frequency_also_provided": True,
+        "cohort": "1000 Genomes Phase 3 unrelated panel (n=2,504: AFR=661, AMR=347, EAS=504, EUR=503, SAS=489)",
+        "n_alleles": len(ordered_alleles),
+        "source": (
+            "Abi-Rached L et al., PLOS ONE 2018 (DOI:10.1371/journal.pone.0206512, S2 Table; "
+            "PolyPheMe v1.2 on 1000G Phase 3 exomes, IMGT/HLA 3.28), filtered to the 2,504 unrelated "
+            "individuals in integrated_call_samples_v3.20130502.ALL.panel."
+        ),
+        "primary_files": {
+            "20181129_HLA_types_full_1000_Genomes_Project_panel.txt": {
+                "path": "data_sources/20181129_HLA_types_full_1000_Genomes_Project_panel.txt",
+                "bytes": os.path.getsize(hla_src_txt),
+                "sha256": sha256_file(hla_src_txt),
+                "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HLA_types/20181129_HLA_types_full_1000_Genomes_Project_panel.txt",
+            },
+            "integrated_call_samples_v3.20130502.ALL.panel": {
+                "path": "data_sources/integrated_call_samples_v3.20130502.ALL.panel",
+                "bytes": os.path.getsize(panel_txt),
+                "sha256": sha256_file(panel_txt),
+                "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel",
+            },
+            "README_20181129_HLA_types_full_1000_Genomes_Project_panel.txt": {
+                "path": "data_sources/README_20181129_HLA_types_full_1000_Genomes_Project_panel.txt",
+                "bytes": os.path.getsize(hla_readme_txt),
+                "sha256": sha256_file(hla_readme_txt),
+            },
+        },
+        "note": (
+            "HLA-I values are verified observed carrier frequencies from 2,504 unrelated 1000 Genomes Phase 3 "
+            "individuals (separate cohort from HPRC). Source-locus frequency and HLA-I carrier frequency are "
+            "displayed side by side per superpopulation rather than multiplied into one combined percentage, "
+            "because the two panels are independent cohorts and alleles at the same HLA locus are not independent."
+        ),
         "build_date": BUILD_DATE,
     }
     with open(hla_path, "w", encoding="utf-8") as f:
@@ -592,7 +831,7 @@ def main():
         "targets.json": ("curated parent target", "DarkEpi 12-parent target subset (local /api/targets endpoint)", len(load_json(os.path.join(DATA, "targets.json")))),
         "prosit_mirrors.json": ("MS2 spectrum mirror panel", "PRIDE PXD015039 + OD5P melanoma + Prosit predictions (6 panels, 5 distinct sequences, 3 matching catalog rows)", len(mirrors)),
         "expr_profiles.json.gz": ("expression identifier profile", "GTEx v8/v10 + Burn et al. 2022 + TCGA 33-cohort recount3 GENCODE v26 TPM", len(profs)),
-        "hla_pop_freqs.json": ("HLA-I reference frequency row", "Hardcoded 12-allele table in build_darkepi.py (comment cites AFND/IEDB carrier frequencies; definition unresolved without primary table)", len(hla.get("alleles", {}))),
+        "hla_pop_freqs.json": ("HLA-I reference frequency row", f"1000 Genomes Phase 3 unrelated panel (n=2,504; Abi-Rached et al., PLOS ONE 2018, DOI:10.1371/journal.pone.0206512; observed carrier & allele frequencies, {len(hla.get('alleles', {}))} alleles)", len(hla.get("alleles", {}))),
         "ccle_models.json": ("CCLE HLA-I typed cell line", "CCLE / DepMap 4-digit HLA-I genotypes and verified non-ref carrier calls", len(load_json(os.path.join(DATA, "ccle_models.json")).get("hla_types", {}))),
         "hpa_vital_lookup.json.gz": ("gene single-cell expression entry", "Human Protein Atlas single-cell RNA expression", len(load_json(os.path.join(DATA, "hpa_vital_lookup.json.gz")))),
         "sprot_human.min.gz": ("reviewed human protein", "UniProtKB/Swiss-Prot reviewed human proteome", 20429),
@@ -677,12 +916,18 @@ def main():
                 "flagged_avoid": sum(1 for e in eps if e["safety"] == "Avoid"),
             },
             "population_freq_not_estimated": n_not_est,
+            "population_freq_overall_without_ancestry": sum(
+                1 for e in eps
+                if e.get("hprc_pct") is not None
+                and not (isinstance(e.get("hprc_anc"), dict) and all(e["hprc_anc"].get(g) is not None for g in REQ_ANC_GROUPS))
+            ),
             "spectrum_mirror_panels": len(mirrors),
             "spectrum_mirror_distinct_sequences": len({m["pep"] for m in mirrors}),
             "spectrum_mirror_matching_catalog_sequences": len({m["pep"] for m in mirrors if m["pep"] in pep_counts}),
             "local_api_targets_subset": file_meta["targets.json"][2],
             "pandark_direct_links": n_direct_pd,
             "pandark_candidate_lists": n_cand_pd,
+            "pandark_multi_locus_family": n_multi_pd,
             "pandark_unmapped": n_none_pd,
         },
         "shared_expression_identifiers": EXPR_RELATIONS,
@@ -702,6 +947,15 @@ def main():
                 "ORF predicted": n_orf_pred,
             },
         },
+        "source_tables": {
+            fn: {
+                "path": f"data_sources/{fn}",
+                "bytes": os.path.getsize(os.path.join(SOURCES, fn)),
+                "sha256": sha256_file(os.path.join(SOURCES, fn)),
+            }
+            for fn in sorted(os.listdir(SOURCES))
+            if os.path.isfile(os.path.join(SOURCES, fn))
+        } if os.path.isdir(SOURCES) else {},
         "assets": asset_sha256,
         "files": files_manifest,
     }
@@ -717,7 +971,8 @@ def main():
     print(f"  cleared mismatched mirror_id: {n_cleared_mirror}")
     print(f"  evidence tiers: {manifest['counts']['evidence_tiers']}")
     print(f"  expr profiles: {len(profs)} (both={n_both}, norm_only={n_norm_only}, tum_only={n_tum_only}, neither={n_neither})")
-    print(f"  pandark links: direct={n_direct_pd}, candidates={n_cand_pd}, none={n_none_pd}")
+    print(f"  ancestry attached: {n_anc_attached}, overall_without_ancestry: {manifest['counts']['population_freq_overall_without_ancestry']}")
+    print(f"  pandark links: direct={n_direct_pd}, candidates={n_cand_pd}, multi_locus_family={n_multi_pd}, none={n_none_pd}")
     print(f"  sprot proteins: {sprot_n}")
 
 

@@ -146,7 +146,22 @@ class TestDarkEpi(unittest.TestCase):
         self.assertGreater(len(ervmer["pandark_candidates"]), 0)
 
     def test_hla_carrier_metadata(self):
-        self.assertEqual(self.hla["metadata"]["frequency_type"], "unresolved_unverified_beyond_code_comment")
+        meta = self.hla["metadata"]
+        self.assertEqual(meta["frequency_type"], "carrier_frequency")
+        self.assertTrue(meta["allele_frequency_also_provided"])
+        self.assertEqual(len(self.hla["alleles"]), 21)
+        self.assertEqual(set(self.hla["alleles"].keys()), set(self.hla["allele_freqs"].keys()))
+        self.assertIn("10.1371/journal.pone.0206512", meta["source"])
+        for a, d in self.hla["alleles"].items():
+            for reg in ("Global", "AFR", "AMR", "EAS", "EUR", "SAS"):
+                cf = d[reg]
+                af = self.hla["allele_freqs"][a][reg]
+                self.assertGreaterEqual(cf, af, f"{a} {reg}: carrier {cf} < allele {af}")
+        # Verify bundled primary source checksums exist
+        for info in meta["primary_files"].values():
+            fp = os.path.join(ROOT, info["path"])
+            self.assertTrue(os.path.isfile(fp), fp)
+            self.assertEqual(sha256_file(fp), info["sha256"], fp)
 
     def test_manifest_sha256_and_counts(self):
         self.assertEqual(self.manifest["build_date"], "2026-12-17")
@@ -230,6 +245,7 @@ class TestDarkEpi(unittest.TestCase):
 
     def test_audit2_pop_notes_and_herv_k113(self):
         req = ("AFR", "AMR", "EAS", "EUR", "SAS")
+        overall_no_anc = 0
         for e in self.eps:
             pn = e.get("pop_note") or ""
             self.assertNotEqual(pn, "All ancestries (99%)", e["id"])
@@ -238,13 +254,32 @@ class TestDarkEpi(unittest.TestCase):
                 anc = e.get("hprc_anc") or {}
                 for g in req:
                     self.assertEqual(float(anc.get(g)), 100.0, f"{e['id']} {g}")
+            if e.get("hprc_pct") is not None:
+                anc = e.get("hprc_anc") or {}
+                if not all(anc.get(g) is not None for g in req):
+                    overall_no_anc += 1
+        self.assertEqual(overall_no_anc, 0, "Every estimated record must carry 5-superpopulation counts")
+        self.assertEqual(self.manifest["counts"]["population_freq_overall_without_ancestry"], 0)
         k113 = [e for e in self.eps if e["gene"] == "HERV-K113"]
         self.assertEqual(len(k113), 14)
         for e in k113:
-            self.assertEqual(e["hprc_pct"], 14.5)
-            self.assertIsNone(e["hprc_anc"])
-            self.assertEqual(e["pop_note"], "14.5% overall (no ancestry breakdown)")
-            self.assertIn("23% AFR", e.get("pop_prose_unverified") or "")
+            self.assertIsNotNone(e["hprc_anc"])
+            self.assertNotIn("pop_prose_unverified", e)
+            if "Env" in e["orf"]:
+                self.assertAlmostEqual(e["hprc_pct"], 13.36, places=2)
+                self.assertAlmostEqual(e["hprc_anc"]["SAS"], 13.64, places=2)
+            else:
+                self.assertAlmostEqual(e["hprc_pct"], 13.53, places=2)
+                self.assertAlmostEqual(e["hprc_anc"]["SAS"], 14.77, places=2)
+            self.assertAlmostEqual(e["hprc_anc"]["AFR"], 21.28, places=2)
+            self.assertAlmostEqual(e["hprc_anc"]["EUR"], 6.58, places=2)
+        erv3 = [e for e in self.eps if e["gene"] == "ERV3-1"]
+        for e in erv3:
+            self.assertAlmostEqual(e["hprc_pct"], 88.31, places=2)
+            self.assertNotIn("pop_prose_unverified", e)
+        k18 = [e for e in self.eps if e["gene"] == "ERVK-18"]
+        for e in k18:
+            self.assertAlmostEqual(e["hprc_pct"], 45.89, places=2)
         aet = next(e for e in self.eps if e["id"] == "AETSPADSL__LINC02099")
         self.assertNotEqual(aet["pop_note"], "All ancestries (100%)")
         self.assertIn("99.3%", aet["pop_note"])
@@ -283,6 +318,33 @@ class TestDarkEpi(unittest.TestCase):
             self.assertEqual(len(cuids), 3)
             self.assertNotIn("ncg:ENSG00000230426", cuids)
             self.assertIn("lnc:ENSG00000230426", cuids)
+        # All 4 previously unlinked single-locus HERVs now resolve to direct PanDarkDB UIDs
+        expected_direct = {
+            "ERVK-19": "hml2:CURATED_ERVK-28",
+            "ERVFC1-1": "loc:HERVFC1_7q36.2",
+            "ERVS71-1": "loc:HERVS71_19p12a",
+            "ERVPABLB-1": "loc:PABLB_3p24.3",
+        }
+        for sym, want_uid in expected_direct.items():
+            sub = [e for e in self.eps if e["gene"] == sym]
+            self.assertEqual(len(sub), 5, sym)
+            for e in sub:
+                self.assertEqual(e["pandark_uid"], want_uid, e["id"])
+                self.assertEqual(e.get("pandark_scope"), "single_locus", e["id"])
+        for sym in ("ERVS71-1", "ERVPABLB-1"):
+            for e in self.eps:
+                if e["gene"] == sym:
+                    self.assertEqual(e["strand"], "+", e["id"])
+        l1 = [e for e in self.eps if e["gene"] == "LINE-1 (L1HS)"]
+        self.assertEqual(len(l1), 5)
+        for e in l1:
+            self.assertIsNone(e["pandark_uid"])
+            self.assertEqual(e.get("pandark_scope"), "multi_locus_family")
+            self.assertEqual(e.get("pandark_search_query"), "L1HS")
+        self.assertEqual(self.manifest["counts"]["pandark_direct_links"], 350)
+        self.assertEqual(self.manifest["counts"]["pandark_candidate_lists"], 3)
+        self.assertEqual(self.manifest["counts"]["pandark_multi_locus_family"], 5)
+        self.assertEqual(self.manifest["counts"]["pandark_unmapped"], 0)
 
         rid = self.manifest["release_id"]
         sid = self.manifest["release_short_id"]
@@ -295,8 +357,11 @@ class TestDarkEpi(unittest.TestCase):
         self.assertIn(f"css/style.css?r={sid}", html_txt)
         self.assertIn(f"js/app.js?r={sid}", html_txt)
         self.assertIn("<h2>Source and HLA frequencies</h2>", html_txt)
-        self.assertIn("We have not verified whether the HLA values count people or alleles. We report the measures separately.", html_txt)
+        self.assertIn("observed 2-field carrier frequencies", html_txt)
+        self.assertIn("Abi-Rached et al., PLOS ONE 2018", html_txt)
+        self.assertNotIn("We have not verified whether the HLA values count people or alleles.", html_txt)
         self.assertNotIn("unresolved beyond code comment", html_txt)
+        self.assertNotIn("unresolved_unverified_beyond_code_comment", js_txt)
         self.assertNotIn("Combined headline withheld", html_txt)
         self.assertNotIn("Combined headline withheld</div>", js_txt)
         su_s = js_txt.index("function syncUrlState(")
@@ -371,11 +436,11 @@ console.log(JSON.stringify({
   mir: tMap['MIR4280HG'],
   linc: tMap['LINC00589'],
   ensg: tMap['ENSG00000266928'],
-  mirOrf: oMap['MIR4280HG__ENST00000655245__66_aa_polysome_ORF'],
+  mirPresets: Object.keys(pMap).filter(k => k.includes('MIR4280HG')).sort(),
   lincOrf: oMap['LINC00589__ENST00000770778__134_aa_polysome_ORF'],
   lincPresets: Object.keys(pMap).filter(k => k.includes('LINC00589')).sort(),
   ensgPreset: pMap['orf:ENSG00000266928__ENST00000837855__95_aa_polysome_ORF'],
-  k113Preset: pMap['gene:HERV-K113'],
+  k113Presets: Object.keys(pMap).filter(k => k.includes('HERV-K113')).sort().map(k => [k, pMap[k]]),
 }));
 `;
 vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Math, Array, Object, Set, Map });
@@ -388,27 +453,29 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
         self.assertTrue(out["sameRev"], "Reversed input changed DarkEpi output!")
         self.assertTrue(out["sameShuf"], "Shuffled input changed DarkEpi output!")
         self.assertEqual(out["nTargets"], 87)
-        self.assertEqual(out["nOrfs"], 158)
+        self.assertEqual(out["nOrfs"], 159)
         self.assertEqual(out["rp1"]["source_locus_freq_pct"], "Multiple ORFs")
         self.assertIn("13.2%", out["rp1"]["source_orf_breakdown"])
         self.assertIn("86.8%", out["rp1"]["source_orf_breakdown"])
         self.assertEqual(len(out["rp1Presets"]), 2)
-        for g in ("mir", "ensg"):
-            self.assertEqual(out[g]["source_locus_freq_pct"], "Differs across records", g)
+        self.assertEqual(out["mir"]["source_locus_freq_pct"], "Multiple ORFs")
+        self.assertEqual(len(out["mirPresets"]), 2)
+        self.assertEqual(out["ensg"]["source_locus_freq_pct"], "Differs across records")
         self.assertEqual(out["linc"]["source_locus_freq_pct"], "Multiple ORFs")
         self.assertEqual(out["lincOrf"]["source_locus_freq_pct"], "Differs across records")
         self.assertIn("99.3%", out["lincOrf"]["record_freq_breakdown"])
         self.assertIn("99.6%", out["lincOrf"]["record_freq_breakdown"])
         self.assertEqual(len(out["lincPresets"]), 2)
-        self.assertEqual(out["mirOrf"]["source_locus_freq_pct"], "Differs across records")
-        self.assertIn("97.2%", out["mirOrf"]["record_freq_breakdown"])
-        self.assertIn("98.7%", out["mirOrf"]["record_freq_breakdown"])
         self.assertTrue(out["ensgPreset"]["freqDiffers"])
         self.assertIsNone(out["ensgPreset"]["hprcPct"])
         for k in ("afr", "amr", "eas", "eur", "sas"):
             self.assertEqual(out["ensgPreset"][k], "")
-            self.assertEqual(out["k113Preset"][k], "")
-        self.assertEqual(out["k113Preset"]["hprcPct"], 14.5)
+        self.assertEqual(len(out["k113Presets"]), 3)
+        k113_map = dict(out["k113Presets"])
+        k113_env = next(v for k, v in k113_map.items() if "699_aa_Env" in k)
+        self.assertAlmostEqual(k113_env["hprcPct"], 13.36, places=2)
+        self.assertEqual(k113_env["afr"], "21.3")
+        self.assertEqual(k113_env["eur"], "6.6")
 
 
 if __name__ == "__main__":

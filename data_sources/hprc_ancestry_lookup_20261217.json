@@ -1,0 +1,3777 @@
+{
+  "AELHISYRW__ERVFRD-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 538 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr6:11103694-11105310 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "AEPPTWAQL__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical rec; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical rec)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ALHSSVQSV__ERVK-18": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "hprc_anc": {
+      "AFR": 53.57,
+      "AMR": 37.5,
+      "EAS": 30.39,
+      "EUR": 71.67,
+      "SAS": 41.67
+    },
+    "hprc_pct": 45.89,
+    "n_eval": 462,
+    "n_ok": 212,
+    "pep_hprc_counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "pep_hprc_pct": 45.89,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (212/462 intact 560 aa Env ORF (internal-ATG 560 aa K18.2/K18.3 Env ORF; canonical 581 aa Type-1 Env is broken by W147*))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr1:160697328-160699010 +, 560 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "ALHSSVQSV__ERVK-19": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19q12 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ALHSSVQSV__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "87/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.86
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ALHSSVQSV__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "12/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 13.64
+    },
+    "hprc_pct": 13.36,
+    "n_eval": 584,
+    "n_ok": 78,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (78/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ALNDSLQSI__ERVPABLB-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "139/140",
+      "AMR": "81/88",
+      "EAS": "100/102",
+      "EUR": "55/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 99.29,
+      "AMR": 92.05,
+      "EAS": 98.04,
+      "EUR": 91.67,
+      "SAS": 98.61
+    },
+    "hprc_pct": 96.54,
+    "n_eval": 462,
+    "n_ok": 446,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "69/72"
+    },
+    "pep_hprc_pct": 99.13,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (446/462 intact 514 aa Env ORF; exact 9-mer ALNDSLQSI present in 458/462 (99.1%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr3:16770303-16771847 +, 514 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "AMGQRTPSL__ERVMER61-1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000429725.1_1_1:187610518-187611005:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000429725.1_1_1:187610518-187611005:+, 117 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "APVFRTLSI__ERVMER34-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 90.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 96.97,
+    "n_eval": 462,
+    "n_ok": 448,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (448/462 intact 563 aa Env ORF; exact 9-mer APVFRTLSI present in 462/462 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr4:52743829-52745520 -, 563 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "AQLKKLTQL__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical rec; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical rec)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ATKYLENTK__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical rec; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical rec)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ATWNFLLIK__THE1B-_ENSG00000258077": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; THE1B->ENSG00000258077_63aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (THE1B->ENSG00000258077_63aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "ATYSGGSTR__ERVS71-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "hprc_anc": {
+      "AFR": 85.0,
+      "AMR": 57.95,
+      "EAS": 47.06,
+      "EUR": 76.67,
+      "SAS": 69.44
+    },
+    "hprc_pct": 67.97,
+    "n_eval": 462,
+    "n_ok": 314,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "100/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (314/462 intact 626 aa Env ORF; exact 9-mer ATYSGGSTR present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:20369432-20371312 +, 626 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "AVMVYLARV__LINC03032": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; ENST00000771470_59aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000771470_59aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "AYVPFPPLI__ERVK-19": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19q12 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "AYVPFPPLI__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "87/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.86
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "AYVPFPPLI__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "12/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 13.64
+    },
+    "hprc_pct": 13.36,
+    "n_eval": 584,
+    "n_ok": 78,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (78/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "DELSHLLAW__ERVFC1-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "104/139",
+      "AMR": "86/88",
+      "EAS": "97/102",
+      "EUR": "59/60",
+      "SAS": "70/72"
+    },
+    "hprc_anc": {
+      "AFR": 74.82,
+      "AMR": 97.73,
+      "EAS": 95.1,
+      "EUR": 98.33,
+      "SAS": 97.22
+    },
+    "hprc_pct": 90.24,
+    "n_eval": 461,
+    "n_ok": 416,
+    "pep_hprc_counts": {
+      "AFR": "139/139",
+      "AMR": "88/88",
+      "EAS": "98/102",
+      "EUR": "60/60",
+      "SAS": "70/72"
+    },
+    "pep_hprc_pct": 98.7,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (416/461 intact 527 aa Env ORF; exact 9-mer DELSHLLAW present in 455/461 (98.7%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:153409528-153411111 -, 527 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "DPRTGLLRL__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 92.1,
+      "AMR": 92.0,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 90.3
+    },
+    "hprc_pct": 91.34,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108964153-108974345:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108964153-108974345:+, 59 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "DYLFIYPLI__RP11-59E19.4": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000562158.1_1_3:108895753-108896005:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000562158.1_1_3:108895753-108896005:-, 84 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "EPRSGIRRL__AC005256.1": {
+    "hprc_anc": {
+      "AFR": 97.1,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 98.3,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.7,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000592934.1_1_19:1748219-1748741:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000592934.1_1_19:1748219-1748741:+, 117 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "ETEGLHCEY__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "142/188",
+      "AMR": "82/104",
+      "EAS": "68/120",
+      "EUR": "61/76",
+      "SAS": "62/88"
+    },
+    "hprc_anc": {
+      "AFR": 75.53,
+      "AMR": 78.85,
+      "EAS": 56.67,
+      "EUR": 80.26,
+      "SAS": 70.45
+    },
+    "hprc_pct": 72.09,
+    "n_eval": 584,
+    "n_ok": 421,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (421/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "ETESLHCEY__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "FFKLRMTCL__MIR4280HG": {
+    "counts": {
+      "AFR": "134/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 95.71,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.7,
+    "n_eval": 462,
+    "n_ok": 456,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (456/462 exact 9-mer match; ENST00000655245_220aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000655245_220aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "FLINHGPLL__LINC02119": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000508853.1_1_5:38151579-38151681:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000508853.1_1_5:38151579-38151681:+, 34 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "FPKPPNITF__ERVFRD-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 538 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr6:11103694-11105310 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "FPLLHNISI__ERVMER61-1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000429725.1_1_1:187610518-187611005:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000429725.1_1_1:187610518-187611005:+, 117 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "FPPGPPQVL__LINC01531": {
+    "hprc_anc": {
+      "AFR": 60.7,
+      "AMR": 90.9,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 81.9
+    },
+    "hprc_pct": 80.3,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000536898.5_1_19:35899915-35900020:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000536898.5_1_19:35899915-35900020:+, 34 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "FQPLQLPAV__LINC02099": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000522158.1_1_8:29605922-29607159:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000522158.1_1_8:29605922-29607159:+, 76 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "FRRSNYSEL__LINE-1_L1HS": {
+    "counts": {
+      "AFR": "254/254",
+      "AMR": "100/100",
+      "EAS": "152/152",
+      "EUR": "108/108",
+      "SAS": "122/122"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 754,
+    "n_ok": 754,
+    "pop_denominator": "Multi-locus HPRC Rel. 2-3 survey (754/754 haplotypes carry >=1 intact L1HS ORF1p; 1,341 dual-intact L1 loci; includes 18 UNK haplotypes in global total)",
+    "source": "Pan-HERV 377-donor / 754-haplotype clean_pfam_orfs_GRCh38.tsv.gz (L1HS orf1p >=1 intact copy per haplotype)",
+    "unit": "haplotype_carrying_at_least_one_intact_l1hs_orf1p"
+  },
+  "FYYKLSQEL__ERVW-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.61
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "n_ok": 461,
+    "pep_hprc_counts": {
+      "AFR": "139/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/462 intact 538 aa Env ORF; exact 9-mer FYYKLSQEL present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:92468765-92470381 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "GEMQQYFTY__ERVH48-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 160 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr21:42918524-42919006 -, 160 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "GIAGEPSTK__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56175264-56176148:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56175264-56176148:-, 67 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "GLLGATERL__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108963859-108964111:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108963859-108964111:+, 84 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "GLVKELNNL__RP11-59E19.4": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000562158.1_1_3:108895753-108896005:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000562158.1_1_3:108895753-108896005:-, 84 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "GPARKNPAL__ERVFC1-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "104/139",
+      "AMR": "86/88",
+      "EAS": "97/102",
+      "EUR": "59/60",
+      "SAS": "70/72"
+    },
+    "hprc_anc": {
+      "AFR": 74.82,
+      "AMR": 97.73,
+      "EAS": 95.1,
+      "EUR": 98.33,
+      "SAS": 97.22
+    },
+    "hprc_pct": 90.24,
+    "n_eval": 461,
+    "n_ok": 416,
+    "pep_hprc_counts": {
+      "AFR": "139/139",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "70/72"
+    },
+    "pep_hprc_pct": 99.35,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (416/461 intact 527 aa Env ORF; exact 9-mer GPARKNPAL present in 458/461 (99.3%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:153409528-153411111 -, 527 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "GPRGIGVTI__ERVV-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 318,
+    "n_ok": 318,
+    "pep_hprc_counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (318/318 intact 477 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:53014091-53015524 +, 477 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "GSLGPSPPR__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 92.1,
+      "AMR": 92.0,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 90.3
+    },
+    "hprc_pct": 91.34,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108975226-108975472:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108975226-108975472:+, 82 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "GTMFTIQKK__ERVS71-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "hprc_anc": {
+      "AFR": 85.0,
+      "AMR": 57.95,
+      "EAS": 47.06,
+      "EUR": 76.67,
+      "SAS": 69.44
+    },
+    "hprc_pct": 67.97,
+    "n_eval": 462,
+    "n_ok": 314,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "100/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (314/462 intact 626 aa Env ORF; exact 9-mer GTMFTIQKK present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:20369432-20371312 +, 626 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "GVIKGTVKK__ERVS71-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "hprc_anc": {
+      "AFR": 85.0,
+      "AMR": 57.95,
+      "EAS": 47.06,
+      "EUR": 76.67,
+      "SAS": 69.44
+    },
+    "hprc_pct": 67.97,
+    "n_eval": 462,
+    "n_ok": 314,
+    "pep_hprc_counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "pep_hprc_pct": 67.97,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (314/462 intact 626 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:20369432-20371312 +, 626 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "GVYKGFPPK__ERVMER34-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 90.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 96.97,
+    "n_eval": 462,
+    "n_ok": 448,
+    "pep_hprc_counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 96.97,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (448/462 intact 563 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr4:52743829-52745520 -, 563 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "HLPTQEHSF__LINC02099": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29647883-29648749:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29647883-29648749:+, 73 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "HLVGPLAEA__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108963859-108964111:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108963859-108964111:+, 84 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "HPSSSTSLL__LINC02119": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000508853.1_1_5:38151579-38151681:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000508853.1_1_5:38151579-38151681:+, 34 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "HPSYPGAEL__LINC03032": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; ENST00000771470_96aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000771470_96aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "HRNDHLPTI__ERVPABLB-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "139/140",
+      "AMR": "81/88",
+      "EAS": "100/102",
+      "EUR": "55/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 99.29,
+      "AMR": 92.05,
+      "EAS": 98.04,
+      "EUR": 91.67,
+      "SAS": 98.61
+    },
+    "hprc_pct": 96.54,
+    "n_eval": 462,
+    "n_ok": 446,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.78,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (446/462 intact 514 aa Env ORF; exact 9-mer HRNDHLPTI present in 461/462 (99.8%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr3:16770303-16771847 +, 514 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "IFPPGPPQV__LINC01531": {
+    "hprc_anc": {
+      "AFR": 60.7,
+      "AMR": 90.9,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 81.9
+    },
+    "hprc_pct": 80.3,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000536898.5_1_19:35899915-35900020:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000536898.5_1_19:35899915-35900020:+, 34 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "ILDFQPLQL__LINC02099": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000522158.1_1_8:29605922-29607159:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000522158.1_1_8:29605922-29607159:+, 76 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "IMSELPFAI__MIR4280HG": {
+    "counts": {
+      "AFR": "136/140",
+      "AMR": "84/88",
+      "EAS": "100/102",
+      "EUR": "58/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 97.14,
+      "AMR": 95.45,
+      "EAS": 98.04,
+      "EUR": 96.67,
+      "SAS": 98.61
+    },
+    "hprc_pct": 97.19,
+    "n_eval": 462,
+    "n_ok": 449,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (449/462 exact 9-mer match; ENST00000655245_66aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000655245_66aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "IPAGWKSQL__ERVV-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 318,
+    "n_ok": 318,
+    "pep_hprc_counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (318/318 intact 477 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:53014091-53015524 +, 477 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "IPLKLGKVL__LINC00588": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58193267-58194656:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58193267-58194656:+, 61 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "IYNESEHHW__ERVK-18": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "hprc_anc": {
+      "AFR": 53.57,
+      "AMR": 37.5,
+      "EAS": 30.39,
+      "EUR": 71.67,
+      "SAS": 41.67
+    },
+    "hprc_pct": 45.89,
+    "n_eval": 462,
+    "n_ok": 212,
+    "pep_hprc_counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "pep_hprc_pct": 45.89,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (212/462 intact 560 aa Env ORF (internal-ATG 560 aa K18.2/K18.3 Env ORF; canonical 581 aa Type-1 Env is broken by W147*))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr1:160697328-160699010 +, 560 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "IYNESEHHW__ERVK-19": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19q12 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "IYNESEHHW__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "87/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.86
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "IYNESEHHW__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "12/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 13.64
+    },
+    "hprc_pct": 13.36,
+    "n_eval": 584,
+    "n_ok": 78,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (78/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "KAFESSSGK__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 79.3,
+      "AMR": 92.0,
+      "EAS": 91.2,
+      "EUR": 88.3,
+      "SAS": 90.3
+    },
+    "hprc_pct": 87.23,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108963414-108963795:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108963414-108963795:+, 127 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "KLKEQIFEA__ERVK-18": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "hprc_anc": {
+      "AFR": 53.57,
+      "AMR": 37.5,
+      "EAS": 30.39,
+      "EUR": 71.67,
+      "SAS": 41.67
+    },
+    "hprc_pct": 45.89,
+    "n_eval": 462,
+    "n_ok": 212,
+    "pep_hprc_counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "pep_hprc_pct": 45.89,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (212/462 intact 560 aa Env ORF (internal-ATG 560 aa K18.2/K18.3 Env ORF; canonical 581 aa Type-1 Env is broken by W147*))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr1:160697328-160699010 +, 560 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "KLKEQIFEA__ERVK-19": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19q12 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "KLKEQIFEA__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "12/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 13.64
+    },
+    "hprc_pct": 13.36,
+    "n_eval": 584,
+    "n_ok": 78,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (78/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "KMHNVKQCK__LINC02099": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29647883-29648749:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29647883-29648749:+, 73 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "KPRLNRGAI__AC005256.1": {
+    "hprc_anc": {
+      "AFR": 97.1,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 98.3,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.7,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000592934.1_1_19:1748219-1748741:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000592934.1_1_19:1748219-1748741:+, 117 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "KPRNKRVPI__ERVW-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.61
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "n_ok": 461,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/462 intact 538 aa Env ORF; exact 9-mer KPRNKRVPI present in 462/462 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:92468765-92470381 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "KSFSIKMLK__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "KTFMYPVAK__ERVFC1-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "104/139",
+      "AMR": "86/88",
+      "EAS": "97/102",
+      "EUR": "59/60",
+      "SAS": "70/72"
+    },
+    "hprc_anc": {
+      "AFR": 74.82,
+      "AMR": 97.73,
+      "EAS": 95.1,
+      "EUR": 98.33,
+      "SAS": 97.22
+    },
+    "hprc_pct": 90.24,
+    "n_eval": 461,
+    "n_ok": 416,
+    "pep_hprc_counts": {
+      "AFR": "139/139",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (416/461 intact 527 aa Env ORF; exact 9-mer KTFMYPVAK present in 461/461 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:153409528-153411111 -, 527 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "KTFRGHTEK__LINC02099": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000522158.1_1_8:29605922-29607159:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000522158.1_1_8:29605922-29607159:+, 76 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "KVIKEITAK__ERV3-1": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 89.77,
+      "EAS": 76.47,
+      "EUR": 86.67,
+      "SAS": 84.72
+    },
+    "hprc_pct": 88.31,
+    "n_eval": 462,
+    "n_ok": 408,
+    "pep_hprc_counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "pep_hprc_pct": 88.31,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (408/462 intact 604 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:64991212-64993026 -, 604 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "KVSTKNLIK__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "142/188",
+      "AMR": "82/104",
+      "EAS": "68/120",
+      "EUR": "61/76",
+      "SAS": "62/88"
+    },
+    "hprc_anc": {
+      "AFR": 75.53,
+      "AMR": 78.85,
+      "EAS": 56.67,
+      "EUR": 80.26,
+      "SAS": 70.45
+    },
+    "hprc_pct": 72.09,
+    "n_eval": 584,
+    "n_ok": 421,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (421/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "KYFIDKQML__LINE-1_L1HS": {
+    "counts": {
+      "AFR": "254/254",
+      "AMR": "100/100",
+      "EAS": "152/152",
+      "EUR": "108/108",
+      "SAS": "122/122"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 754,
+    "n_ok": 754,
+    "pop_denominator": "Multi-locus HPRC Rel. 2-3 survey (754/754 haplotypes carry >=1 intact L1HS ORF1p; 1,341 dual-intact L1 loci; includes 18 UNK haplotypes in global total)",
+    "source": "Pan-HERV 377-donor / 754-haplotype clean_pfam_orfs_GRCh38.tsv.gz (L1HS orf1p >=1 intact copy per haplotype)",
+    "unit": "haplotype_carrying_at_least_one_intact_l1hs_orf1p"
+  },
+  "LMSENMWCL__LINC00589": {
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "59/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 98.33,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.35,
+    "n_eval": 462,
+    "n_ok": 459,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (459/462 exact 9-mer match; ENST00000770778_134aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000770778_134aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "LWQSTLQFF__ERVH-3": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c6norep134)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c6norep134)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "LYCPHTSFF__LINC00589": {
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.57,
+    "n_eval": 462,
+    "n_ok": 460,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (460/462 exact 9-mer match; ENST00000770778_134aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000770778_134aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "LYQLFRNLF__ERVMER34-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 90.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 96.97,
+    "n_eval": 462,
+    "n_ok": 448,
+    "pep_hprc_counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 96.97,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (448/462 intact 563 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr4:52743829-52745520 -, 563 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "MTEKFLFLY__ERVV-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 318,
+    "n_ok": 318,
+    "pep_hprc_counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (318/318 intact 477 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:53014091-53015524 +, 477 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "MVARLFSHK__LINC00588": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58197108-58197267:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58197108-58197267:+, 53 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "NEQSLQEIW__LINE-1_L1HS": {
+    "counts": {
+      "AFR": "254/254",
+      "AMR": "100/100",
+      "EAS": "152/152",
+      "EUR": "108/108",
+      "SAS": "122/122"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 754,
+    "n_ok": 754,
+    "pop_denominator": "Multi-locus HPRC Rel. 2-3 survey (754/754 haplotypes carry >=1 intact L1HS ORF1p; 1,341 dual-intact L1 loci; includes 18 UNK haplotypes in global total)",
+    "source": "Pan-HERV 377-donor / 754-haplotype clean_pfam_orfs_GRCh38.tsv.gz (L1HS orf1p >=1 intact copy per haplotype)",
+    "unit": "haplotype_carrying_at_least_one_intact_l1hs_orf1p"
+  },
+  "NETLGKTLW__ERV3-1": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 89.77,
+      "EAS": 76.47,
+      "EUR": 86.67,
+      "SAS": 84.72
+    },
+    "hprc_pct": 88.31,
+    "n_eval": 462,
+    "n_ok": 408,
+    "pep_hprc_counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "pep_hprc_pct": 88.31,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (408/462 intact 604 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:64991212-64993026 -, 604 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "NLKPDTAQK__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 17.1,
+      "AMR": 58.0,
+      "EAS": 57.8,
+      "EUR": 51.7,
+      "SAS": 40.3
+    },
+    "hprc_pct": 41.99,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56174843-56175002:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56174843-56175002:-, 53 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "NLNHSPISV__LINC02119": {
+    "hprc_anc": {
+      "AFR": 97.9,
+      "AMR": 95.5,
+      "EAS": 97.1,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 97.84,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000508853.1_1_5:38151970-38152237:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000508853.1_1_5:38151970-38152237:+, 89 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "NRAPLTHKM__ERVK-19": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19q12 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "NRAPLTHKM__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "87/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.86
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "NRAPLTHKM__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "12/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 13.64
+    },
+    "hprc_pct": 13.36,
+    "n_eval": 584,
+    "n_ok": 78,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (78/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "NRPERPTSL__LINC02099": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29648772-29654353:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29648772-29654353:+, 43 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "NRPRHFHSF__ERVH48-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "59/60",
+      "SAS": "71/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 160 aa Env ORF; exact 9-mer NRPRHFHSF present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr21:42918524-42919006 -, 160 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "NVSDKRRTL__LINC00588": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58193267-58194656:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58193267-58194656:+, 61 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QINMKIPLK__LINC00588": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58193267-58194656:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58193267-58194656:+, 61 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QLLCSVYYL__LINC00588": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58192902-58193274:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58192902-58193274:+, 124 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QLPATVPSL__ERVMER61-1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000429725.1_1_1:187610518-187611005:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000429725.1_1_1:187610518-187611005:+, 117 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QMKLPSTKK__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical rec; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical rec)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "QPCGTTQNL__THE1B_chr2_113M": {
+    "counts": {
+      "AFR": "137/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 97.86,
+      "AMR": 98.86,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.13,
+    "n_eval": 462,
+    "n_ok": 458,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (458/462 exact 9-mer match; THE1B_chr2_113M_31aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (THE1B_chr2_113M_31aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "QPLQLMSSF__LINC02099": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29605922-29647884:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29605922-29647884:+, 70 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QPMLFSKYL__LINC00588": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58197108-58197267:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58197108-58197267:+, 53 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QPRCSLARV__AC005256.1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000586506.1_1_19:1748533-1748623:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000586506.1_1_19:1748533-1748623:+, 30 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QSFRKSSAL__RP1-155D22.2": {
+    "hprc_anc": {
+      "AFR": 60.7,
+      "AMR": 98.9,
+      "EAS": 100.0,
+      "EUR": 95.0,
+      "SAS": 97.2
+    },
+    "hprc_pct": 86.8,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000564697.1_1_6:164506107-164506446:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000564697.1_1_6:164506107-164506446:-, 113 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "QVYPTAPKR__ERVK-7": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "185/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 98.4,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.49,
+    "n_eval": 584,
+    "n_ok": 581,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (581/584 intact canonical np9; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_1q22 canonical np9)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "QYFTYHTHI__ERVH48-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 160 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr21:42918524-42919006 -, 160 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "RFPSLNHSW__ERV3-1": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 89.77,
+      "EAS": 76.47,
+      "EUR": 86.67,
+      "SAS": 84.72
+    },
+    "hprc_pct": 88.31,
+    "n_eval": 462,
+    "n_ok": 408,
+    "pep_hprc_counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "60/72"
+    },
+    "pep_hprc_pct": 88.1,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (408/462 intact 604 aa Env ORF; exact 9-mer RFPSLNHSW present in 407/462 (88.1%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:64991212-64993026 -, 604 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "RIKSRYLHV__AC005256.1": {
+    "hprc_anc": {
+      "AFR": 97.1,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 98.3,
+      "SAS": 100.0
+    },
+    "hprc_pct": 98.7,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000592934.1_1_19:1748219-1748741:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000592934.1_1_19:1748219-1748741:+, 117 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RLETSLSEK__LINC00588": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58192902-58193274:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58192902-58193274:+, 124 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RLFSHKTNI__LINC00588": {
+    "hprc_anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58197108-58197267:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58197108-58197267:+, 53 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RLIPYDWEI__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "142/188",
+      "AMR": "82/104",
+      "EAS": "68/120",
+      "EUR": "61/76",
+      "SAS": "62/88"
+    },
+    "hprc_anc": {
+      "AFR": 75.53,
+      "AMR": 78.85,
+      "EAS": 56.67,
+      "EUR": 80.26,
+      "SAS": 70.45
+    },
+    "hprc_pct": 72.09,
+    "n_eval": 584,
+    "n_ok": 421,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (421/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "RLIPYDWEI__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "RLKKKKKNK__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 17.1,
+      "AMR": 58.0,
+      "EAS": 57.8,
+      "EUR": 51.7,
+      "SAS": 40.3
+    },
+    "hprc_pct": 41.99,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56174843-56175002:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56174843-56175002:-, 53 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RLKRGTRMK__RP1-155D22.2": {
+    "hprc_anc": {
+      "AFR": 60.7,
+      "AMR": 98.9,
+      "EAS": 100.0,
+      "EUR": 95.0,
+      "SAS": 97.2
+    },
+    "hprc_pct": 86.8,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000564697.1_1_6:164506107-164506446:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000564697.1_1_6:164506107-164506446:-, 113 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RLLEGNFSL__ERVMER34-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 90.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 96.97,
+    "n_eval": 462,
+    "n_ok": 448,
+    "pep_hprc_counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 96.97,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (448/462 intact 563 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr4:52743829-52745520 -, 563 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "RLSEIMEEV__LNCAROD": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c10norep80)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c10norep80)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "RLTEENPTL__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 79.3,
+      "AMR": 92.0,
+      "EAS": 91.2,
+      "EUR": 88.3,
+      "SAS": 90.3
+    },
+    "hprc_pct": 87.23,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108963414-108963795:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108963414-108963795:+, 127 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RPASPRSDV__ERVW-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.61
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "n_ok": 461,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "pep_hprc_pct": 99.78,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/462 intact 538 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:92468765-92470381 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "RPERPTSLM__LINC02099": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29648772-29654353:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29648772-29654353:+, 43 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RPKISVQQM__ERVPABLB-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "139/140",
+      "AMR": "81/88",
+      "EAS": "100/102",
+      "EUR": "55/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 99.29,
+      "AMR": 92.05,
+      "EAS": 98.04,
+      "EUR": 91.67,
+      "SAS": 98.61
+    },
+    "hprc_pct": 96.54,
+    "n_eval": 462,
+    "n_ok": 446,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (446/462 intact 514 aa Env ORF; exact 9-mer RPKISVQQM present in 462/462 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr3:16770303-16771847 +, 514 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "RPPQLRGTI__THE1A-_ALDH1A2": {
+    "counts": {
+      "AFR": "101/140",
+      "AMR": "72/88",
+      "EAS": "61/102",
+      "EUR": "49/60",
+      "SAS": "61/72"
+    },
+    "hprc_anc": {
+      "AFR": 72.14,
+      "AMR": 81.82,
+      "EAS": 59.8,
+      "EUR": 81.67,
+      "SAS": 84.72
+    },
+    "hprc_pct": 74.46,
+    "n_eval": 462,
+    "n_ok": 344,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (344/462 exact 9-mer match; THE1A->ALDH1A2_48aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (THE1A->ALDH1A2_48aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "RPPRPCSSL__ENSG00000286230": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c19norep243)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c19norep243)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "RPRHFHSFI__ERVH48-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "59/60",
+      "SAS": "71/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 160 aa Env ORF; exact 9-mer RPRHFHSFI present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr21:42918524-42919006 -, 160 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "RPRQQAALL__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56175264-56176148:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56175264-56176148:-, 67 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RPTSLMTSF__LINC02099": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29648772-29654353:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29648772-29654353:+, 43 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RVYRGTHGH__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 69.3,
+      "AMR": 89.8,
+      "EAS": 92.2,
+      "EUR": 76.7,
+      "SAS": 95.8
+    },
+    "hprc_pct": 83.33,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56174916-56175210:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56174916-56175210:-, 98 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "RYRKPFYTI__ERVK-18": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "hprc_anc": {
+      "AFR": 53.57,
+      "AMR": 37.5,
+      "EAS": 30.39,
+      "EUR": 71.67,
+      "SAS": 41.67
+    },
+    "hprc_pct": 45.89,
+    "n_eval": 462,
+    "n_ok": 212,
+    "pep_hprc_counts": {
+      "AFR": "76/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "pep_hprc_pct": 46.1,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (212/462 intact 560 aa Env ORF (internal-ATG 560 aa K18.2/K18.3 Env ORF; canonical 581 aa Type-1 Env is broken by W147*); exact 9-mer RYRKPFYTI present in 213/462 (46.1%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr1:160697328-160699010 +, 560 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "SEWPINKTL__ERVPABLB-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "139/140",
+      "AMR": "81/88",
+      "EAS": "100/102",
+      "EUR": "55/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 99.29,
+      "AMR": 92.05,
+      "EAS": 98.04,
+      "EUR": 91.67,
+      "SAS": 98.61
+    },
+    "hprc_pct": 96.54,
+    "n_eval": 462,
+    "n_ok": 446,
+    "pep_hprc_counts": {
+      "AFR": "139/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (446/462 intact 514 aa Env ORF; exact 9-mer SEWPINKTL present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr3:16770303-16771847 +, 514 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "SFFCQHLAF__ENSG00000266928": {
+    "counts": {
+      "AFR": "139/139",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 461,
+    "n_ok": 461,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/461 exact 9-mer match; ENST00000837855_95aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000837855_95aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "SLGPIMLTK__ERV3-1": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 89.77,
+      "EAS": 76.47,
+      "EUR": 86.67,
+      "SAS": 84.72
+    },
+    "hprc_pct": 88.31,
+    "n_eval": 462,
+    "n_ok": 408,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (408/462 intact 604 aa Env ORF; exact 9-mer SLGPIMLTK present in 462/462 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:64991212-64993026 -, 604 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "SLQSQQAGK__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 84.3,
+      "AMR": 89.8,
+      "EAS": 90.2,
+      "EUR": 83.3,
+      "SAS": 84.7
+    },
+    "hprc_pct": 86.58,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108974369-108974633:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108974369-108974633:+, 88 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SPFSRFPSL__ERV3-1": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "61/72"
+    },
+    "hprc_anc": {
+      "AFR": 98.57,
+      "AMR": 89.77,
+      "EAS": 76.47,
+      "EUR": 86.67,
+      "SAS": 84.72
+    },
+    "hprc_pct": 88.31,
+    "n_eval": 462,
+    "n_ok": 408,
+    "pep_hprc_counts": {
+      "AFR": "138/140",
+      "AMR": "79/88",
+      "EAS": "78/102",
+      "EUR": "52/60",
+      "SAS": "60/72"
+    },
+    "pep_hprc_pct": 88.1,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (408/462 intact 604 aa Env ORF; exact 9-mer SPFSRFPSL present in 407/462 (88.1%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:64991212-64993026 -, 604 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "SPIAKQIEA__HERV9NC-_ENSG00000298500": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "101/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 99.02,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "n_ok": 461,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/462 exact 9-mer match; HERV9NC->ENSG00000298500_63aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (HERV9NC->ENSG00000298500_63aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "SPPPPRRLA__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108963859-108964111:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108963859-108964111:+, 84 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SPQPHTHEL__ENSG00000266928": {
+    "counts": {
+      "AFR": "136/139",
+      "AMR": "82/88",
+      "EAS": "75/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 97.84,
+      "AMR": 93.18,
+      "EAS": 73.53,
+      "EUR": 100.0,
+      "SAS": 98.61
+    },
+    "hprc_pct": 91.97,
+    "n_eval": 461,
+    "n_ok": 424,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (424/461 exact 9-mer match; ENST00000837855_95aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000837855_95aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "SPRDGKKQT__LINC01531": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000601669.6_1_19:35900308-35910156:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000601669.6_1_19:35900308-35910156:+, 94 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SPSAEFTSI__LINC01531": {
+    "hprc_anc": {
+      "AFR": 55.7,
+      "AMR": 90.9,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 81.9
+    },
+    "hprc_pct": 78.79,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000601669.6_1_19:35899941-35902103:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000601669.6_1_19:35899941-35902103:+, 113 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SPVLLHFAL__RP11-297P16.4": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000509399.1_1_4:104480125-104480251:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000509399.1_1_4:104480125-104480251:-, 42 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SRHGRLHFV__ERVK-7": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "185/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "88/88"
+    },
+    "hprc_anc": {
+      "AFR": 98.4,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.49,
+    "n_eval": 584,
+    "n_ok": 581,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (581/584 intact canonical np9; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_1q22 canonical np9)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "SSCLPSDVY__LINC02119": {
+    "hprc_anc": {
+      "AFR": 97.9,
+      "AMR": 95.5,
+      "EAS": 97.1,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 97.84,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000508853.1_1_5:38151970-38152237:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000508853.1_1_5:38151970-38152237:+, 89 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SSRSQPIKK__LINC02119": {
+    "hprc_anc": {
+      "AFR": 97.9,
+      "AMR": 95.5,
+      "EAS": 97.1,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 97.84,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000508853.1_1_5:38151970-38152237:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000508853.1_1_5:38151970-38152237:+, 89 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "STETPGTAY__ERVFRD-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 538 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr6:11103694-11105310 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "SWASPSAEF__LINC01531": {
+    "hprc_anc": {
+      "AFR": 55.7,
+      "AMR": 90.9,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 81.9
+    },
+    "hprc_pct": 78.79,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000601669.6_1_19:35899941-35902103:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000601669.6_1_19:35899941-35902103:+, 113 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SWLGRAPSL__LINC01115": {
+    "hprc_anc": {
+      "AFR": 57.9,
+      "AMR": 75.0,
+      "EAS": 54.9,
+      "EUR": 71.7,
+      "SAS": 72.2
+    },
+    "hprc_pct": 64.5,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000606068.1_1_2:739866-740160:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000606068.1_1_2:739866-740160:-, 98 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SYAPPITTL__ERVH-3": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c6norep135)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c6norep135)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "SYPAKLSFI__LINE-1_L1HS": {
+    "counts": {
+      "AFR": "254/254",
+      "AMR": "100/100",
+      "EAS": "152/152",
+      "EUR": "108/108",
+      "SAS": "122/122"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 754,
+    "n_ok": 754,
+    "pop_denominator": "Multi-locus HPRC Rel. 2-3 survey (754/754 haplotypes carry >=1 intact L1HS ORF1p; 1,341 dual-intact L1 loci; includes 18 UNK haplotypes in global total)",
+    "source": "Pan-HERV 377-donor / 754-haplotype clean_pfam_orfs_GRCh38.tsv.gz (L1HS orf1p >=1 intact copy per haplotype)",
+    "unit": "haplotype_carrying_at_least_one_intact_l1hs_orf1p"
+  },
+  "SYQAPNNTW__ERVS71-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "hprc_anc": {
+      "AFR": 85.0,
+      "AMR": 57.95,
+      "EAS": 47.06,
+      "EUR": 76.67,
+      "SAS": 69.44
+    },
+    "hprc_pct": 67.97,
+    "n_eval": 462,
+    "n_ok": 314,
+    "pep_hprc_counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "pep_hprc_pct": 67.97,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (314/462 intact 626 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:20369432-20371312 +, 626 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "SYSENHRGL__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56175264-56176148:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56175264-56176148:-, 67 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "SYSFLLTSF__ERVS71-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "119/140",
+      "AMR": "51/88",
+      "EAS": "48/102",
+      "EUR": "46/60",
+      "SAS": "50/72"
+    },
+    "hprc_anc": {
+      "AFR": 85.0,
+      "AMR": 57.95,
+      "EAS": 47.06,
+      "EUR": 76.67,
+      "SAS": 69.44
+    },
+    "hprc_pct": 67.97,
+    "n_eval": 462,
+    "n_ok": 314,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (314/462 intact 626 aa Env ORF; exact 9-mer SYSFLLTSF present in 462/462 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:20369432-20371312 +, 626 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "TLFAWVSPV__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 92.1,
+      "AMR": 92.0,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 90.3
+    },
+    "hprc_pct": 91.34,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108964153-108974345:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108964153-108974345:+, 59 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "TLLGISWSL__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 84.3,
+      "AMR": 89.8,
+      "EAS": 90.2,
+      "EUR": 83.3,
+      "SAS": 84.7
+    },
+    "hprc_pct": 86.58,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108974369-108974633:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108974369-108974633:+, 88 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "TPAPPRGYF__ERVFC1-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "104/139",
+      "AMR": "86/88",
+      "EAS": "97/102",
+      "EUR": "59/60",
+      "SAS": "70/72"
+    },
+    "hprc_anc": {
+      "AFR": 74.82,
+      "AMR": 97.73,
+      "EAS": 95.1,
+      "EUR": 98.33,
+      "SAS": 97.22
+    },
+    "hprc_pct": 90.24,
+    "n_eval": 461,
+    "n_ok": 416,
+    "pep_hprc_counts": {
+      "AFR": "139/139",
+      "AMR": "88/88",
+      "EAS": "98/102",
+      "EUR": "60/60",
+      "SAS": "70/72"
+    },
+    "pep_hprc_pct": 98.7,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (416/461 intact 527 aa Env ORF; exact 9-mer TPAPPRGYF present in 455/461 (98.7%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:153409528-153411111 -, 527 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "TPDGKSHPV__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 84.3,
+      "AMR": 89.8,
+      "EAS": 90.2,
+      "EUR": 83.3,
+      "SAS": 84.7
+    },
+    "hprc_pct": 86.58,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108974369-108974633:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108974369-108974633:+, 88 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "TPNLAHLSF__LINC00589": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; ENST00000506121_67aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000506121_67aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "TPRHIIVRF__LINE-1_L1HS": {
+    "counts": {
+      "AFR": "254/254",
+      "AMR": "100/100",
+      "EAS": "152/152",
+      "EUR": "108/108",
+      "SAS": "122/122"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 754,
+    "n_ok": 754,
+    "pop_denominator": "Multi-locus HPRC Rel. 2-3 survey (754/754 haplotypes carry >=1 intact L1HS ORF1p; 1,341 dual-intact L1 loci; includes 18 UNK haplotypes in global total)",
+    "source": "Pan-HERV 377-donor / 754-haplotype clean_pfam_orfs_GRCh38.tsv.gz (L1HS orf1p >=1 intact copy per haplotype)",
+    "unit": "haplotype_carrying_at_least_one_intact_l1hs_orf1p"
+  },
+  "TRQEKQLSF__LINC01531": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000536898.5_1_19:35900271-35900361:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000536898.5_1_19:35900271-35900361:+, 29 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "TSTLPNLVY__LINC03032": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; ENST00000771470_59aa)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (ENST00000771470_59aa)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "TTSTQFYYK__ERVW-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.61
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "n_ok": 461,
+    "pep_hprc_counts": {
+      "AFR": "139/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/462 intact 538 aa Env ORF; exact 9-mer TTSTQFYYK present in 460/462 (99.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:92468765-92470381 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "TVDSNQQTY__ERVFRD-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 538 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr6:11103694-11105310 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "VLFFYTYSL__ERVH-3": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c6norep134)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c6norep134)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "VLRSRVHVM__LINC01531": {
+    "hprc_anc": {
+      "AFR": 55.7,
+      "AMR": 90.9,
+      "EAS": 92.2,
+      "EUR": 88.3,
+      "SAS": 81.9
+    },
+    "hprc_pct": 78.79,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000601669.6_1_19:35899941-35902103:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000601669.6_1_19:35899941-35902103:+, 113 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "VMLNSMWQL__LINC02577": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c7norep160)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c7norep160)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "VPLLGPAAL__ERVV-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 318,
+    "n_ok": 318,
+    "pep_hprc_counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (318/318 intact 477 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:53014091-53015524 +, 477 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "VTYKMHNVK__LINC02099": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000523123.5_1_8:29647883-29648749:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000523123.5_1_8:29647883-29648749:+, 73 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "VWQGSLQNF__ERVFC1-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "104/139",
+      "AMR": "86/88",
+      "EAS": "97/102",
+      "EUR": "59/60",
+      "SAS": "70/72"
+    },
+    "hprc_anc": {
+      "AFR": 74.82,
+      "AMR": 97.73,
+      "EAS": 95.1,
+      "EUR": 98.33,
+      "SAS": 97.22
+    },
+    "hprc_pct": 90.24,
+    "n_eval": 461,
+    "n_ok": 416,
+    "pep_hprc_counts": {
+      "AFR": "139/139",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (416/461 intact 527 aa Env ORF; exact 9-mer VWQGSLQNF present in 461/461 (100.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:153409528-153411111 -, 527 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "VYKGFPPKW__ERVMER34-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 90.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 96.97,
+    "n_eval": 462,
+    "n_ok": 448,
+    "pep_hprc_counts": {
+      "AFR": "126/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 96.97,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (448/462 intact 563 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr4:52743829-52745520 -, 563 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "VYRGTHGHF__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 69.3,
+      "AMR": 89.8,
+      "EAS": 92.2,
+      "EUR": 76.7,
+      "SAS": 95.8
+    },
+    "hprc_pct": 83.33,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56174916-56175210:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56174916-56175210:-, 98 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "VYYLFSERL__LINC00588": {
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000521663.1_1_8:58192902-58193274:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000521663.1_1_8:58192902-58193274:+, 124 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "WLDGVTILL__ENSG00000205300": {
+    "counts": {
+      "AFR": "139/140",
+      "AMR": "87/87",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 99.29,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 461,
+    "n_ok": 460,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (460/461 exact 9-mer match; c20norep14)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c20norep14)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "WLDPEAQAF__RP4-718J7.4": {
+    "hprc_anc": {
+      "AFR": 69.3,
+      "AMR": 89.8,
+      "EAS": 92.2,
+      "EUR": 76.7,
+      "SAS": 95.8
+    },
+    "hprc_pct": 83.33,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000424850.1_1_20:56174916-56175210:-)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000424850.1_1_20:56174916-56175210:-, 98 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "WMDNPIEVY__ERVK-18": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "75/140",
+      "AMR": "33/88",
+      "EAS": "31/102",
+      "EUR": "43/60",
+      "SAS": "30/72"
+    },
+    "hprc_anc": {
+      "AFR": 53.57,
+      "AMR": 37.5,
+      "EAS": 30.39,
+      "EUR": 71.67,
+      "SAS": 41.67
+    },
+    "hprc_pct": 45.89,
+    "n_eval": 462,
+    "n_ok": 212,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.78,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (212/462 intact 560 aa Env ORF (internal-ATG 560 aa K18.2/K18.3 Env ORF; canonical 581 aa Type-1 Env is broken by W147*); exact 9-mer WMDNPIEVY present in 461/462 (99.8%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr1:160697328-160699010 +, 560 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "WMDNPTEVY__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "182/188",
+      "AMR": "104/104",
+      "EAS": "120/120",
+      "EUR": "76/76",
+      "SAS": "87/88"
+    },
+    "hprc_anc": {
+      "AFR": 96.81,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.86
+    },
+    "hprc_pct": 98.8,
+    "n_eval": 584,
+    "n_ok": 577,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (577/584 intact canonical env; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical env)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "WMSLDWELY__ERVE-5": {
+    "counts": {
+      "AFR": "96/140",
+      "AMR": "83/88",
+      "EAS": "102/102",
+      "EUR": "56/60",
+      "SAS": "70/72"
+    },
+    "hprc_anc": {
+      "AFR": 68.57,
+      "AMR": 94.32,
+      "EAS": 100.0,
+      "EUR": 93.33,
+      "SAS": 97.22
+    },
+    "hprc_pct": 88.1,
+    "n_eval": 462,
+    "n_ok": 407,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (407/462 exact 9-mer match; c19norep108)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c19norep108)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "WQLDWTQVL__LINC02577": {
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 exact 9-mer match; c7norep160)",
+    "source": "HPRC v2.0 wave VCF GRCh38 exact-peptide match (c7norep160)",
+    "unit": "exact_peptide_match_haplotype"
+  },
+  "WYAPNGTQW__ERVPABLB-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "139/140",
+      "AMR": "81/88",
+      "EAS": "100/102",
+      "EUR": "55/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 99.29,
+      "AMR": 92.05,
+      "EAS": 98.04,
+      "EUR": 91.67,
+      "SAS": 98.61
+    },
+    "hprc_pct": 96.54,
+    "n_eval": 462,
+    "n_ok": 446,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "87/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 99.78,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (446/462 intact 514 aa Env ORF; exact 9-mer WYAPNGTQW present in 461/462 (99.8%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr3:16770303-16771847 +, 514 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "YFKKIENMF__RP11-131J3.1": {
+    "hprc_anc": {
+      "AFR": 79.3,
+      "AMR": 92.0,
+      "EAS": 91.2,
+      "EUR": 88.3,
+      "SAS": 90.3
+    },
+    "hprc_pct": 87.23,
+    "n_eval": 462,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (n=462; nuORFdb ENST00000419814.1_1_1:108963414-108963795:+)",
+    "source": "HPRC v2.0 nuORFdb screen (ENST00000419814.1_1_1:108963414-108963795:+, 127 aa)",
+    "unit": "orf_intact_haplotype"
+  },
+  "YLLPKAHTV__ERVV-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "99/99",
+      "AMR": "67/67",
+      "EAS": "62/62",
+      "EUR": "38/38",
+      "SAS": "52/52"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 318,
+    "n_ok": 318,
+    "pep_hprc_counts": {
+      "AFR": "73/99",
+      "AMR": "66/67",
+      "EAS": "61/62",
+      "EUR": "38/38",
+      "SAS": "50/52"
+    },
+    "pep_hprc_pct": 90.57,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (318/318 intact 477 aa Env ORF; exact 9-mer YLLPKAHTV present in 288/318 (90.6%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr19:53014091-53015524 +, 477 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "YPQPPTRRL__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "142/188",
+      "AMR": "82/104",
+      "EAS": "68/120",
+      "EUR": "61/76",
+      "SAS": "62/88"
+    },
+    "hprc_anc": {
+      "AFR": 75.53,
+      "AMR": 78.85,
+      "EAS": 56.67,
+      "EUR": 80.26,
+      "SAS": 70.45
+    },
+    "hprc_pct": 72.09,
+    "n_eval": 584,
+    "n_ok": 421,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (421/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "YPQPPTRRL__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "YRGEMQQYF__ERVH48-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 160 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr21:42918524-42919006 -, 160 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "YRHPDFPLL__ERVFRD-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "hprc_pct": 100.0,
+    "n_eval": 462,
+    "n_ok": 462,
+    "pep_hprc_counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "72/72"
+    },
+    "pep_hprc_pct": 100.0,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (462/462 intact 538 aa Env ORF)",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr6:11103694-11105310 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  },
+  "YRPPLESQY__HERV-K113": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "40/188",
+      "AMR": "5/104",
+      "EAS": "14/120",
+      "EUR": "5/76",
+      "SAS": "13/88"
+    },
+    "hprc_anc": {
+      "AFR": 21.28,
+      "AMR": 4.81,
+      "EAS": 11.67,
+      "EUR": 6.58,
+      "SAS": 14.77
+    },
+    "hprc_pct": 13.53,
+    "n_eval": 584,
+    "n_ok": 79,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (79/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_19p12b canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "YRPPPESQY__ERVK-6": {
+    "clear_prose_unverified": true,
+    "counts": {
+      "AFR": "142/188",
+      "AMR": "82/104",
+      "EAS": "68/120",
+      "EUR": "61/76",
+      "SAS": "62/88"
+    },
+    "hprc_anc": {
+      "AFR": 75.53,
+      "AMR": 78.85,
+      "EAS": 56.67,
+      "EUR": 80.26,
+      "SAS": 70.45
+    },
+    "hprc_pct": 72.09,
+    "n_eval": 584,
+    "n_ok": 421,
+    "pop_denominator": "292-donor / 584-haplotype HML-2 panel (421/584 intact canonical gag; includes 8 UNK haplotypes in global total)",
+    "source": "PanDarkDB 292-donor HML-2 panel (HML-2_7p22.1 canonical gag)",
+    "unit": "canonical_orf_intact_haplotype"
+  },
+  "YTEQDLYSY__ERVW-1": {
+    "clear_prose_unverified": false,
+    "counts": {
+      "AFR": "140/140",
+      "AMR": "88/88",
+      "EAS": "102/102",
+      "EUR": "60/60",
+      "SAS": "71/72"
+    },
+    "hprc_anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 98.61
+    },
+    "hprc_pct": 99.78,
+    "n_eval": 462,
+    "n_ok": 461,
+    "pep_hprc_counts": {
+      "AFR": "99/140",
+      "AMR": "74/88",
+      "EAS": "73/102",
+      "EUR": "39/60",
+      "SAS": "57/72"
+    },
+    "pep_hprc_pct": 74.03,
+    "pop_denominator": "HPRC v2.0 phased haplotypes (461/462 intact 538 aa Env ORF; exact 9-mer YTEQDLYSY present in 342/462 (74.0%))",
+    "source": "HPRC v2.0 wave VCF GRCh38 (chr7:92468765-92470381 -, 538 aa CDS)",
+    "unit": "full_length_orf_intact_haplotype"
+  }
+}
