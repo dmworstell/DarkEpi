@@ -745,16 +745,16 @@ function updateDarkEpiFacetCounts(filtered, narrowed, activeFilterCount) {
   const scope = document.getElementById('facet-scope-note');
   if (scope) {
     scope.textContent = narrowed
-      ? `Counts: in results (${filtered.length}) / catalog (${APP.epitopes.length})`
-      : `Catalog totals (${APP.epitopes.length} epitopes)`;
+      ? `Record counts: in results (${filtered.length}) / catalog (${APP.epitopes.length})`
+      : `Catalog totals (${APP.epitopes.length} records)`;
   }
   const mobLbl = document.getElementById('mobile-filter-lbl');
   if (mobLbl) mobLbl.textContent = activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters';
   const mobCnt = document.getElementById('mobile-ep-count');
   if (mobCnt) {
     mobCnt.textContent = narrowed
-      ? `${filtered.length} of ${APP.epitopes.length} epitopes`
-      : `${APP.epitopes.length} epitopes`;
+      ? `${filtered.length} of ${APP.epitopes.length} records`
+      : `${APP.epitopes.length} record${APP.epitopes.length === 1 ? '' : 's'}`;
   }
 }
 
@@ -938,13 +938,13 @@ function renderEpitopes(narrowed = null) {
 
   const isNarrowed = narrowed === null ? list.length < APP.epitopes.length : narrowed;
   document.getElementById('ep-count').textContent = isNarrowed
-    ? `${list.length} of ${APP.epitopes.length} epitopes`
-    : `${list.length} epitopes`;
+    ? `${list.length} of ${APP.epitopes.length} records`
+    : `${list.length} record${list.length === 1 ? '' : 's'}`;
   const scopeEl = document.getElementById('ep-export-scope');
   if (scopeEl) {
     scopeEl.textContent = isNarrowed
-      ? `Export matching results (${list.length}):`
-      : `Export full catalog (${list.length}):`;
+      ? `Export matching records (${list.length}):`
+      : `Export full catalog (${list.length} records):`;
   }
 
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -962,7 +962,7 @@ function renderEpitopes(narrowed = null) {
       ? ` This locus from PanDarkDB does not currently have curated HLA-I epitopes in DarkEpi's pre-alpha release.`
       : ` Try clearing a filter or searching by cancer (CRC, GBM, AML, melanoma), HERV locus (ERVV-2, ERVK-7 / K102), UniProt ID, or HLA allele.`;
     tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:24px 14px;line-height:1.6;">
-      <strong>No curated epitopes matched${rawQ ? ` &ldquo;${esc(rawQ)}&rdquo;` : ''}.</strong>${extraHint}
+      <strong>No curated records matched${rawQ ? ` &ldquo;${esc(rawQ)}&rdquo;` : ''}.</strong>${extraHint}
       <div class="link-bar" style="margin-top:8px;">
         <button type="button" class="act-link" onclick="resetFindFilters()">Reset all filters</button>${panBack}
       </div>
@@ -1019,7 +1019,7 @@ function renderEpitopes(narrowed = null) {
   });
 
   const pager = document.getElementById('ep-pager');
-  pager.innerHTML = `<span>Showing ${list.length ? (epPage - 1) * PAGE_SIZE + 1 : 0}–${Math.min(epPage * PAGE_SIZE, list.length)} of ${list.length}</span>
+  pager.innerHTML = `<span>Showing ${list.length ? (epPage - 1) * PAGE_SIZE + 1 : 0}–${Math.min(epPage * PAGE_SIZE, list.length)} of ${list.length} record${list.length === 1 ? '' : 's'}</span>
     <div style="display:flex;gap:8px;">
       <button type="button" class="btn btn-sm" ${epPage <= 1 ? 'disabled' : ''} id="ep-prev">Previous</button>
       <button type="button" class="btn btn-sm" ${epPage >= totalPages ? 'disabled' : ''} id="ep-next">Next</button>
@@ -1077,7 +1077,7 @@ function renderTargetsTable() {
   });
   filteredTargetRows = rows;
 
-  document.getElementById('ep-count').textContent = `${rows.length} target${rows.length === 1 ? '' : 's'} (${filteredEpitopes.length} epitopes)`;
+  document.getElementById('ep-count').textContent = `${rows.length} target${rows.length === 1 ? '' : 's'} (${filteredEpitopes.length} record${filteredEpitopes.length === 1 ? '' : 's'})`;
   const scopeEl = document.getElementById('ep-export-scope');
   if (scopeEl) scopeEl.textContent = `Export targets (${rows.length}):`;
   const tb = document.getElementById('tgt-tbody');
@@ -1150,9 +1150,9 @@ function renderCancersTable() {
     return c * st.dir;
   });
 
-  document.getElementById('ep-count').textContent = `${rows.length} cancer types (${filteredEpitopes.length} epitopes)`;
+  document.getElementById('ep-count').textContent = `${rows.length} cancer type${rows.length === 1 ? '' : 's'} (${filteredEpitopes.length} record${filteredEpitopes.length === 1 ? '' : 's'})`;
   const scopeEl = document.getElementById('ep-export-scope');
-  if (scopeEl) scopeEl.textContent = `Export epitopes (${filteredEpitopes.length}):`;
+  if (scopeEl) scopeEl.textContent = `Export records (${filteredEpitopes.length}):`;
   const tb = document.getElementById('can-tbody');
   tb.innerHTML = '';
   rows.forEach(c => {
@@ -1561,7 +1561,7 @@ function renderOrfEpitopeMapSvg(e) {
   ORF_MAP_VIEW = { gene: e.gene, curId: e.id, curPep: e.pep, orfLen, placed, start: 1, end: orfLen };
   return `<div id="orf-map-card" class="svg-card" title="Scroll wheel to zoom · drag to pan">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-      <span class="note-line"><strong>${esc(e.gene)}</strong> · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'}</span>
+      <span class="note-line"><strong>${esc(e.gene)}</strong> · ${placed.length} mapped record${placed.length === 1 ? '' : 's'}</span>
       <div class="link-bar">
         <span id="orf-map-range-lbl" class="note-line mono">aa 1–${orfLen}</span>
         <span class="sep-dot">&middot;</span>
@@ -2484,7 +2484,7 @@ function populateCoveragePresets() {
   });
 
   const opts = [];
-  if (selectedPanel.size > 0) opts.push(`<option value="__panel__">My Selected Panel (${selectedPanel.size} epitopes)</option>`);
+  if (selectedPanel.size > 0) opts.push(`<option value="__panel__">My Selected Panel (${selectedPanel.size} record${selectedPanel.size === 1 ? '' : 's'})</option>`);
   const sortedGenes = [...byGene.values()].sort((a, b) => (b.nSafe - a.nSafe) || a.gene.localeCompare(b.gene));
   sortedGenes.forEach(g => {
     const key = `gene:${g.gene}`;
@@ -2526,7 +2526,7 @@ function applyCovPreset() {
       return hits.length ? { cell, hits: [...new Set(hits)] } : null;
     }).filter(Boolean).sort((a, b) => b.hits.length - a.hits.length);
 
-    panelBox.innerHTML = `<div style="font-size:12.5px;color:var(--faint);margin-bottom:8px;">Selected panel epitopes (${eps.length})</div>` +
+    panelBox.innerHTML = `<div style="font-size:12.5px;color:var(--faint);margin-bottom:8px;">Selected panel records (${eps.length})</div>` +
       eps.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--bg);font-size:12.5px;">
         <span><strong class="mono">${esc(e.pep)}</strong> · ${esc(e.gene)} <span class="note-line">${esc(e.hla)}</span></span>
         <button class="pep-link" style="font-family:var(--font);" onclick="togglePanelId('${esc(e.id)}');populateCoveragePresets();applyCovPreset()">Remove</button>
@@ -2582,7 +2582,7 @@ function recalcCoverage() {
       const hlaPairs = hlaList.map(al => `${al.replace('HLA-', '')}: ${((freqs[al]?.[p] || 0) * 100).toFixed(1)}%`);
       return { p, hapPct: null, locusLabel: locusStrs.join('; '), hlaPairs, hlaMap: Object.fromEntries(hlaList.map(al => [al, freqs[al]?.[p] ?? null])) };
     });
-    document.getElementById('cov-note').textContent = `Selected panel (${eps.length} records across ${panelTargets.length} source${panelTargets.length === 1 ? '' : 's'}, ${hlaList.length} HLA-I alleles). ${freqNote}`;
+    document.getElementById('cov-note').textContent = `Selected panel (${eps.length} record${eps.length === 1 ? '' : 's'} across ${panelTargets.length} source${panelTargets.length === 1 ? '' : 's'}, ${hlaList.length} HLA-I alleles). ${freqNote}`;
   } else {
     hlaList = [...document.querySelectorAll('.cov-hla:checked')].map(cb => cb.value).sort();
     const readPct = id => {
