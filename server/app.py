@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-DarkEpi REST API Server (optional standalone Python server / Docker backend for programmatic NAR Web Server access).
-Provides real-time I=L Swiss-Prot TCR off-target screening + HPA single-cell expression lookup + target/CCLE/Prosit JSON endpoints.
+DarkEpi REST API Server (optional standalone Python server for programmatic access).
+Provides real-time I=L Swiss-Prot TCR off-target screening, HPA single-cell expression lookup,
+and static JSON endpoints for the 358-row catalog, 12-parent target subset, CCLE lines, Prosit mirrors,
+and dated manifest.
 Run locally: python3 server/app.py --port 8020
 """
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import time
@@ -78,7 +81,8 @@ def screen_peptides(peptides):
         d = best_d[qi]
         out.append({
             "pep": pep, "d_il": 3 if d >= 99 else d, "d_label": ">=3" if d >= 99 else str(d),
-            "status": "EXACT_SELF" if d == 0 else ("CAUTION_D1" if d == 1 else "SAFE"),
+            "status": "EXACT_SELF" if d == 0 else ("CLOSE_MATCH_D1" if d == 1 else "NO_PROTEOME_FLAG"),
+            "screen_label": "Exact human match" if d == 0 else ("Close match (1 aa)" if d == 1 else "No proteome flag"),
             "hits": best_hits[qi],
         })
     return {"elapsed_ms": round((time.time() - t0) * 1000, 1), "results": out}
@@ -105,14 +109,70 @@ class DarkEpiHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         p = urlparse(self.path).path
         if p in ("/", "/api/health"):
-            return self._send({"status": "ok", "service": "DarkEpi API", "n_sprot": len(PROTEINS), "n_hpa": len(HPA)})
+            mpath = os.path.join(DATA_DIR, "manifest.json")
+            if os.path.exists(mpath):
+                with open(mpath, "r", encoding="utf-8") as fh:
+                    manifest = json.load(fh)
+            else:
+                manifest = {}
+            with open(os.path.join(DATA_DIR, "epitopes.json"), "r", encoding="utf-8") as fh:
+                ep_count = len(json.load(fh))
+            with open(os.path.join(DATA_DIR, "targets.json"), "r", encoding="utf-8") as fh:
+                tgt_count = len(json.load(fh))
+            exp_ep = manifest.get("counts", {}).get("epitope_source_pairs")
+            exp_tgt = manifest.get("counts", {}).get("local_api_targets_subset")
+            sha_ok = True
+            mismatches = []
+            for fname, finfo in manifest.get("files", {}).items():
+                fp = os.path.join(DATA_DIR, fname)
+                if not os.path.exists(fp):
+                    sha_ok = False
+                    mismatches.append(f"missing:{fname}")
+                    continue
+                h = hashlib.sha256()
+                with open(fp, "rb") as fh:
+                    for ch in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(ch)
+                if h.hexdigest() != finfo.get("sha256"):
+                    sha_ok = False
+                    mismatches.append(f"sha256:{fname}")
+            if exp_ep is not None and ep_count != exp_ep:
+                sha_ok = False
+                mismatches.append(f"epitopes:{ep_count}!={exp_ep}")
+            if exp_tgt is not None and tgt_count != exp_tgt:
+                sha_ok = False
+                mismatches.append(f"targets:{tgt_count}!={exp_tgt}")
+            return self._send({
+                "status": "ok" if sha_ok else "mismatch",
+                "service": "DarkEpi API",
+                "build_date": manifest.get("build_date"),
+                "n_epitopes": ep_count,
+                "n_targets_subset": tgt_count,
+                "targets_subset_note": "/api/targets returns the 12 curated parent records; use /api/epitopes for all 358 browser peptide-source rows.",
+                "n_sprot": len(PROTEINS),
+                "n_hpa": len(HPA),
+                "manifest_verified": sha_ok,
+                "mismatches": mismatches,
+            })
+        if p == "/api/manifest":
+            with open(os.path.join(DATA_DIR, "manifest.json"), "r", encoding="utf-8") as fh:
+                return self._send(json.load(fh))
+        if p == "/api/epitopes":
+            with open(os.path.join(DATA_DIR, "epitopes.json"), "r", encoding="utf-8") as fh:
+                return self._send(json.load(fh))
         if p == "/api/targets":
-            return self._send(json.load(open(os.path.join(DATA_DIR, "targets.json"))))
+            with open(os.path.join(DATA_DIR, "targets.json"), "r", encoding="utf-8") as fh:
+                return self._send(json.load(fh))
         if p == "/api/ccle":
-            return self._send(json.load(open(os.path.join(DATA_DIR, "ccle_models.json"))))
+            with open(os.path.join(DATA_DIR, "ccle_models.json"), "r", encoding="utf-8") as fh:
+                return self._send(json.load(fh))
         if p == "/api/mirrors":
-            return self._send(json.load(open(os.path.join(DATA_DIR, "prosit_mirrors.json"))))
-        return self._send({"error": "Not found", "endpoints": ["/api/health", "/api/screen (POST)", "/api/targets", "/api/ccle", "/api/mirrors"]}, 404)
+            with open(os.path.join(DATA_DIR, "prosit_mirrors.json"), "r", encoding="utf-8") as fh:
+                return self._send(json.load(fh))
+        return self._send({
+            "error": "Not found",
+            "endpoints": ["/api/health", "/api/manifest", "/api/epitopes", "/api/targets (12-parent subset)", "/api/ccle", "/api/mirrors", "/api/screen (POST)"],
+        }, 404)
 
     def do_POST(self):
         if urlparse(self.path).path == "/api/screen":

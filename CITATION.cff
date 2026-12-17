@@ -1,11 +1,12 @@
 cff-version: 1.2.0
-title: "DarkEpi: Interactive Safety, Pangenome Coverage, and Validation Server for Dark-Genome and Radiation-Triggered Cancer Antigens"
+title: "DarkEpi: Interactive Dark-Genome Epitope Catalog, Proteome Screener, and Cell-Line Matcher"
+message: "If you use this catalog or screening interface, cite this dated release and the underlying primary studies listed in docs/data/manifest.json."
 authors:
   - family-names: Worstell
     given-names: Daniel
     affiliation: Tufts University School of Medicine (Coffin Lab)
-version: 1.0.0
-date-released: 2026-12-15
+version: "2026-12-17"
+date-released: 2026-12-17
 url: "https://dmworstell.github.io/DarkEpi/"
 repository-code: "https://github.com/dmworstell/DarkEpi"
 license: MIT

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DarkEpi — Dark-Genome Epitope Finder &amp; Safety Screener</title>
+  <title>DarkEpi — Dark-Genome Epitope Finder &amp; Proteome Screener</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?t=20261215" />
+  <link rel="stylesheet" href="css/style.css?t=20261217" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -49,7 +49,7 @@
         <img src="img/logo.svg" width="28" height="28" alt="" />
         <span class="wordmark-text">
           <span class="wordmark-title">DarkEpi</span>
-          <span class="wordmark-sub">Dark-Genome Epitope &amp; Safety Atlas</span>
+          <span class="wordmark-sub">Dark-Genome Epitope &amp; Off-Target Atlas</span>
         </span>
       </a>
 
@@ -122,12 +122,15 @@
 
           <details class="facet-group" open>
             <summary>
-              <span class="facet-title">Translation evidence</span>
+              <span class="facet-title">Highest reported evidence</span>
               <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-ev-all" checked onchange="toggleDarkEpiGroup('.f-ev-box', this.checked)" /> All</label>
             </summary>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Mass spec confirmed" checked onchange="onDarkEpiFacetChange()" /> Mass spec (HLA-I)</span><span class="facet-cnt" id="cnt-ev-ms"></span></label>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Ribo-seq / polysome" checked onchange="onDarkEpiFacetChange()" /> Ribo-seq / polysome</span><span class="facet-cnt" id="cnt-ev-ribo"></span></label>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Internal transcription (predicted ORF)" checked onchange="onDarkEpiFacetChange()" /> Internal transcription</span><span class="facet-cnt" id="cnt-ev-int"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Peptide detected" checked onchange="onDarkEpiFacetChange()" /> Peptide detected (MS)</span><span class="facet-cnt" id="cnt-ev-pep"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Protein detected" checked onchange="onDarkEpiFacetChange()" /> Protein detected (parent)</span><span class="facet-cnt" id="cnt-ev-prot"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Ribosome profiling" checked onchange="onDarkEpiFacetChange()" /> Ribosome profiling</span><span class="facet-cnt" id="cnt-ev-ribo"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="Polysome association" checked onchange="onDarkEpiFacetChange()" /> Polysome association</span><span class="facet-cnt" id="cnt-ev-poly"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="RNA detected" checked onchange="onDarkEpiFacetChange()" /> RNA detected</span><span class="facet-cnt" id="cnt-ev-rna"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-ev-box" value="ORF predicted" checked onchange="onDarkEpiFacetChange()" /> ORF predicted</span><span class="facet-cnt" id="cnt-ev-orf"></span></label>
           </details>
 
           <details class="facet-group" open>
@@ -166,7 +169,7 @@
             <div class="ctx-top">
               <div>
                 <h1>Dark-Genome Epitope Catalog</h1>
-                <p class="ctx-sub">Pre-alpha build &middot; GRCh38 / T2T-CHM13 &middot; 358 epitopes screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8 &amp; HPRC haplotypes &middot; Coffin Lab, Tufts (2026) &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
+                <p class="ctx-sub">Pre-alpha research build (2026-12-17) &middot; GRCh38 / T2T-CHM13 &middot; 358 peptide&ndash;source pairs (342 sequences) screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8/v10 &amp; HPRC haplotypes &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='RP11-59E19.4';epPage=1;renderFind(true)">RP11-59E19.4</button> <span class="sep-dot">&middot;</span> <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
               </div>
             </div>
 
@@ -202,18 +205,20 @@
             </div>
           </div>
 
+          <div id="parent-summary-bar" class="parent-summary-bar" style="display:none;"></div>
+
           <!-- View A: Flat Epitope Table -->
           <div id="view-epitopes">
             <div class="table-wrap">
-              <table>
+              <table id="ep-table">
                 <thead id="ep-thead">
                   <tr>
-                    <th class="sortable" data-sort="pep" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','pep')">Epitope &amp; Predicted HLA<span class="sort-ico"></span></button></th>
-                    <th class="sortable" data-sort="gene" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','gene')">Source ORF &amp; Locus<span class="sort-ico"></span></button></th>
+                    <th class="sortable col-pep" data-sort="pep" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','pep')">Epitope &amp; Predicted HLA<span class="sort-ico"></span></button></th>
+                    <th class="sortable col-src" data-sort="gene" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','gene')">Source ORF &amp; Locus<span class="sort-ico"></span></button></th>
                     <th class="sortable col-ctx" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','tissue')">TCGA Tumor % &amp; Context<span class="sort-ico"></span></button></th>
                     <th class="sortable col-ev" data-sort="evidence" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','evidence')">Evidence &amp; Models<span class="sort-ico"></span></button></th>
-                    <th class="sortable" data-sort="safety" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','safety')">Screen Status &amp; HPRC Freq<span class="sort-ico"></span></button></th>
-                    <th style="width:68px;text-align:right;">Panel</th>
+                    <th class="sortable col-saf" data-sort="safety" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','safety')">Screen Status &amp; Locus Freq<span class="sort-ico"></span></button></th>
+                    <th class="col-act" style="width:76px;text-align:right;">Panel</th>
                   </tr>
                 </thead>
                 <tbody id="ep-tbody"></tbody>
@@ -336,12 +341,12 @@
     <section id="tab-models" class="tab-panel">
       <div class="page-full">
         <h1>Cell lines, coverage &amp; export tables</h1>
-        <p class="lead">Estimate ancestry-aware patient coverage for any target or custom multi-epitope panel, match epitopes to HLA-typed cell lines in culture, and export publication- and Excel-ready tables with coordinates and UniProt references.</p>
+        <p class="lead">Compare source-locus HPRC haplotype frequencies and HLA-I reference frequencies side by side across superpopulations, match epitopes to HLA-typed CCLE cell lines, and download curated tables with source provenance and denominators. Automated checks are computational prioritization screens, not clinical safety assessments.</p>
 
         <div class="sec-head">
-          <h2>Modeled population coverage</h2>
+          <h2>Source-locus &amp; HLA-I reference frequencies</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="note-line">Modeled diploid locus frequency (HPRC) &times; presenting HLA-I allele coverage (1KGP/AFND)</span>
+            <span class="note-line">Shown side by side per superpopulation (HLA carrier vs. allele definition unresolved beyond code comment; combined headline withheld)</span>
             <button class="btn btn-sm" onclick="exportCoverage('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
             <button class="btn btn-sm" onclick="exportCoverage('csv')">CSV</button>
           </div>
@@ -353,16 +358,16 @@
               <select id="cov-preset" class="ctrl-input" onchange="applyCovPreset()" style="margin-bottom:14px;"></select>
 
               <div id="cov-single-controls">
-                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Intact ORF frequency by ancestry (%)</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Intact source-locus haplotype frequency by ancestry (%) <span class="note-line" style="font-weight:400;">(blank = not estimated)</span></div>
                 <div class="pop-grid">
-                  <label>AFR<input id="cov-afr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                  <label>AMR<input id="cov-amr" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                  <label>EAS<input id="cov-eas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                  <label>EUR<input id="cov-eur" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
-                  <label>SAS<input id="cov-sas" type="number" min="0" max="100" value="100" oninput="recalcCoverage()" /></label>
+                  <label>AFR<input id="cov-afr" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
+                  <label>AMR<input id="cov-amr" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
+                  <label>EAS<input id="cov-eas" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
+                  <label>EUR<input id="cov-eur" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
+                  <label>SAS<input id="cov-sas" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
                 </div>
 
-                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Presenting HLA-I alleles</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Presenting HLA-I alleles (reference frequencies; definition unresolved beyond code comment)</div>
                 <div id="hla-checkboxes" class="hla-grid"></div>
               </div>
 
@@ -412,8 +417,13 @@
               </tr>
               <tr>
                 <td><strong>Population-variant &amp; non-reference ORF epitopes</strong></td>
-                <td class="note-line">Absent or disrupted in GRCh38; AFR/AMR/EAS/EUR/SAS carrier frequencies, HPRC provenance &amp; coordinates</td>
+                <td class="note-line">Absent or disrupted in GRCh38; AFR/AMR/EAS/EUR/SAS frequencies, HPRC provenance &amp; coordinates</td>
                 <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('popvar','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('popvar','csv')">CSV</button></td>
+              </tr>
+              <tr>
+                <td><strong>Dated release manifest (2026-12-17)</strong></td>
+                <td class="note-line">Record units, exact counts (358 pairs, 342 sequences, 87 source labels, 85 expression IDs, 134 unestimated frequencies), evidence recount &amp; SHA-256 checksums</td>
+                <td class="export-bar"><a class="act-link" href="data/manifest.json" download>manifest.json</a></td>
               </tr>
             </tbody>
           </table>
@@ -454,12 +464,16 @@
           <div>
             <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Run the local REST API</div>
             <div class="code-block">python3 server/app.py --port 8020
+curl http://127.0.0.1:8020/api/health
+curl http://127.0.0.1:8020/api/epitopes   # all 358 peptide-source rows
+curl http://127.0.0.1:8020/api/targets    # 12 curated parent records only
 curl -X POST http://127.0.0.1:8020/api/screen \
   -H "Content-Type: application/json" \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'</div>
           </div>
           <div style="font-size:13px;color:var(--muted);line-height:1.6;">
-            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes.<br/><br/>
+            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes. Expression panels use GTEx v8/v10, Burn et al. 2022 (HML-2 Telescope), and 33-cohort TCGA recount3 (GENCODE v26 TPM). HLA frequencies come from a hardcoded table in <code>scripts/build_darkepi.py</code> whose comment cites AFND/IEDB carrier frequencies, without a bundled primary table to verify carrier vs. allele definition. <code>/api/targets</code> exposes a 12-parent subset; use <code>/api/epitopes</code> for all 358 browser rows.<br/><br/>
+            <strong>Scope &amp; attribution:</strong> Curated research collection (build 2026-12-17). Not for clinical use. Six Prosit mirror panels cover five distinct sequences (three matching catalog rows, one canonical runner-up <code>LRLAEALAF</code>, one control <code>YQADIERMY</code>); a text or cosine match alone does not validate a spectrum.<br/><br/>
             Worstell D., Coffin Lab (Tufts University), 2026. Open source at <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.
           </div>
         </div>
@@ -475,10 +489,13 @@ curl -X POST http://127.0.0.1:8020/api/screen \
         <div id="sheet-sub" class="note-line" style="margin-top:3px;"></div>
       </div>
       <div class="link-bar" style="flex-shrink:0;">
-        <button type="button" class="act-link" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Export record (TSV)</button><span class="sep-dot">&middot;</span>
+        <button type="button" class="act-link" id="sheet-copy-btn" onclick="copyCurrentEpitopeLink()">Copy link</button><span class="sep-dot sheet-rec-sep">&middot;</span>
+        <button type="button" class="act-link" id="sheet-export-btn" onclick="exportCurrentEpitopeRecord()">Download row</button><span class="sep-dot sheet-rec-sep">&middot;</span>
+        <button type="button" class="act-link" id="sheet-cite-btn" onclick="toggleEpitopeCiteBox()">Cite data</button><span class="sep-dot">&middot;</span>
         <button type="button" class="act-link" id="sheet-close-btn" onclick="closeSheet()" title="Close" aria-label="Close detail view"><svg class="bi" width="14" height="14" aria-hidden="true"><use href="#bi-x-lg"></use></svg></button>
       </div>
     </div>
+    <div id="sheet-cite-box" class="sheet-cite-box" style="display:none;"></div>
     <nav id="sheet-jump" class="sheet-jump" aria-label="Section navigation" style="display:none;"></nav>
     <div class="sheet-body" id="sheet-body"></div>
   </aside>
@@ -488,6 +505,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?t=20261215"></script>
+  <script src="js/app.js?t=20261217"></script>
 </body>
 </html>

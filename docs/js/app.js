@@ -1,8 +1,9 @@
 // DarkEpi — Discovery-First Dark-Genome Epitope Finder, Panel Planner & Off-Target Screener
 const APP = {
-  epitopes: [], epitopesByPep: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null, expr: null,
+  epitopes: [], epitopesById: {}, epitopesByPepList: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null, expr: null,
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
+const DE_BUILD_DATE = '2026-12-17';
 const EXPR_UI = { gtexSort: 'organ', gtexScale: 'log', tcgaMetric: 'pct', tcgaSort: 'val' };
 
 const TCGA_FULL_NAMES = {
@@ -155,6 +156,7 @@ let lastCoverageLabel = '';
 let lastCoverageHlas = [];
 let lastFetchedOrfDna = { header: '', seq: '', filename: '' };
 let lastFocusedEl = null;
+let savedScrollY = 0;
 let suppressHashSync = false;
 let cameFromPanDark = false;
 let CATALOG_FACET_TOTALS = {};
@@ -270,9 +272,17 @@ function tcrRiskClass(pepLen, dIl, mmPos) {
 }
 
 function shortEvidence(ev) {
-  if (ev === 'Internal transcription (predicted ORF)') return 'Internal transcription';
   return ev || '';
 }
+
+const EV_ORDER = {
+  'Peptide detected': 0,
+  'Protein detected': 1,
+  'Ribosome profiling': 2,
+  'Polysome association': 3,
+  'RNA detected': 4,
+  'ORF predicted': 5,
+};
 
 function shortCancerName(name) {
   return String(name || '')
@@ -499,8 +509,11 @@ function syncUrlState(push = false) {
       p.set('sort', SORT_STATE.ep.col);
       p.set('dir', String(SORT_STATE.ep.dir));
     }
+    if (selectedPanel.size > 0) {
+      p.set('sel', [...selectedPanel.keys()].join(','));
+    }
     if (currentSheetEp && document.getElementById('sheet')?.classList.contains('open')) {
-      p.set('pep', currentSheetEp.pep);
+      p.set('id', currentSheetEp.id);
     }
     const qs = p.toString();
     if (qs) nextHash = `#find?${qs}`;
@@ -570,13 +583,28 @@ function applyUrlState() {
       SORT_STATE.ep = sortCol ? { col: sortCol, dir: sortDir === -1 ? -1 : 1 } : { col: 'default', dir: 1 };
       updateSortHeaders('ep');
 
+      selectedPanel.clear();
+      const selParam = params.get('sel');
+      if (selParam) {
+        selParam.split(',').map(s => s.trim()).filter(Boolean).forEach(id => {
+          const rec = APP.epitopesById[id];
+          if (rec) selectedPanel.set(rec.id, rec);
+        });
+      }
+      updatePanelBar();
+
       switchTab('find', true);
       epPage = 1;
       renderFind(false);
 
+      const recId = params.get('id');
       const pep = params.get('pep');
-      if (pep && APP.epitopesByPep[pep]) {
-        openEpitopeSheet(APP.epitopesByPep[pep], false);
+      if (recId && APP.epitopesById[recId]) {
+        openEpitopeSheet(APP.epitopesById[recId], false);
+      } else if (pep && APP.epitopesByPepList[pep]?.length) {
+        const matches = APP.epitopesByPepList[pep];
+        if (matches.length === 1) openEpitopeSheet(matches[0], false);
+        else openPeptideDisambiguationSheet(pep, matches);
       } else if (document.getElementById('sheet')?.classList.contains('open')) {
         closeSheet(false);
       }
@@ -612,7 +640,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?t=20261215');
+  APP.worker = new Worker('js/sprot_worker.js?t=20261217');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -624,7 +652,7 @@ async function init() {
       btn.disabled = false;
       btn.textContent = 'Screen peptides';
       const flagged = msg.results.filter(x => x.d_il <= 1).length;
-      const known = msg.results.filter(x => APP.epitopesByPep[x.pep]).length;
+      const known = msg.results.filter(x => (APP.epitopesByPepList[x.pep] || []).length > 0).length;
       const capNote = APP.lastCapNote || '';
       document.getElementById('screen-meta').textContent = `${msg.results.length} checked · ${flagged} flagged${known ? ` · ${known} in DarkEpi` : ''}${capNote}`;
       renderScreenTable();
@@ -636,20 +664,24 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?t=20261215').then(r => r.json()),
-    fetch('data/targets.json').then(r => r.json()),
-    fetch('data/prosit_mirrors.json').then(r => r.json()),
-    fetch('data/ccle_models.json').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?t=20261215').catch(() => null),
+    fetch('data/epitopes.json?t=20261217').then(r => r.json()),
+    fetch('data/targets.json?t=20261217').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?t=20261217').then(r => r.json()),
+    fetch('data/ccle_models.json?t=20261217').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?t=20261217').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?t=20261217').catch(() => null),
   ]);
+  APP.epitopesById = {};
+  APP.epitopesByPepList = {};
   epitopes.forEach((ep, idx) => {
     ep._idx = idx;
-    ep._hay = buildSearchHaystack(ep);
+    ep._hay = buildSearchHaystack(ep) + ' ' + String(ep.id || '').toLowerCase() + ' ' + String(ep.evidence || '').toLowerCase();
     ep._hlas = extractHlaList(ep);
     const pcts = parseCancerPcts(ep.cancer_summary);
     ep._maxPct = pcts.length ? Math.max(...pcts.map(x => x.pct)) : -1;
-    if (!APP.epitopesByPep[ep.pep]) APP.epitopesByPep[ep.pep] = ep;
+    APP.epitopesById[ep.id] = ep;
+    if (!APP.epitopesByPepList[ep.pep]) APP.epitopesByPepList[ep.pep] = [];
+    APP.epitopesByPepList[ep.pep].push(ep);
   });
   Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs, expr });
   initDarkEpiHoverTip();
@@ -678,9 +710,12 @@ async function init() {
 // =====================================================================
 function computeDarkEpiFacetCounts(arr) {
   return {
-    'cnt-ev-ms': arr.filter(e => e.evidence === 'Mass spec confirmed').length,
-    'cnt-ev-ribo': arr.filter(e => e.evidence === 'Ribo-seq / polysome').length,
-    'cnt-ev-int': arr.filter(e => e.evidence === 'Internal transcription (predicted ORF)').length,
+    'cnt-ev-pep': arr.filter(e => e.evidence === 'Peptide detected').length,
+    'cnt-ev-prot': arr.filter(e => e.evidence === 'Protein detected').length,
+    'cnt-ev-ribo': arr.filter(e => e.evidence === 'Ribosome profiling').length,
+    'cnt-ev-poly': arr.filter(e => e.evidence === 'Polysome association').length,
+    'cnt-ev-rna': arr.filter(e => e.evidence === 'RNA detected').length,
+    'cnt-ev-orf': arr.filter(e => e.evidence === 'ORF predicted').length,
     'cnt-saf-Safe': arr.filter(e => e.safety === 'Safe').length,
     'cnt-saf-Caution': arr.filter(e => e.safety === 'Caution').length,
     'cnt-saf-Avoid': arr.filter(e => e.safety === 'Avoid').length,
@@ -803,7 +838,7 @@ function clearCellHlaFilter() {
 }
 
 function safetyHtml(ep) {
-  if (ep.safety === 'Safe') return `<span class="status st-ok">${bi('check-circle-fill', 12)} No screen flags</span>`;
+  if (ep.safety === 'Safe') return `<span class="status st-ok">No screen flags</span>`;
   if (ep.safety === 'Caution') return `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} Tissue / mimicry check</span>`;
   return `<span class="status st-danger">${bi('x-circle-fill', 12)} Flagged (avoid)</span>`;
 }
@@ -861,23 +896,45 @@ function renderFind(pushUrl = false) {
   if (!suppressHashSync) syncUrlState(pushUrl);
 }
 
+function updateParentSummaryBar(list) {
+  const bar = document.getElementById('parent-summary-bar');
+  if (!bar) return;
+  if (!list.length) { bar.style.display = 'none'; return; }
+  const genes = [...new Set(list.map(e => e.gene))];
+  if (genes.length !== 1) { bar.style.display = 'none'; return; }
+  const gene = genes[0];
+  const allForGene = APP.epitopes.filter(e => e.gene === gene);
+  const hlas = new Set(list.flatMap(e => e._hlas));
+  const filtNote = list.length < allForGene.length ? ` (showing ${list.length} of ${allForGene.length})` : '';
+  bar.style.display = 'block';
+  bar.innerHTML = `<div class="ps-title">${esc(gene)} &nbsp;&middot;&nbsp; ${list.length} peptide record${list.length === 1 ? '' : 's'} &nbsp;&middot;&nbsp; ${hlas.size} proposed HLA assignment${hlas.size === 1 ? '' : 's'}${esc(filtNote)}</div>
+    <div class="ps-sub">Source RNA, translation and peptide detection are reported separately.</div>`;
+}
+
+function cmpNullableDesc(a, b) {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  return b - a;
+}
+
 function renderEpitopes(narrowed = null) {
   const list = [...filteredEpitopes];
   const st = SORT_STATE.ep;
-  const evOrder = { 'Mass spec confirmed': 0, 'Ribo-seq / polysome': 1, 'Internal transcription (predicted ORF)': 2 };
   const safOrder = { Safe: 0, Caution: 1, Avoid: 2 };
   if (st.col !== 'default') {
     list.sort((a, b) => {
       let c = 0;
-      if (st.col === 'pep') c = a.pep.localeCompare(b.pep) || (a.el - b.el);
+      if (st.col === 'pep') c = a.pep.localeCompare(b.pep) || a.gene.localeCompare(b.gene) || (a.el - b.el);
       else if (st.col === 'gene') c = a.gene.localeCompare(b.gene, undefined, { numeric: true }) || (a.el - b.el);
       else if (st.col === 'tissue') c = ((a._maxPct ?? -1) - (b._maxPct ?? -1)) || (a.tissues[0] || '').localeCompare(b.tissues[0] || '');
-      else if (st.col === 'evidence') c = (evOrder[a.evidence] ?? 9) - (evOrder[b.evidence] ?? 9) || a.gene.localeCompare(b.gene);
-      else if (st.col === 'safety') c = (safOrder[a.safety] ?? 9) - (safOrder[b.safety] ?? 9) || (b.hprc_pct - a.hprc_pct);
+      else if (st.col === 'evidence') c = (EV_ORDER[a.evidence] ?? 9) - (EV_ORDER[b.evidence] ?? 9) || a.gene.localeCompare(b.gene);
+      else if (st.col === 'safety') c = (safOrder[a.safety] ?? 9) - (safOrder[b.safety] ?? 9) || cmpNullableDesc(a.hprc_pct, b.hprc_pct);
       return c * st.dir;
     });
   }
   filteredEpitopes = list;
+  updateParentSummaryBar(list);
 
   const isNarrowed = narrowed === null ? list.length < APP.epitopes.length : narrowed;
   document.getElementById('ep-count').textContent = isNarrowed
@@ -925,16 +982,20 @@ function renderEpitopes(narrowed = null) {
       e.tx ? `Transcript: ${e.tx_name ? e.tx_name + ' (' + e.tx + ')' : e.tx}${e.tx_exons ? ' · ' + e.tx_exons + ' exons' : ''}` : '',
       (e.chrom && (e.gene_start || e.start_hg38)) ? `GRCh38: ${e.chrom}:${(e.gene_start || e.start_hg38).toLocaleString()}–${(e.gene_end || e.end_hg38).toLocaleString()} (${e.gene_strand || e.strand || '.'})` : '',
     ].filter(Boolean).join('||');
-    const inPanel = selectedPanel.has(e.pep);
+    const inPanel = selectedPanel.has(e.id);
+    if (inPanel) tr.classList.add('row-selected');
+    const sharedCnt = (APP.epitopesByPepList[e.pep] || []).length;
+    const sharedTag = sharedCnt > 1 ? ` <span class="tag-mini" title="Sequence shared across ${sharedCnt} source labels">(${sharedCnt} sources)</span>` : '';
     const panelAria = inPanel
       ? `Remove ${e.pep} (${e.gene}) from panel shortlist`
       : `Add ${e.pep} (${e.gene}) to panel shortlist`;
+    const popDisp = e.hprc_pct == null ? 'Not estimated' : e.pop_note;
     tr.innerHTML = `
-      <td>
-        <a class="pep-seq" href="#find?pep=${encodeURIComponent(e.pep)}" onclick="event.preventDefault();event.stopPropagation();openEpitopeSheet(APP.epitopes[${e._idx}])">${esc(e.pep)}</a>
-        <span class="sub mono">${esc(e.hla)}${elStr}</span>
+      <td class="col-pep">
+        <span class="mob-ep-src">${esc(e.gene)}</span><a class="pep-seq" href="#find?id=${encodeURIComponent(e.id)}" onclick="event.preventDefault();event.stopPropagation();openEpitopeSheet(APP.epitopes[${e._idx}])">${esc(e.pep)}</a>${sharedTag}
+        <span class="sub mono desk-pep-sub">${esc(e.hla)}${elStr}</span>
       </td>
-      <td data-tip="${esc(srcTip)}">
+      <td class="col-src" data-tip="${esc(srcTip)}">
         <span class="cell-primary">${esc(e.gene)}${shortBiotypeBadge(e)}</span>
         <span class="sub">${esc(txBit)}${esc(e.orf)}${esc(locTag)}${esc(upAcc)}</span>
       </td>
@@ -942,15 +1003,15 @@ function renderEpitopes(narrowed = null) {
         ${renderTissueCellHtml(e.cancer_summary, e.tissues, e.trigger)}
       </td>
       <td class="col-ev">
-        <span class="cell-primary">${esc(shortEvidence(e.evidence))}</span>
+        <span class="cell-primary">${esc(shortEvidence(e.evidence))}</span><span class="mob-ep-meta">&middot; ${esc(e.hla)}</span>
         <span class="sub">${esc(cellsLine)}</span>
       </td>
-      <td>
+      <td class="col-saf">
         ${safetyHtml(e)}
-        <span class="sub">${esc(e.pop_note)}</span>
+        <span class="sub">${esc(popDisp)}</span>
       </td>
-      <td style="text-align:right;vertical-align:middle;">
-        <button type="button" class="panel-toggle ${inPanel ? 'added' : ''}" aria-label="${esc(panelAria)}" aria-pressed="${inPanel ? 'true' : 'false'}" onclick="event.stopPropagation();togglePanelPep('${esc(e.pep)}')">${inPanel ? bi('check2', 11) + ' Added' : bi('plus-lg', 11) + ' Add'}</button>
+      <td class="col-act" style="text-align:right;vertical-align:middle;">
+        <button type="button" class="panel-toggle ${inPanel ? 'added' : ''}" aria-label="${esc(panelAria)}" aria-pressed="${inPanel ? 'true' : 'false'}" onclick="event.stopPropagation();togglePanelId('${esc(e.id)}')">${inPanel ? bi('check2', 11) + ' Added' : bi('plus-lg', 11) + ' Add'}</button>
       </td>
     `;
     tr.onclick = () => openEpitopeSheet(e);
@@ -969,7 +1030,6 @@ function renderEpitopes(narrowed = null) {
 
 function buildTargetSummaryRows(epList) {
   const byGene = new Map();
-  const evOrder = { 'Mass spec confirmed': 0, 'Ribo-seq / polysome': 1, 'Internal transcription (predicted ORF)': 2 };
   epList.forEach(e => {
     let g = byGene.get(e.gene);
     if (!g) {
@@ -980,9 +1040,9 @@ function buildTargetSummaryRows(epList) {
         cytoband: e.cytoband, altRef: e.alt_genome_ref, ensg: e.ensg, uniprot: e.source_uniprot,
         tissues: new Set(), hlas: new Set(), cells: new Set(),
         cancerSummary: e.cancer_summary || '', maxPct: e._maxPct ?? -1,
-        topEv: e.evidence, topEvRank: evOrder[e.evidence] ?? 9,
-        total: 0, safe: 0, caution: 0, avoid: 0, hprcPct: e.hprc_pct ?? 100, popNote: e.pop_note,
-        anc: e.hprc_anc || null, safePeps: [],
+        topEv: e.evidence, topEvRank: EV_ORDER[e.evidence] ?? 9,
+        total: 0, safe: 0, caution: 0, avoid: 0, hprcPct: e.hprc_pct ?? null, popNote: e.hprc_pct == null ? 'Not estimated' : e.pop_note,
+        popDenom: e.pop_denominator || '', anc: e.hprc_anc || null, safePeps: [],
       };
       byGene.set(e.gene, g);
     }
@@ -995,13 +1055,15 @@ function buildTargetSummaryRows(epList) {
     (e.tissues || []).forEach(t => g.tissues.add(t));
     e._hlas.forEach(h => g.hlas.add(h));
     (e.cells || []).forEach(c => g.cells.add(c));
-    const r = evOrder[e.evidence] ?? 9;
+    const r = EV_ORDER[e.evidence] ?? 9;
     if (r < g.topEvRank) { g.topEvRank = r; g.topEv = e.evidence; }
   });
   return [...byGene.values()];
 }
 
 function renderTargetsTable() {
+  const psb = document.getElementById('parent-summary-bar');
+  if (psb) psb.style.display = 'none';
   const rows = buildTargetSummaryRows(filteredEpitopes);
   const st = SORT_STATE.tgt;
   rows.sort((a, b) => {
@@ -1009,7 +1071,7 @@ function renderTargetsTable() {
     if (st.col === 'gene') c = a.gene.localeCompare(b.gene, undefined, { numeric: true });
     else if (st.col === 'tissue') c = ((a.maxPct ?? -1) - (b.maxPct ?? -1)) || ([...a.tissues][0] || '').localeCompare([...b.tissues][0] || '');
     else if (st.col === 'evidence') c = (a.topEvRank - b.topEvRank) || (b.safe - a.safe);
-    else if (st.col === 'donors') c = (a.hprcPct - b.hprcPct) || (a.hlas.size - b.hlas.size);
+    else if (st.col === 'donors') c = cmpNullableDesc(b.hprcPct, a.hprcPct) || (a.hlas.size - b.hlas.size);
     else c = (a.safe - b.safe) || (a.total - b.total);
     return c * st.dir;
   });
@@ -1027,10 +1089,10 @@ function renderTargetsTable() {
       ? `${g.caution ? g.caution + ' tissue/mimicry check' : ''}${g.caution && g.avoid ? ' · ' : ''}${g.avoid ? g.avoid + ' flagged' : ''}`
       : `0/${g.total} flagged in Swiss-Prot & GTEx screen`;
     const stHtml = g.safe > 0
-      ? `<span class="status st-ok">${bi('check-circle-fill', 12)} ${g.safe} no-flag / ${g.total} total</span>`
+      ? `<span class="status st-ok">${g.safe} no screen flags / ${g.total} total</span>`
       : (g.caution > 0
-        ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} ${g.safe} no-flag / ${g.total} total</span>`
-        : `<span class="status st-danger">${bi('x-circle-fill', 12)} 0 no-flag / ${g.total} total</span>`);
+        ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} 0 no screen flags / ${g.total} total</span>`
+        : `<span class="status st-danger">${bi('x-circle-fill', 12)} 0 no screen flags / ${g.total} total</span>`);
     const locTxt = g.cytoband ? `${g.cytoband} (${g.chrom})` : (g.chrom || '');
     const upTxt = g.uniprot ? ` · ${g.uniprot.split(' ')[0]}` : '';
     const drill = `event.preventDefault();event.stopPropagation();document.getElementById('f-q').value='${esc(g.gene)}';epPage=1;setFindView('epitopes')`;
@@ -1051,6 +1113,8 @@ function renderTargetsTable() {
 }
 
 function renderCancersTable() {
+  const psb = document.getElementById('parent-summary-bar');
+  if (psb) psb.style.display = 'none';
   const byTissue = new Map();
   filteredEpitopes.forEach(e => {
     const pctMap = {};
@@ -1100,7 +1164,7 @@ function renderCancersTable() {
     const shortNm = shortCancerName(c.tissue);
     const drill = `event.preventDefault();event.stopPropagation();document.getElementById('f-tissue').value='${esc(c.tissue)}';SORT_STATE.ep={col:'tissue',dir:-1};updateSortHeaders('ep');epPage=1;setFindView('epitopes')`;
     const stHtml = c.safe > 0
-      ? `<span class="status st-ok">${bi('check-circle-fill', 12)} ${c.safe} / ${c.total}</span>`
+      ? `<span class="status st-ok">${c.safe} / ${c.total}</span>`
       : `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} 0 / ${c.total}</span>`;
     tr.innerHTML = `
       <td><a class="cell-primary" href="#find?tissue=${encodeURIComponent(c.tissue)}" onclick="${drill}">${esc(shortNm)}</a>${shortNm !== c.tissue ? `<span class="sub">${esc(c.tissue)}</span>` : ''}</td>
@@ -1125,15 +1189,16 @@ function renderCancersTable() {
 // =====================================================================
 function buildEpitopeExport(arr) {
   const hdr = [
-    'peptide', 'length', 'hla_primary', 'hla_all', 'netmhcpan_rank_el',
-    'source_gene', 'gene_biotype', 'gene_description', 'aliases', 'source_orf', 'element_type', 'evidence_tier',
+    'record_id', 'release_date', 'peptide', 'length', 'hla_primary', 'hla_all', 'netmhcpan_rank_el',
+    'source_gene', 'gene_biotype', 'gene_description', 'aliases', 'source_orf', 'element_type',
+    'highest_evidence_tier', 'ev_peptide_ms', 'ev_protein', 'ev_orf_translation', 'ev_rna', 'parent_ms_note', 'expr_profile_status',
     'reference_genome', 'chrom_hg38', 'transcript_start_hg38', 'transcript_end_hg38', 'orf_start_hg38', 'orf_end_hg38', 'strand', 'cytoband', 'alt_genome_ref',
     'ensembl_id', 'transcript_id', 'transcript_name', 'tx_exons', 'source_uniprot', 'source_aa_pos', 'orf_origin',
-    'cancers_tissues', 'cancer_prevalence', 'induction_trigger',
-    'safety_verdict', 'tcr_risk_class', 'closest_normal_peptide', 'closest_normal_gene', 'closest_normal_uniprot', 'normal_organ_risk',
-    'hprc_global_pct', 'hprc_afr_pct', 'hprc_amr_pct', 'hprc_eas_pct', 'hprc_eur_pct', 'hprc_sas_pct',
-    'ready_ccle_cell_lines', 'mw_da', 'gravy', 'net_charge_pH7_4', 'synthesis_notes', 'literature',
-    'ucsc_hg38_url', 'source_uniprot_url', 'closest_normal_uniprot_url',
+    'cancers_tissues', 'cancer_prevalence', 'expression_or_induction_context',
+    'screen_status', 'tcr_risk_class', 'closest_normal_peptide', 'closest_normal_gene', 'closest_normal_uniprot', 'normal_organ_risk',
+    'source_locus_freq_pct', 'source_locus_denominator', 'hprc_afr_pct', 'hprc_amr_pct', 'hprc_eas_pct', 'hprc_eur_pct', 'hprc_sas_pct',
+    'curated_ccle_cell_lines', 'mw_da', 'gravy', 'net_charge_pH7_4', 'synthesis_notes', 'literature',
+    'ucsc_hg38_url', 'source_uniprot_url', 'closest_normal_uniprot_url', 'pandark_uid',
   ];
   const rows = arr.map(e => {
     const ch = peptideChemistry(e.pep);
@@ -1147,15 +1212,17 @@ function buildEpitopeExport(arr) {
     const srcUpUrl = srcUpAcc ? `https://www.uniprot.org/uniprotkb/${srcUpAcc}` : '';
     const closeUpUrl = e.closest_acc ? `https://www.uniprot.org/uniprotkb/${e.closest_acc}` : '';
     return [
-      e.pep, ch.len, e.hla, e.hla_all, e.el ?? '',
-      e.gene, e.gene_biotype || e.elem_type || '', e.gene_desc || '', (e.aliases || []).join('; '), e.orf, e.elem_type || '', e.evidence,
+      e.id, DE_BUILD_DATE, e.pep, ch.len, e.hla, e.hla_all, e.el ?? '',
+      e.gene, e.gene_biotype || e.elem_type || '', e.gene_desc || '', (e.aliases || []).join('; '), e.orf, e.elem_type || '',
+      e.evidence, e.ev_peptide || '', e.ev_protein || '', e.ev_orf || '', e.ev_rna || '', e.parent_ms_note || '', e.expr_status || 'unknown',
       e.ref_genome || 'GRCh38', e.chrom || '', e.gene_start || '', e.gene_end || '', e.start_hg38 || '', e.end_hg38 || '', e.gene_strand || e.strand || '', e.cytoband || '', e.alt_genome_ref || '',
       e.ensg || '', e.tx || '', e.tx_name || '', e.tx_exons || '', e.source_uniprot || 'Novel dark ORF (not in Swiss-Prot)', e.source_aa_pos || '', e.orf_origin || '',
       (e.tissues || []).join('; '), e.cancer_summary || '', e.trigger,
-      e.safety, tcr.label, e.closest_pep || '', e.closest_gene || '', e.closest_acc || '', e.organ_note || '',
-      e.hprc_pct ?? '', anc.AFR ?? '', anc.AMR ?? '', anc.EAS ?? '', anc.EUR ?? '', anc.SAS ?? '',
+      screenLabel(e.safety), tcr.label, e.closest_pep || '', e.closest_gene || '', e.closest_acc || '', e.organ_note || '',
+      e.hprc_pct == null ? 'Not estimated' : e.hprc_pct, e.pop_denominator || '',
+      anc.AFR ?? 'Not estimated', anc.AMR ?? 'Not estimated', anc.EAS ?? 'Not estimated', anc.EUR ?? 'Not estimated', anc.SAS ?? 'Not estimated',
       (e.cells || []).join('; '), ch.mw, ch.gravy, ch.charge, ch.note, e.literature || '',
-      ucsc, srcUpUrl, closeUpUrl,
+      ucsc, srcUpUrl, closeUpUrl, e.pandark_uid || '',
     ];
   });
   return { hdr, rows };
@@ -1164,18 +1231,19 @@ function buildEpitopeExport(arr) {
 function buildTargetExport(epList) {
   const rowsObj = buildTargetSummaryRows(epList);
   const hdr = [
-    'target_gene', 'element_type', 'source_orf', 'reference_genome', 'chrom_hg38', 'start_hg38', 'end_hg38', 'strand', 'cytoband', 'alt_genome_ref',
-    'ensembl_id', 'source_uniprot', 'top_evidence', 'total_epitopes', 'safe_epitopes', 'caution_epitopes', 'avoid_epitopes',
-    'top_safe_epitopes', 'hla_alleles', 'cancers_tissues', 'induction_trigger',
-    'hprc_global_pct', 'hprc_afr_pct', 'hprc_amr_pct', 'hprc_eas_pct', 'hprc_eur_pct', 'hprc_sas_pct', 'ready_cell_lines',
+    'target_gene', 'release_date', 'element_type', 'source_orf', 'reference_genome', 'chrom_hg38', 'start_hg38', 'end_hg38', 'strand', 'cytoband', 'alt_genome_ref',
+    'ensembl_id', 'source_uniprot', 'top_evidence', 'total_epitopes', 'no_flag_epitopes', 'check_epitopes', 'flagged_avoid_epitopes',
+    'top_no_flag_epitopes', 'hla_alleles', 'cancers_tissues', 'expression_or_induction_context',
+    'source_locus_freq_pct', 'source_locus_denominator', 'hprc_afr_pct', 'hprc_amr_pct', 'hprc_eas_pct', 'hprc_eur_pct', 'hprc_sas_pct', 'curated_cell_lines',
   ];
   const rows = rowsObj.map(g => {
     const anc = g.anc || {};
     return [
-      g.gene, g.elemType, g.orf, g.refGenome || 'GRCh38', g.chrom || '', g.start || '', g.end || '', g.strand || '', g.cytoband || '', g.altRef || '',
+      g.gene, DE_BUILD_DATE, g.elemType, g.orf, g.refGenome || 'GRCh38', g.chrom || '', g.start || '', g.end || '', g.strand || '', g.cytoband || '', g.altRef || '',
       g.ensg || '', g.uniprot || 'Novel dark ORF (not in Swiss-Prot)', g.topEv, g.total, g.safe, g.caution, g.avoid,
       g.safePeps.slice(0, 6).join('; '), [...g.hlas].join('; '), [...g.tissues].join('; '), g.trigger,
-      g.hprcPct ?? '', anc.AFR ?? '', anc.AMR ?? '', anc.EAS ?? '', anc.EUR ?? '', anc.SAS ?? '', [...g.cells].join('; '),
+      g.hprcPct == null ? 'Not estimated' : g.hprcPct, g.popDenom || '',
+      anc.AFR ?? 'Not estimated', anc.AMR ?? 'Not estimated', anc.EAS ?? 'Not estimated', anc.EUR ?? 'Not estimated', anc.SAS ?? 'Not estimated', [...g.cells].join('; '),
     ];
   });
   return { hdr, rows };
@@ -1186,12 +1254,13 @@ function exportEpitopesBed6(arr, filenameBase) {
   const lines = [];
   arr.forEach(e => {
     if (!e.chrom || !e.chrom.startsWith('chr') || !e.start_hg38) return;
-    const key = `${e.gene}|${e.chrom}|${e.start_hg38}|${e.end_hg38}|${e.pep}`;
+    const key = e.id || `${e.gene}|${e.chrom}|${e.start_hg38}|${e.end_hg38}|${e.pep}`;
     if (seen.has(key)) return;
     seen.add(key);
     const s0 = Math.max(0, e.start_hg38 - 1);
     const e0 = Math.max(e.start_hg38, e.end_hg38 || e.start_hg38 + 1);
-    const nm = `${e.pep}|${e.gene.replace(/\s+/g,'_')}|${e.hla.replace('HLA-','')}|${e.safety}`;
+    const sl = screenLabel(e.safety).replace(/\s+/g, '_');
+    const nm = `${e.id}|${e.hla.replace('HLA-','')}|${sl}`;
     const score = e.safety === 'Safe' ? 1000 : (e.safety === 'Caution' ? 500 : 100);
     const st = (e.strand === '+' || e.strand === '-') ? e.strand : '.';
     lines.push(`${e.chrom}\t${s0}\t${e0}\t${nm}\t${score}\t${st}`);
@@ -1202,7 +1271,7 @@ function exportEpitopesBed6(arr, filenameBase) {
 
 function exportEpitopesFastaList(arr, filenameBase) {
   if (!arr.length) return;
-  const txt = arr.map(e => `>${e.pep}|${e.gene}|${e.hla.replace(/\s+/g,'')}|${e.chrom}:${e.start_hg38}-${e.end_hg38}|${e.source_uniprot ? e.source_uniprot.split(' ')[0] : 'novel'}|${e.evidence}|${e.safety}\n${e.pep}`).join('\n') + '\n';
+  const txt = arr.map(e => `>${e.id}|${e.pep}|${e.gene}|${e.hla.replace(/\s+/g,'')}|${e.chrom}:${e.start_hg38}-${e.end_hg38}|${e.source_uniprot ? e.source_uniprot.split(' ')[0] : 'novel'}|${e.evidence}|${screenLabel(e.safety)}\n${e.pep}`).join('\n') + '\n';
   dlFile(`${filenameBase}.fasta`, txt, 'text/plain');
 }
 
@@ -1228,63 +1297,45 @@ function exportCurated(slice, fmt) {
   else if (slice === 'herv') arr = arr.filter(e => e.elem_type === 'HERV / TE');
   else if (slice === 'popvar') arr = arr.filter(e => e.trigger === 'Population variant' || (e.ref_genome || '').includes('Absent'));
 
-  if (fmt === 'bed') return exportEpitopesBed6(arr, `DarkEpi_${slice}`);
-  if (fmt === 'fasta') return exportEpitopesFastaList(arr, `DarkEpi_${slice}`);
+  const outSlug = slice === 'safe' ? 'no_screen_flags' : slice;
+  if (fmt === 'bed') return exportEpitopesBed6(arr, `DarkEpi_${outSlug}`);
+  if (fmt === 'fasta') return exportEpitopesFastaList(arr, `DarkEpi_${outSlug}`);
   const { hdr, rows } = buildEpitopeExport(arr);
-  exportTable(hdr, rows, `DarkEpi_${slice}_${arr.length}_epitopes`, fmt);
+  exportTable(hdr, rows, `DarkEpi_${outSlug}_${arr.length}_epitopes`, fmt);
 }
 
 // =====================================================================
 // MULTI-EPITOPE PANEL SHORTLIST & COMBINED COVERAGE
 // =====================================================================
-function computePanelCoverage(eps) {
-  const freqs = APP.hlaFreqs?.alleles || {};
-  const pops = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
-  const byTarget = new Map();
-  eps.forEach(e => {
-    let t = byTarget.get(e.gene);
-    if (!t) { t = { gene: e.gene, anc: e.hprc_anc || { AFR: e.hprc_pct ?? 100, AMR: e.hprc_pct ?? 100, EAS: e.hprc_pct ?? 100, EUR: e.hprc_pct ?? 100, SAS: e.hprc_pct ?? 100 }, hlas: new Set() }; byTarget.set(e.gene, t); }
-    e._hlas.forEach(al => { if (freqs[al]) t.hlas.add(al); });
-  });
-  const allHlas = new Set([...byTarget.values()].flatMap(t => [...t.hlas]));
+// Combined headline coverage computation intentionally withheld: see recalcCoverage().
 
-  const rows = pops.map(p => {
-    let hlaMissAll = 1.0;
-    allHlas.forEach(al => { hlaMissAll *= (1 - (freqs[al]?.[p] || 0)); });
-    const naive = (1 - hlaMissAll) * 100;
-    let missAllTargets = 1.0;
-    byTarget.forEach(t => {
-      const fHap = Math.min(1, Math.max(0, (t.anc[p] ?? 100) / 100));
-      const dip = 1 - Math.pow(1 - fHap, 2);
-      let missHla = 1.0;
-      t.hlas.forEach(al => { missHla *= (1 - (freqs[al]?.[p] || 0)); });
-      missAllTargets *= (1 - dip * (1 - missHla));
-    });
-    return { p, hapPct: null, dipPct: null, naive, adj: (1 - missAllTargets) * 100 };
-  });
-  let gMiss = 1.0;
-  allHlas.forEach(al => { gMiss *= (1 - (freqs[al]?.Global || 0)); });
-  return { rows, gNaive: (1 - gMiss) * 100, gAdj: rows.reduce((a, r) => a + r.adj, 0) / rows.length, nTargets: byTarget.size, allHlas: [...allHlas] };
-}
-
-function togglePanelPep(pep) {
-  const ep = APP.epitopesByPep[pep];
+function togglePanelId(id) {
+  const ep = APP.epitopesById[id];
   if (!ep) return;
-  if (selectedPanel.has(pep)) selectedPanel.delete(pep);
-  else selectedPanel.set(pep, ep);
+  if (selectedPanel.has(id)) selectedPanel.delete(id);
+  else selectedPanel.set(id, ep);
   updatePanelBar();
-  renderFind();
+  renderFind(false);
 }
-function clearPanel() { selectedPanel.clear(); updatePanelBar(); renderFind(); }
+function togglePanelPep(idOrPep) {
+  if (APP.epitopesById[idOrPep]) return togglePanelId(idOrPep);
+  const matches = APP.epitopesByPepList[idOrPep] || [];
+  if (matches.length === 1) return togglePanelId(matches[0].id);
+}
+function clearPanel() { selectedPanel.clear(); updatePanelBar(); renderFind(false); }
 
 function updatePanelBar() {
   const bar = document.getElementById('panel-bar');
+  if (!bar) return;
   if (!selectedPanel.size) { bar.style.display = 'none'; return; }
   const eps = [...selectedPanel.values()];
-  const cov = computePanelCoverage(eps);
+  const nSeq = new Set(eps.map(e => e.pep)).size;
+  const nTargets = new Set(eps.map(e => e.gene)).size;
+  const nUnest = eps.filter(e => e.hprc_pct == null).length;
+  const unestBit = nUnest ? ` &middot; ${nUnest} with locus frequency not estimated` : '';
   bar.style.display = 'flex';
   document.getElementById('panel-bar-info').innerHTML =
-    `<strong>Panel shortlist:</strong> ${eps.length} epitope${eps.length === 1 ? '' : 's'} (${cov.nTargets} target${cov.nTargets === 1 ? '' : 's'}) · Modeled population coverage: <strong>${cov.gAdj.toFixed(0)}%</strong> across 5 ancestries (HPRC diploid locus &times; 1KGP HLA-I)`;
+    `<strong>Panel shortlist:</strong> ${eps.length} record${eps.length === 1 ? '' : 's'} (${nSeq} distinct sequence${nSeq === 1 ? '' : 's'}, ${nTargets} source${nTargets === 1 ? '' : 's'})${unestBit} &middot; <span class="note-line">Combined headline withheld (compare per-group frequencies in tab 3)</span>`;
 }
 
 function openPanelCoverage() {
@@ -1448,8 +1499,8 @@ function renderOrfMapInto() {
     const x1 = Math.max(22, xOf(p.s));
     const x2 = Math.min(518, xOf(p.end));
     const w = Math.max(6, x2 - x1);
-    const active = p.ep.pep === v.curPep;
-    const fill = p.ep.safety === 'Safe' ? '#1b7340' : (p.ep.safety === 'Caution' ? '#a15500' : '#b42318');
+    const active = p.ep.id === v.curId;
+    const fill = p.ep.safety === 'Safe' ? '#3d4f63' : (p.ep.safety === 'Caution' ? '#a15500' : '#b42318');
     const y = 26 + (idx % 3) * 12;
     const showLbl = w >= 48 || active;
     return `<g style="cursor:pointer" onclick="openEpitopeSheet(APP.epitopes[${p.ep._idx}])">
@@ -1463,7 +1514,7 @@ function renderOrfMapInto() {
     <rect x="22" y="14" width="496" height="5" rx="1" fill="#dce2e8"/>
     ${bars}
     <text x="22" y="74" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="#667085">${Math.round(s)} aa</text>
-    <text x="270" y="74" text-anchor="middle" font-size="8.5" fill="#667085">Green = No screen flags · Amber = Check · Red = Flagged · Scroll to zoom</text>
+    <text x="270" y="74" text-anchor="middle" font-size="8.5" fill="#667085">Slate = No screen flags · Amber = Check · Red = Flagged · Scroll to zoom</text>
     <text x="518" y="74" text-anchor="end" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="#667085">${Math.round(e)} aa</text>
   </svg>`;
 }
@@ -1507,7 +1558,7 @@ function renderOrfEpitopeMapSvg(e) {
   }).filter(Boolean);
   if (!placed.length || !orfLen) { ORF_MAP_VIEW = null; return ''; }
 
-  ORF_MAP_VIEW = { gene: e.gene, curPep: e.pep, orfLen, placed, start: 1, end: orfLen };
+  ORF_MAP_VIEW = { gene: e.gene, curId: e.id, curPep: e.pep, orfLen, placed, start: 1, end: orfLen };
   return `<div id="orf-map-card" class="svg-card" title="Scroll wheel to zoom · drag to pan">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
       <span class="note-line"><strong>${esc(e.gene)}</strong> · ${placed.length} mapped epitope${placed.length === 1 ? '' : 's'}</span>
@@ -1552,12 +1603,6 @@ function setExprOpt(key, val) {
 }
 
 function renderExpressionSectionHtml(e) {
-  const prof = (APP.expr && e.expr_key) ? APP.expr.profiles?.[e.expr_key] : null;
-  const hasGtex = Boolean(prof && Array.isArray(prof.gtex) && prof.gtex.length);
-  const hasTcga = Boolean(prof && prof.tcga && Object.keys(prof.tcga).length > 0);
-  const hasNote = Boolean(prof && (prof.tcga_note || prof.gtex_note));
-  const parsedFallback = !hasTcga ? parseCancerPcts(e.cancer_summary) : [];
-  if (!hasGtex && !hasTcga && !hasNote && !parsedFallback.length) return '';
   return `<div class="sheet-sec">
     <h4>Expression across TCGA cancers &amp; GTEx normal tissues</h4>
     <div id="de-expr-charts-host"></div>
@@ -1569,6 +1614,10 @@ function renderExpressionChartsInto(e) {
   if (!host || !e) return;
   const prof = (APP.expr && e.expr_key) ? APP.expr.profiles?.[e.expr_key] : null;
   const parts = [];
+  if (e.expr_relation?.note) {
+    const isWarn = e.expr_relation.kind === 'shared_host_gene';
+    parts.push(`<div class="notice-banner${isWarn ? ' is-warn' : ''}">${esc(e.expr_relation.note)}</div>`);
+  }
 
   if (prof && prof.tcga && Object.keys(prof.tcga).length > 0) {
     const cohorts = (APP.expr.tcga_cohorts || Object.keys(prof.tcga)).filter(c => prof.tcga[c]);
@@ -1647,11 +1696,12 @@ function renderExpressionChartsInto(e) {
         <span style="text-align:right;">${p.pct}%</span>
       </div>`).join('');
       parts.push(`<div class="expr-chart-box"><div class="expr-chart-head"><strong>Reported TCGA tumor prevalence</strong><span class="note-line">Curated cohort summary</span></div>${barsHtml}</div>`);
-    } else if (prof && prof.tcga_note) {
+    } else {
       const tumCtx = (e.tissues && e.tissues.length) ? `<div class="note-line" style="margin-top:6px;font-size:11.5px;color:#334155;"><strong>Reported tumor / model context:</strong> ${esc(e.tissues.join(', '))}${e.cells && e.cells.length ? ` · Cell lines: ${esc(e.cells.join(', '))}` : ''}</div>` : '';
+      const tcgaNote = (prof && prof.tcga_note) ? esc(prof.tcga_note) : 'No independent TCGA tumor TPM profile is attached for this identifier.';
       parts.push(`<div class="expr-chart-box">
-        <div class="expr-chart-head"><strong>TCGA Pan-Cancer (recount3 / GDC)</strong><span class="note-line">Not in standard GRCh38 gene table</span></div>
-        <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${esc(prof.tcga_note)}</div>
+        <div class="expr-chart-head"><strong>TCGA Pan-Cancer (recount3 / GDC)</strong><span class="note-line">Not available (distinct from 0 TPM)</span></div>
+        <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${tcgaNote}</div>
         ${tumCtx}
       </div>`);
     }
@@ -1662,9 +1712,11 @@ function renderExpressionChartsInto(e) {
     const isLog = EXPR_UI.gtexScale === 'log';
     const gtexTitle = prof.gtex_src || 'GTEx v8 Normal Tissues (54 tissues · TPM)';
     const items = tisNames.map((nm, i) => {
-      const tpm = Number(prof.gtex[i] ?? 0);
+      const rawV = prof.gtex[i];
+      const missing = rawV === null || rawV === undefined;
+      const tpm = missing ? 0 : Number(rawV);
       const cls = classifyGtexTissue(nm);
-      return { name: nm, tpm, plotV: isLog ? Math.log2(tpm + 1) : tpm, ...cls };
+      return { name: nm, tpm, missing, plotV: isLog ? Math.log2(tpm + 1) : tpm, ...cls };
     });
     if (EXPR_UI.gtexSort === 'val') items.sort((a, b) => (b.tpm - a.tpm) || a.name.localeCompare(b.name));
     else items.sort((a, b) => (a.ord - b.ord) || a.name.localeCompare(b.name));
@@ -1747,22 +1799,92 @@ function renderExpressionChartsInto(e) {
       </div>
       ${prof.gtex_note ? `<div class="note-line" style="margin-top:5px;font-size:11.3px;color:#475569;">${esc(prof.gtex_note)}</div>` : ''}
     </div>`);
-  } else if (prof && prof.gtex_note) {
+  } else {
+    const gtexNote = (prof && prof.gtex_note) ? esc(prof.gtex_note) : 'No independent GTEx normal-tissue TPM profile is attached for this identifier.';
     parts.push(`<div class="expr-chart-box">
-      <div class="expr-chart-head"><strong>GTEx Normal Tissues</strong><span class="note-line">Not in standard GRCh38 gene table</span></div>
-      <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${esc(prof.gtex_note)}</div>
+      <div class="expr-chart-head"><strong>GTEx Normal Tissues</strong><span class="note-line">Not available (distinct from 0 TPM)</span></div>
+      <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${gtexNote}</div>
     </div>`);
   }
 
   host.innerHTML = parts.join('');
 }
 
+function setSheetRecordActionsVisible(show) {
+  ['sheet-copy-btn', 'sheet-export-btn', 'sheet-cite-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? 'inline-flex' : 'none';
+  });
+  document.querySelectorAll('.sheet-rec-sep').forEach(el => {
+    el.style.display = show ? 'inline' : 'none';
+  });
+}
+
+function copyCurrentEpitopeLink() {
+  if (!currentSheetEp) return;
+  const url = `${window.location.origin}${window.location.pathname}#find?id=${encodeURIComponent(currentSheetEp.id)}`;
+  navigator.clipboard?.writeText(url).catch(() => {});
+  const btn = document.getElementById('sheet-copy-btn');
+  if (btn) {
+    btn.textContent = 'Copied link';
+    setTimeout(() => { btn.textContent = 'Copy link'; }, 1500);
+  }
+}
+
+function buildEpitopeCitationText(e) {
+  const refs = (e.refs || []).slice(0, 3).map(r => r.label).join('; ');
+  const url = `${window.location.origin}${window.location.pathname}#find?id=${encodeURIComponent(e.id)}`;
+  return `DarkEpi (build ${DE_BUILD_DATE}), record ${e.id} (${e.pep}, ${e.gene}, ${e.evidence}, ${screenLabel(e.safety)}). Source denominator: ${e.pop_denominator || e.pop_note}. URL: ${url}${refs ? '. Primary references: ' + refs : ''}. Worstell D., Coffin Lab, Tufts University.`;
+}
+
+function toggleEpitopeCiteBox() {
+  const box = document.getElementById('sheet-cite-box');
+  if (!box || !currentSheetEp) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  const txt = buildEpitopeCitationText(currentSheetEp);
+  box.innerHTML = `<strong>Cite this record (build ${DE_BUILD_DATE})</strong>
+    <pre id="de-cite-pre">${esc(txt)}</pre>
+    <div class="link-bar">
+      <button type="button" class="act-link" onclick="navigator.clipboard?.writeText(document.getElementById('de-cite-pre').textContent);this.textContent='Copied citation';setTimeout(()=>this.textContent='Copy citation',1500)">Copy citation</button>
+      <span class="sep-dot">&middot;</span>
+      <a class="act-link" href="data/manifest.json" download>Download manifest.json</a>
+    </div>`;
+  box.style.display = 'block';
+}
+
+function openPeptideDisambiguationSheet(pep, matches) {
+  currentSheetEp = null;
+  setSheetRecordActionsVisible(false);
+  const items = matches.map(e => `<div class="disambig-item">
+    <div>
+      <div><strong>${esc(e.gene)}</strong> <span class="mono note-line">${esc(e.id)}</span></div>
+      <div class="note-line">${esc(e.evidence)} &middot; <span class="mono">${esc(e.hla_all)}</span> &middot; ${esc(screenLabel(e.safety))}</div>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" onclick="openEpitopeSheet(APP.epitopes[${e._idx}], true)">Open record</button>
+  </div>`).join('');
+  openSheet(pep, `Shared sequence across ${matches.length} source labels — choose exact record`, `
+    <div class="sheet-sec">
+      <p class="sheet-p">The legacy link specified peptide <code>${esc(pep)}</code> without a source identifier. Because ${matches.length} records share this sequence, select the exact peptide&ndash;source record below. New links use <code>#find?id=&hellip;</code>.</p>
+      <div class="disambig-list">${items}</div>
+    </div>`);
+}
+
+function openEpitopeByPepOrPick(pep) {
+  const matches = APP.epitopesByPepList[pep] || [];
+  if (matches.length === 1) openEpitopeSheet(matches[0], true);
+  else if (matches.length > 1) openPeptideDisambiguationSheet(pep, matches);
+  else sendPepToScreener(pep);
+}
+
 function openEpitopeSheet(e, syncUrl = true) {
   currentSheetEp = e;
-  document.getElementById('sheet-export-btn').style.display = 'inline-flex';
-  const mirror = e.mirror_id ? APP.mirrors.find(m => m.id === e.mirror_id) : null;
+  setSheetRecordActionsVisible(true);
+  const mirrorIds = Array.isArray(e.mirror_ids) && e.mirror_ids.length ? e.mirror_ids : (e.mirror_id ? [e.mirror_id] : []);
+  const matchingMirrors = mirrorIds
+    .map(id => APP.mirrors.find(m => m.id === id))
+    .filter(m => m && m.pep === e.pep);
   const chem = peptideChemistry(e.pep);
-  const inPanel = selectedPanel.has(e.pep);
+  const inPanel = selectedPanel.has(e.id);
   const tcr = tcrRiskClass(e.pep.length, e.d_il, e.mm_pos);
 
   const ancHtml = e.hprc_anc ? `
@@ -1819,22 +1941,47 @@ function openEpitopeSheet(e, syncUrl = true) {
     ? `<span class="status st-danger">${bi('x-circle-fill', 11)} Flagged (normal-tissue expression)</span>`
     : (e.orf_safety === 'Caution'
       ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 11)} Check normal tissue</span>`
-      : `<span class="status st-ok">${bi('check-circle-fill', 11)} No normal-tissue flag in screen</span>`);
+      : `<span class="status st-ok">No normal-tissue flag in screen</span>`);
   const pepSafBadge = e.peptide_safety === 'Avoid'
     ? `<span class="status st-danger">${bi('x-circle-fill', 11)} Flagged (proteome mimicry)</span>`
     : (e.peptide_safety === 'Caution'
       ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 11)} Check 1-aa mimicry</span>`
-      : `<span class="status st-ok">${bi('check-circle-fill', 11)} Distinct from reviewed Swiss-Prot (d_IL ≥ 2)</span>`);
+      : `<span class="status st-ok">No proteome mimicry flag (d_IL &ge; 2)</span>`);
 
   const cellsVal = (e.cells && e.cells.length)
     ? esc(e.cells.join(', '))
     : '<span class="note-line">Not in curated CCLE HLA-I panel (unmeasured)</span>';
 
-  openSheet(e.pep, `${e.gene} (${e.gene_biotype || e.elem_type || 'Dark ORF'}) · ${e.hla_all}${e.el != null ? ' · NetMHCpan 4.1 EL %Rank ' + Number(e.el).toFixed(2) : ''}`, `
+  const mirrorsHtml = matchingMirrors.length
+    ? `<div class="plot-box" style="margin-top:10px;">
+        <div class="note-line" style="margin-bottom:6px;">Showing ${matchingMirrors.length} matched MS2 mirror panel${matchingMirrors.length === 1 ? '' : 's'} for exact sequence <code>${esc(e.pep)}</code>. A text or cosine match alone does not validate a spectrum. (Bundle holds 6 panels across 5 distinct sequences: 3 matching catalog rows, 1 canonical runner-up <code>LRLAEALAF</code>, and 1 control <code>YQADIERMY</code>.)</div>
+        ${matchingMirrors.map(m => `<div style="margin-bottom:8px;"><div class="note-line mono" style="font-size:11.5px;color:var(--ink);">${esc(m.label || m.id)}</div>${renderMirrorSvg(m)}</div>`).join('')}
+        ${e.pep === 'LSRLPSIAF' ? `<div class="notice-banner is-warn">Runner-up caution on same scan (sc=47981): canonical <code>LRLAEALAF</code> (INT1_HUMAN, cos=0.921) is retained in <code>prosit_mirrors.json</code> as role <code>RUNNERUP</code> alongside <code>LSRLPSIAF</code> (cos=0.963).</div>` : ''}
+      </div>`
+    : '';
+
+  const sharedPeers = (APP.epitopesByPepList[e.pep] || []).filter(x => x.id !== e.id);
+  const sharedBanner = sharedPeers.length
+    ? `<div class="notice-banner">Shared peptide sequence: also listed under ${sharedPeers.map(p => `<button type="button" class="act-link" onclick="openEpitopeSheet(APP.epitopes[${p._idx}], true)">${esc(p.gene)}</button>`).join(', ')}. Each peptide&ndash;source pair has its own link and evidence record.</div>`
+    : '';
+
+  let panLinkHtml = '';
+  if (e.pandark_uid) {
+    panLinkHtml = `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#browse?uid=${encodeURIComponent(e.pandark_uid)}" target="_blank" rel="noopener">Open locus in PanDarkDB ${bi('box-arrow-up-right', 11)}</a>`;
+  } else if (Array.isArray(e.pandark_candidates) && e.pandark_candidates.length) {
+    panLinkHtml = `<span class="note-line">PanDarkDB candidates (ambiguous mapping):</span> ` +
+      e.pandark_candidates.slice(0, 4).map(c => `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#browse?uid=${encodeURIComponent(c.uid)}" target="_blank" rel="noopener">${esc(c.label)}</a>`).join(' <span class="sep-dot">&middot;</span> ');
+  } else {
+    panLinkHtml = `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">Search PanDarkDB for ${esc(panQuery)} (no 1:1 locus link) ${bi('box-arrow-up-right', 11)}</a>`;
+  }
+
+  openSheet(e.pep, `${e.gene} (${e.gene_biotype || e.elem_type || 'Dark ORF'}) · ${e.hla_all}${e.el != null ? ' · NetMHCpan 4.1 EL %Rank ' + Number(e.el).toFixed(2) : ''} · ID ${e.id}`, `
+    ${sharedBanner}
     <div class="sheet-sec">
       <h4>Source element &amp; overview</h4>
       <p class="sheet-p">${linkifyBio(e.summary)}</p>
       <dl class="kv">
+        <dt>Record ID</dt><dd class="mono">${esc(e.id)}</dd>
         <dt>Element / Biotype</dt><dd><strong>${esc(e.gene_biotype || e.elem_type || 'Non-canonical ORF')}</strong>${e.gene_desc ? ` <span class="note-line">— ${esc(e.gene_desc)}</span>` : ''}</dd>
         <dt>Gene &amp; Transcript</dt><dd><strong>${esc(e.gene)}</strong>${txLineHtml ? ` · ${txLineHtml}` : ''}</dd>
         ${hasGeneSpan ? `<dt>Transcript coords</dt><dd>${geneSpanStr}</dd>` : ''}
@@ -1843,7 +1990,7 @@ function openEpitopeSheet(e, syncUrl = true) {
         <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA tumor %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ' <span class="note-line">(% of profiled tumors)</span>' : ''}</dd>
         <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
         <dt>Predicted presentation</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (NetMHCpan 4.1 EL ${Number(e.el).toFixed(2)}%Rank)` : ' (HLA binding unmeasured)'}</dd>
-        <dt>Source-locus freq</dt><dd>${esc(e.pop_note)} <span class="note-line">(HPRC haplotypes; separate from HLA coverage)</span></dd>
+        <dt>Source-locus freq</dt><dd>${esc(e.hprc_pct == null ? 'Not estimated' : e.pop_note)}<span class="sub">${esc(e.pop_denominator || 'Separate from HLA-I reference frequency')}</span></dd>
         <dt>Curated CCLE lines</dt><dd>${cellsVal}</dd>
       </dl>
     </div>
@@ -1851,15 +1998,18 @@ function openEpitopeSheet(e, syncUrl = true) {
     ${renderExpressionSectionHtml(e)}
 
     <div class="sheet-sec">
-      <h4>Evidence &amp; data sources</h4>
+      <h4>Evidence &amp; data sources (reported separately)</h4>
       <dl class="kv">
-        <dt>Evidence tier</dt><dd><strong>${esc(shortEvidence(e.evidence))}</strong></dd>
-        <dt>Translation / RNA</dt><dd>${e.ribo ? linkifyBio(e.ribo) : '<span class="note-line">Not measured in curated Ribo-seq panel</span>'}</dd>
-        <dt>Mass spec (HLA-I)</dt><dd>${e.ms ? linkifyBio(e.ms) : '<span class="note-line">No curated HLA-I MS2 spectrum</span>'}</dd>
+        <dt>Highest reported tier</dt><dd><strong>${esc(shortEvidence(e.evidence))}</strong></dd>
+        <dt>Peptide (MS)</dt><dd>${linkifyBio(e.ev_peptide || 'No direct peptide detection documented in this record.')}</dd>
+        <dt>Protein</dt><dd>${linkifyBio(e.ev_protein || 'Not measured / not documented in catalog.')}</dd>
+        <dt>ORF / Translation</dt><dd>${linkifyBio(e.ev_orf || e.ribo || 'Unknown')}</dd>
+        <dt>RNA</dt><dd>${linkifyBio(e.ev_rna || 'Unknown')}</dd>
+        ${e.parent_ms_note ? `<dt>Parent MS note</dt><dd><div class="notice-banner is-warn" style="margin:0;">${linkifyBio(e.parent_ms_note)}</div></dd>` : ''}
         <dt>Literature</dt><dd>${e.literature ? linkifyBio(e.literature) : '<span class="note-line">No curated citation attached</span>'}</dd>
         <dt>Primary links</dt><dd>${refsHtml}</dd>
       </dl>
-      ${mirror ? `<div class="plot-box">${renderMirrorSvg(mirror)}</div>` : ''}
+      ${mirrorsHtml}
     </div>
 
     <div class="sheet-sec">
@@ -1897,15 +2047,15 @@ function openEpitopeSheet(e, syncUrl = true) {
     </div>
 
     <div class="link-bar" style="padding-top:10px;border-top:1px solid var(--line-soft);">
-      <button type="button" class="act-link ${inPanel ? 'active' : ''}" onclick="togglePanelPep('${esc(e.pep)}');openEpitopeSheet(APP.epitopes[${e._idx}])">${inPanel ? '✓ In panel shortlist' : '+ Add to panel'}</button><span class="sep-dot">&middot;</span>
+      <button type="button" class="act-link ${inPanel ? 'active' : ''}" onclick="togglePanelId('${esc(e.id)}');openEpitopeSheet(APP.epitopes[${e._idx}])">${inPanel ? '✓ In panel shortlist' : '+ Add to panel'}</button><span class="sep-dot">&middot;</span>
       <button type="button" class="act-link" onclick="navigator.clipboard?.writeText('${esc(e.pep)}')">Copy peptide</button><span class="sep-dot">&middot;</span>
       <button type="button" class="act-link" onclick="sendPepToScreener('${esc(e.pep)}')">Screen proteome</button><span class="sep-dot">&middot;</span>
-      <a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#lookup?q=${encodeURIComponent(panQuery)}" target="_blank" rel="noopener">Search PanDarkDB for ${esc(panQuery)} ${bi('box-arrow-up-right', 11)}</a><span class="sep-dot">&middot;</span>
+      ${panLinkHtml}<span class="sep-dot">&middot;</span>
       <a class="act-link" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&DATABASE=swissprot&QUERY=${encodeURIComponent(e.pep)}" target="_blank" rel="noopener">BLASTp ${bi('box-arrow-up-right', 11)}</a><span class="sep-dot">&middot;</span>
       <a class="act-link" href="https://www.iedb.org/" target="_blank" rel="noopener">IEDB ${bi('box-arrow-up-right', 11)}</a>
     </div>
   `);
-  if (syncUrl) syncUrlState(false);
+  if (syncUrl) syncUrlState(true);
   renderExpressionChartsInto(e);
   if (ORF_MAP_VIEW) {
     renderOrfMapInto();
@@ -2049,9 +2199,9 @@ function openScreenDetailSheet(pep) {
   const x = APP.lastResults.find(r => r.pep === pep);
   if (!x) return;
   currentSheetEp = null;
-  document.getElementById('sheet-export-btn').style.display = 'none';
+  setSheetRecordActionsVisible(false);
   const chem = peptideChemistry(x.pep);
-  const known = APP.epitopesByPep[x.pep];
+  const knownList = APP.epitopesByPepList[x.pep] || [];
   const topTcr = tcrRiskClass(x.pep.length, x.d_il, x.hits[0]?.mmPos);
 
   const hitsHtml = x.hits.length
@@ -2078,9 +2228,8 @@ function openScreenDetailSheet(pep) {
       </dl>
     </div>
 
-    ${known ? `<div class="sheet-sec"><h4>In DarkEpi catalog</h4>
-      <p class="sheet-p">Matched curated epitope from <strong>${esc(known.gene)}</strong> (${esc(known.hla_all)} · ${esc(known.evidence)}).</p>
-      <button class="btn btn-primary btn-sm" onclick="openEpitopeSheet(APP.epitopesByPep['${esc(known.pep)}'])">Open full DarkEpi record</button>
+    ${knownList.length ? `<div class="sheet-sec"><h4>In DarkEpi catalog (${knownList.length} source${knownList.length === 1 ? '' : 's'})</h4>
+      ${knownList.map(k => `<p class="sheet-p" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span><strong>${esc(k.gene)}</strong> (${esc(k.hla_all)} &middot; ${esc(k.evidence)})</span><button class="btn btn-primary btn-sm" onclick="openEpitopeSheet(APP.epitopes[${k._idx}])">Open record</button></p>`).join('')}
     </div>` : ''}
 
     <div class="sheet-sec">
@@ -2146,14 +2295,14 @@ function renderScreenTable() {
   document.getElementById('screen-tbody').innerHTML = rows.map(x => {
     const top = x.hits[0];
     const rsk = tcrRiskClass(x.pep.length, x.d_il, top?.mmPos);
-    const known = APP.epitopesByPep[x.pep];
+    const knownList = APP.epitopesByPepList[x.pep] || [];
     const assess = x.d_il === 0
       ? `<span class="status st-danger">${bi('x-circle-fill', 12)} Exact human match</span>`
       : (x.d_il === 1
         ? `<span class="status ${rsk.severity === 1 ? 'st-danger' : 'st-warn'}">${bi(rsk.severity === 1 ? 'x-circle-fill' : 'exclamation-triangle-fill', 12)} Close match (1 aa)</span><span class="sub">${esc(rsk.label)}</span>`
-        : `<span class="status st-ok">${bi('check-circle-fill', 12)} No proteome flag</span>`);
+        : `<span class="status st-ok">No proteome flag</span>`);
     const srcSub = x.meta?.pos ? `${x.meta.src} · aa ${x.meta.pos}` : (x.meta?.src && x.meta.src !== 'Input peptide' ? x.meta.src : '');
-    const pepCell = `<a class="pep-seq" href="#screen" onclick="event.preventDefault();event.stopPropagation();openScreenDetailSheet('${esc(x.pep)}')">${esc(x.pep)}</a>${known ? '<span class="tag-mini">In DarkEpi</span>' : ''}${srcSub ? `<span class="sub mono">${esc(srcSub)}</span>` : ''}`;
+    const pepCell = `<a class="pep-seq" href="#screen" onclick="event.preventDefault();event.stopPropagation();openScreenDetailSheet('${esc(x.pep)}')">${esc(x.pep)}</a>${knownList.length ? `<span class="tag-mini">In DarkEpi${knownList.length > 1 ? ' (' + knownList.length + ')' : ''}</span>` : ''}${srcSub ? `<span class="sub mono">${esc(srcSub)}</span>` : ''}`;
     if (!top) {
       return `<tr class="row-click" onclick="openScreenDetailSheet('${esc(x.pep)}')">
         <td>${pepCell}</td><td>${assess}</td>
@@ -2176,7 +2325,7 @@ function exportScreen(fmt = 'tsv') {
   if (!APP.lastResults.length) return;
   const hdr = [
     'peptide', 'source', 'aa_pos', 'mw_da', 'gravy', 'net_charge', 'synthesis_notes',
-    'assessment', 'tcr_risk', 'aa_diff_IL', 'in_darkepi', 'darkepi_gene',
+    'assessment', 'tcr_risk', 'aa_diff_IL', 'in_darkepi', 'darkepi_record_ids', 'darkepi_genes',
     'closest_normal_peptide', 'closest_gene', 'closest_uniprot', 'closest_uniprot_url',
     'top_normal_cell_types', 'all_top_normal_matches',
   ];
@@ -2184,13 +2333,14 @@ function exportScreen(fmt = 'tsv') {
     const t = x.hits[0];
     const ch = peptideChemistry(x.pep);
     const rsk = tcrRiskClass(x.pep.length, x.d_il, t?.mmPos);
-    const known = APP.epitopesByPep[x.pep];
+    const knownList = APP.epitopesByPepList[x.pep] || [];
     const hpaStr = t && t.hpa ? (t.hpa.v.length ? t.hpa.v : t.hpa.t).map(([c,v]) => `${c}:${v}`).join('; ') : '';
     const allHits = x.hits.map(h => `${h.gene}(${h.acc}):${h.pep}@aa${h.pos}`).join('; ');
-    const lbl = x.d_il === 0 ? 'Exact human match' : (x.d_il === 1 ? 'Close match (1 aa)' : 'Clean');
+    const lbl = x.d_il === 0 ? 'Exact human match' : (x.d_il === 1 ? 'Close match (1 aa)' : 'No proteome flag');
     return [
       x.pep, x.meta?.src || '', x.meta?.pos || '', ch.mw, ch.gravy, ch.charge, ch.note,
-      lbl, rsk.label, x.d_label, known ? 'yes' : 'no', known ? known.gene : '',
+      lbl, rsk.label, x.d_label, knownList.length ? 'yes' : 'no',
+      knownList.map(k => k.id).join('; '), [...new Set(knownList.map(k => k.gene))].join('; '),
       t ? t.pep : '', t ? t.gene : '', t ? t.acc : '', t ? `https://www.uniprot.org/uniprotkb/${t.acc}` : '',
       hpaStr, allHits,
     ];
@@ -2275,8 +2425,7 @@ function renderCcleTable() {
   document.getElementById('ccle-count').textContent = `${rows.length} matched cell lines`;
   document.getElementById('ccle-tbody').innerHTML = rows.map(r => {
     const peps = r.top3.map(([el, al, pep]) => {
-      const hasRec = Boolean(APP.epitopesByPep[pep]);
-      const click = hasRec ? `openEpitopeSheet(APP.epitopesByPep['${esc(pep)}'])` : `sendPepToScreener('${esc(pep)}')`;
+      const click = `openEpitopeByPepOrPick('${esc(pep)}')`;
       return `<button class="pep-link" onclick="${click}">${esc(pep)}</button> <span class="note-line">(${esc(al.replace('HLA-',''))})</span>`;
     }).join('<br/>');
     const hasHlaObj = Boolean(APP.ccle.hla_types[r.cell]);
@@ -2321,7 +2470,7 @@ function populateCoveragePresets() {
   APP.epitopes.forEach(e => {
     let g = byGene.get(e.gene);
     if (!g) {
-      g = { gene: e.gene, orf: e.orf, trigger: e.trigger, anc: e.hprc_anc, hprcPct: e.hprc_pct ?? 100, popNote: e.pop_note, hlas: new Set(), safeHlas: new Set(), nSafe: 0, nTot: 0 };
+      g = { gene: e.gene, orf: e.orf, trigger: e.trigger, anc: e.hprc_anc, hprcPct: e.hprc_pct ?? null, popNote: e.hprc_pct == null ? 'Not estimated' : e.pop_note, hlas: new Set(), safeHlas: new Set(), nSafe: 0, nTot: 0 };
       byGene.set(e.gene, g);
     }
     g.nTot++;
@@ -2339,16 +2488,17 @@ function populateCoveragePresets() {
   const sortedGenes = [...byGene.values()].sort((a, b) => (b.nSafe - a.nSafe) || a.gene.localeCompare(b.gene));
   sortedGenes.forEach(g => {
     const key = `gene:${g.gene}`;
-    const anc = g.anc || { AFR: g.hprcPct, AMR: g.hprcPct, EAS: g.hprcPct, EUR: g.hprcPct, SAS: g.hprcPct };
+    const anc = g.anc || null;
+    const fmtVal = v => (v == null ? '' : Number(v).toFixed(1));
     const useHlas = g.safeHlas.size ? [...g.safeHlas] : [...g.hlas];
     DYNAMIC_PRESETS[key] = {
-      afr: Number(anc.AFR ?? g.hprcPct).toFixed(1),
-      amr: Number(anc.AMR ?? g.hprcPct).toFixed(1),
-      eas: Number(anc.EAS ?? g.hprcPct).toFixed(1),
-      eur: Number(anc.EUR ?? g.hprcPct).toFixed(1),
-      sas: Number(anc.SAS ?? g.hprcPct).toFixed(1),
+      afr: fmtVal(anc ? anc.AFR : g.hprcPct),
+      amr: fmtVal(anc ? anc.AMR : g.hprcPct),
+      eas: fmtVal(anc ? anc.EAS : g.hprcPct),
+      eur: fmtVal(anc ? anc.EUR : g.hprcPct),
+      sas: fmtVal(anc ? anc.SAS : g.hprcPct),
       hlas: useHlas.length ? useHlas : ['HLA-A*02:01'],
-      note: `${g.gene} (${g.orf}) — ${g.nSafe} no-flag / ${g.nTot} total epitopes · ${g.popNote}.`,
+      note: `${g.gene} (${g.orf}) — ${g.nSafe} no-screen-flag / ${g.nTot} total records · ${g.popNote}.`,
     };
     opts.push(`<option value="${esc(key)}">${esc(g.gene)} — ${g.nSafe} no-flag · ${esc(g.popNote)}</option>`);
   });
@@ -2379,7 +2529,7 @@ function applyCovPreset() {
     panelBox.innerHTML = `<div style="font-size:12.5px;color:var(--faint);margin-bottom:8px;">Selected panel epitopes (${eps.length})</div>` +
       eps.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--bg);font-size:12.5px;">
         <span><strong class="mono">${esc(e.pep)}</strong> · ${esc(e.gene)} <span class="note-line">${esc(e.hla)}</span></span>
-        <button class="pep-link" style="font-family:var(--font);" onclick="togglePanelPep('${esc(e.pep)}');populateCoveragePresets();applyCovPreset()">Remove</button>
+        <button class="pep-link" style="font-family:var(--font);" onclick="togglePanelId('${esc(e.id)}');populateCoveragePresets();applyCovPreset()">Remove</button>
       </div>`).join('') +
       (matchedCells.length ? `<div style="margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:12px;">
         <div style="color:var(--faint);margin-bottom:4px;">HLA-matched CCLE bench test lines (${matchedCells.length})</div>
@@ -2405,88 +2555,98 @@ function applyCovPreset() {
 
 function recalcCoverage() {
   const val = document.getElementById('cov-preset').value;
-  let rows, gNaive, gAdj, hlaList;
+  const freqs = APP.hlaFreqs?.alleles || {};
+  const pops = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
+  let rows = [];
+  let hlaList = [];
+  let panelTargets = [];
 
-  const covAssumptions = 'Model assumptions: Hardy–Weinberg diploid locus prevalence (1 − (1 − f)²) from HPRC haplotypes (n = 754), independent 1KGP/AFND HLA-I allele frequencies, and tumor expression of the source ORF.';
+  const freqNote = 'HLA-I frequency type (carrier vs. allele frequency) is unresolved: a build_darkepi.py code comment labels these AFND/IEDB carrier frequencies, but no primary source table is bundled for independent verification. A single combined headline coverage percentage is withheld until the definition and weighting are verified (Global uses separate weighting, and alleles at the same HLA locus are not independent).';
+
   if (val === '__panel__' && selectedPanel.size > 0) {
     const eps = [...selectedPanel.values()];
-    const cov = computePanelCoverage(eps);
-    rows = cov.rows; gNaive = cov.gNaive; gAdj = cov.gAdj; hlaList = cov.allHlas;
-    lastCoverageLabel = `Selected_Panel_${eps.length}_epitopes`;
-    document.getElementById('cov-note').textContent = `Modeled combined coverage across ${eps.length} selected epitopes (${cov.nTargets} targets, ${hlaList.length} HLA-I alleles). ${covAssumptions}`;
-  } else {
-    hlaList = [...document.querySelectorAll('.cov-hla:checked')].map(cb => cb.value);
-    const freqs = APP.hlaFreqs.alleles;
-    const pops = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
-    const hprcMap = {
-      AFR: (parseFloat(document.getElementById('cov-afr').value) || 0) / 100,
-      AMR: (parseFloat(document.getElementById('cov-amr').value) || 0) / 100,
-      EAS: (parseFloat(document.getElementById('cov-eas').value) || 0) / 100,
-      EUR: (parseFloat(document.getElementById('cov-eur').value) || 0) / 100,
-      SAS: (parseFloat(document.getElementById('cov-sas').value) || 0) / 100,
-    };
-    const hlaCov = pop => {
-      let miss = 1.0;
-      for (const al of hlaList) miss *= (1.0 - (freqs[al][pop] || 0));
-      return (1.0 - miss) * 100;
-    };
-    rows = pops.map(p => {
-      const naive = hlaCov(p);
-      const hap = Math.min(1, Math.max(0, hprcMap[p]));
-      const dip = 1 - Math.pow(1 - hap, 2);
-      return { p, hapPct: (hap * 100).toFixed(1), dipPct: (dip * 100).toFixed(1), naive, adj: naive * dip };
+    const byGene = new Map();
+    const hlaSet = new Set();
+    eps.forEach(e => {
+      if (!byGene.has(e.gene)) byGene.set(e.gene, { gene: e.gene, anc: e.hprc_anc, hprcPct: e.hprc_pct ?? null });
+      e._hlas.forEach(al => { if (freqs[al]) hlaSet.add(al); });
     });
-    gNaive = hlaCov('Global');
-    gAdj = rows.reduce((a, r) => a + r.adj, 0) / rows.length;
+    panelTargets = [...byGene.values()];
+    hlaList = [...hlaSet].sort();
+    lastCoverageLabel = `Selected_Panel_${eps.length}_records`;
+    rows = pops.map(p => {
+      const locusStrs = panelTargets.map(t => {
+        const v = t.anc ? t.anc[p] : t.hprcPct;
+        return `${t.gene}: ${v == null ? 'Not estimated' : Number(v).toFixed(1) + '%'}`;
+      });
+      const hlaPairs = hlaList.map(al => `${al.replace('HLA-', '')}: ${((freqs[al]?.[p] || 0) * 100).toFixed(1)}%`);
+      return { p, hapPct: null, locusLabel: locusStrs.join('; '), hlaPairs, hlaMap: Object.fromEntries(hlaList.map(al => [al, freqs[al]?.[p] ?? null])) };
+    });
+    document.getElementById('cov-note').textContent = `Selected panel (${eps.length} records across ${panelTargets.length} source${panelTargets.length === 1 ? '' : 's'}, ${hlaList.length} HLA-I alleles). ${freqNote}`;
+  } else {
+    hlaList = [...document.querySelectorAll('.cov-hla:checked')].map(cb => cb.value).sort();
+    const readPct = id => {
+      const raw = document.getElementById(id)?.value.trim();
+      if (raw === '' || raw == null) return null;
+      const n = parseFloat(raw);
+      return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : null;
+    };
+    const hprcMap = { AFR: readPct('cov-afr'), AMR: readPct('cov-amr'), EAS: readPct('cov-eas'), EUR: readPct('cov-eur'), SAS: readPct('cov-sas') };
+    rows = pops.map(p => {
+      const hap = hprcMap[p];
+      const locusLabel = hap == null ? 'Not estimated' : `${hap.toFixed(1)}%`;
+      const hlaPairs = hlaList.map(al => `${al.replace('HLA-', '')}: ${((freqs[al]?.[p] || 0) * 100).toFixed(1)}%`);
+      return { p, hapPct: hap == null ? null : hap.toFixed(1), locusLabel, hlaPairs, hlaMap: Object.fromEntries(hlaList.map(al => [al, freqs[al]?.[p] ?? null])) };
+    });
     lastCoverageLabel = val.replace(/^gene:/, '');
     const pNote = DYNAMIC_PRESETS[val]?.note || '';
-    document.getElementById('cov-note').textContent = pNote ? `${pNote} ${covAssumptions}` : covAssumptions;
+    document.getElementById('cov-note').textContent = pNote ? `${pNote} ${freqNote}` : freqNote;
   }
 
   lastCoverageRows = rows;
   lastCoverageHlas = hlaList;
 
   document.getElementById('cov-headline').innerHTML = `
-    <div><div class="cov-big accent">${gAdj.toFixed(0)}%</div><div class="cov-lbl">Modeled population coverage (5-ancestry mean)</div></div>
-    <div><div class="cov-big">${gNaive.toFixed(0)}%</div><div class="cov-lbl">HLA-I allele coverage (${hlaList.length} alleles, 1KGP)</div></div>
+    <div>
+      <div class="cov-big" style="font-size:15px;">Combined headline withheld</div>
+      <div class="cov-lbl">Source-locus haplotype frequency (HPRC) and HLA-I reference frequency (carrier vs. allele definition unresolved beyond code comment) are shown side by side per superpopulation below (${hlaList.length} HLA-I allele${hlaList.length === 1 ? '' : 's'} selected).</div>
+    </div>
   `;
 
-  const svgRows = rows.map((r, i) => {
-    const y = 26 + i * 34;
-    const wn = (r.naive / 100) * 300, wa = (r.adj / 100) * 300;
-    return `
-      <text x="0" y="${y + 13}" font-size="11.5" font-weight="600" font-family="Menlo,Consolas,monospace" fill="#4b5563">${r.p}</text>
-      <rect x="42" y="${y}" width="300" height="7" rx="1" fill="#f3f5f8"/>
-      <rect x="42" y="${y}" width="${wn.toFixed(1)}" height="7" rx="1" fill="#c2cbd5"/>
-      <rect x="42" y="${y + 10}" width="300" height="10" rx="1" fill="#f3f5f8"/>
-      <rect x="42" y="${y + 10}" width="${wa.toFixed(1)}" height="10" rx="1" fill="#3d4f63"/>
-      <text x="352" y="${y + 18}" font-size="11.5" font-weight="600" font-family="Menlo,Consolas,monospace" fill="#1b2430">${r.adj.toFixed(0)}%</text>
-    `;
-  }).join('');
+  const trs = rows.map(r => `<tr>
+    <td class="mono"><strong>${r.p}</strong></td>
+    <td class="${r.hapPct == null && !panelTargets.length ? 'note-line' : 'mono'}">${esc(r.locusLabel)}</td>
+    <td class="mono" style="font-size:11.8px;">${r.hlaPairs.length ? esc(r.hlaPairs.join(' · ')) : '<span class="note-line">No HLA allele selected</span>'}</td>
+  </tr>`).join('');
 
   document.getElementById('cov-chart').innerHTML = `
-    <svg viewBox="0 0 400 202" width="100%" style="display:block;">
-      <text x="42" y="13" font-size="10.5" fill="#595959">Gray = HLA-I allele coverage · Slate = HPRC diploid locus &times; HLA-I</text>
-      ${svgRows}
-    </svg>`;
+    <div class="table-wrap">
+      <table class="cov-table">
+        <thead><tr><th>Group</th><th>Source-locus freq (HPRC)</th><th>Selected HLA-I reference freq (type unresolved*)</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>`;
 }
 
 function exportCoverage(fmt = 'tsv') {
   if (!lastCoverageRows.length) return;
-  const hdr = ['target_or_panel', 'superpopulation', 'orf_hap_freq_pct', 'diploid_carrier_pct', 'hla_only_cov_pct', 'modeled_combined_cov_pct', 'presenting_hlas'];
+  const hdr = ['target_or_panel', 'release_date', 'superpopulation', 'source_locus_hprc_freq', 'hla_frequency_type', 'selected_hla_reference_freqs', 'combined_headline_status'];
   const rows = lastCoverageRows.map(r => [
-    lastCoverageLabel, r.p, r.hapPct ?? 'multi-target', r.dipPct ?? 'multi-target',
-    r.naive.toFixed(1), r.adj.toFixed(1), lastCoverageHlas.join('; '),
+    lastCoverageLabel, DE_BUILD_DATE, r.p, r.locusLabel || 'Not estimated',
+    'unresolved_unverified_beyond_code_comment', r.hlaPairs.join('; '), 'withheld_separate_weighting_and_unresolved_type',
   ]);
-  exportTable(hdr, rows, `DarkEpi_coverage_${lastCoverageLabel.replace(/[^A-Za-z0-9._-]+/g,'_')}`, fmt);
+  exportTable(hdr, rows, `DarkEpi_frequencies_${lastCoverageLabel.replace(/[^A-Za-z0-9._-]+/g,'_')}`, fmt);
 }
 
 function openSheet(title, sub, html) {
   const sheet = document.getElementById('sheet');
   if (!sheet.classList.contains('open')) {
+    savedScrollY = window.scrollY;
     const ae = document.activeElement;
     if (ae && !sheet.contains(ae)) lastFocusedEl = ae;
   }
+  const citeBox = document.getElementById('sheet-cite-box');
+  if (citeBox) citeBox.style.display = 'none';
   const titleEl = document.getElementById('sheet-title');
   const bodyEl = document.getElementById('sheet-body');
   const jumpEl = document.getElementById('sheet-jump');
@@ -2523,12 +2683,17 @@ function closeSheet(syncUrl = true) {
   const wasOpen = sheet?.classList.contains('open');
   document.getElementById('backdrop').classList.remove('open');
   sheet?.classList.remove('open');
+  const citeBox = document.getElementById('sheet-cite-box');
+  if (citeBox) citeBox.style.display = 'none';
   currentSheetEp = null;
   if (wasOpen && syncUrl && activeTabId() === 'find') syncUrlState(false);
-  if (wasOpen && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-    const target = lastFocusedEl;
-    lastFocusedEl = null;
-    requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  if (wasOpen) {
+    window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      const target = lastFocusedEl;
+      lastFocusedEl = null;
+      requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    }
   }
 }
 

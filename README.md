@@ -1,29 +1,62 @@
 # DarkEpi
 
-**Dark-Genome Epitope Finder, Safety Screener, and Cell-Line Matcher**
+**Dark-Genome Epitope Finder, Proteome Screener, and Cell-Line Matcher**
 
-Live site: https://dmworstell.github.io/DarkEpi/
-Sister variation database: https://dmworstell.github.io/PanDarkDB/
+- **Live site:** https://dmworstell.github.io/DarkEpi/
+- **Sister variation database:** https://dmworstell.github.io/PanDarkDB/
+- **Current release build:** `2026-12-17` (pre-alpha research build; see [`docs/data/manifest.json`](docs/data/manifest.json) for SHA-256 checksums, record units, and counts).
 
-## What DarkEpi Does
+> **Research-use notice:** Automated proteome-distance and normal-tissue checks are computational prioritization screens, not clinical safety certifications or validation of immunogenicity. "No screen flags" indicates only that a peptide passed the documented Swiss-Prot (`d_IL >= 2`) and GTEx/curated-lineage thresholds in this screen.
 
-- **Find Epitopes:** Browse **358** safety-audited HLA-I epitopes across non-canonical ORFs, HERVs, LINE-1, and TE-chimeric junctions — spanning mass-spec confirmed targets (`11`), Ribo-seq/polysome translated ORFs (`154`), and lower-evidence internally transcribed predicted ORFs (`193`, including `HERV-K113`, `ERVV-1/2`, `ERVK-6/7/18/19`, `ERVMER34-1`, `ERV3-1`, `ERVFRD-1`, `ERVW-1`, `ERVH48-1`, `LINE-1`, and 37 pan-cancer transcribed lncRNAs without Ribo-seq yet). Filter by cancer/tissue, induction trigger (`Tumor-expressed`, `Radiation-induced`, `Epigenetic / Drug`, `Population variant`), HLA allele, evidence level, or HERV/TE subset.
-- **Screen a Sequence:** Check candidate peptides or full dark-ORF sequences locally in your browser against 20,429 reviewed human Swiss-Prot proteins (accounting for leucine/isoleucine equivalence) paired with Human Protein Atlas single-cell organ expression (18,929 genes).
-- **Cell Lines & Population Coverage:** Match targets to 4-digit HLA-typed CCLE cell lines (including verified non-reference variant carriers) and estimate patient eligibility across ancestries combining diploid ORF frequency with HLA-I prevalence.
+## Catalog Summary (Build 2026-12-17)
+
+- **358 peptide-source pairs** across **342 distinct peptide sequences** (`333` sequences have one source label, `4` have two, `3` have three, and `2` have four; `9` shared sequences span `25` rows). Each pair carries a stable unique record identifier (`<peptide>__<source>`) used in deep links (`#find?id=...`), the panel shortlist (`sel=...`), and exports. Legacy `#find?pep=...` links resolve directly when unique and open a source disambiguation picker when shared.
+- **87 distinct source labels** mapped to **85 expression identifiers** (`75` with both GTEx normal and TCGA tumor profiles, `4` normal-only including locus-specific `ERVK-7`, `0` tumor-only, and `6` with neither profile attached). Unavailable measurements are shown distinctly from `0 TPM`. Two shared identifiers are explicitly annotated:
+  - `ENSG00000227706`: `ERVH-3` and `AL713998.1` share identical GRCh38 coordinates (`chr6:67,883,060-67,883,449`, `-`) and represent the same locus/alias.
+  - `ENSG00000230426`: `ERVMER61-1` (`chr1:187,641,226-187,643,860`, `+`) and `LINC01036` (`chr1:187,480,505-187,480,570`, `+`) lie roughly 160 kb apart inside the same host-gene annotation and are not the same locus.
+- **Highest reported evidence tier** (peptide, protein, ORF/translation, and RNA observations are stored and displayed separately on each record):
+  - `Peptide detected`: **4** (exact peptide sequence named in the cited MS material, preserving source caveats; no new spectral validation performed here).
+  - `Protein detected`: **2** (parent microprotein `L3EMP` reported at `LINC00973`; neither peptide sequence directly named in MS).
+  - `Ribosome profiling`: **145** (`140` previously labeled `Ribo-seq / polysome` plus `5` reclassified from parent-only MS rows where a different peptide from the same ORF was reported).
+  - `Polysome association`: **10** (distinguished from ribosome profiling where the source specifies polysome association).
+  - `RNA detected`: **164** (quantitative GTEx/TCGA RNA profile attached; predicted ORF without Ribo-seq or MS documented on the row).
+  - `ORF predicted`: **33** (`31` rows with neither GTEx nor TCGA profile attached, plus `2` DNA-predicted HPRC-only `RP4-566L20.1` ORFs).
+- **Spectrum mirror panels (`prosit_mirrors.json`):** `6` panels representing `5` distinct sequences (`3` matching catalog rows: `VFLKFSRRF`, `LSRLPSIAF`, and `SRLPSLFLL` at `z=2+` and `z=1+`; plus `1` canonical runner-up `LRLAEALAF` on the same scan `sc=47981` as `LSRLPSIAF`, and `1` control `YQADIERMY`). A text or cosine match alone does not validate a spectrum.
+- **Population-frequency missingness:** `134` records (`78` GRCh38 predicted ORFs and `56` GENCODE Phase-I Ribo-seq catalog entries) have no HPRC denominator in the build table and are stored as `null` (`Not estimated`) across UI, sorting, comparisons, and exports rather than defaulted to `100%`.
+- **Source-locus and HLA-I frequencies:** `hla_pop_freqs.json` contains a 12-allele table hardcoded in `scripts/build_darkepi.py`. Its code comment labels the values as AFND/IEDB carrier frequencies, but no primary source table is bundled in this repository to independently verify whether each figure is a carrier or allele frequency; that definition is therefore recorded as unresolved in `manifest.json` and the UI. The interface displays HPRC source-locus frequencies and selected HLA-I reference frequencies side by side per superpopulation (`AFR`, `AMR`, `EAS`, `EUR`, `SAS`) and withholds a single combined headline percentage because the definition is unresolved, the reference `Global` figure uses separate weighting, and alleles at the same HLA locus are not independent.
+
+## Provenance, Source Versions, and Selection Basis
+
+- **Proteome screening:** `20,429` reviewed human proteins from UniProtKB/Swiss-Prot (`sprot_human.min.gz`), screened locally with `I=L` equivalence.
+- **Normal-tissue single-cell expression:** `18,929` genes from the Human Protein Atlas (`hpa_vital_lookup.json.gz`).
+- **Bulk expression:** GTEx v8/v10 median TPM, Burn et al. 2022 (*PLOS Biology*) locus-specific HML-2 Telescope TPM (`n = 13,812`, `53` GTEx v8 tissues), and 33-cohort TCGA Pan-Cancer recount3 exact TPM (`GENCODE v26`).
+- **Binding predictions & MS references:** NetMHCpan 4.1 EL %Rank; PRIDE `PXD015039` (THP-1 HLA-I), `PXD013649` / Chong et al. 2020 (melanoma HLA-I), OD5P melanoma immunopeptidomics, GENCODE Phase-I Ribo-seq (Mudge et al. 2022), nuORFdb (Ouspenskaia et al. 2022), and HPRC Release 2-3 pangenome haplotypes.
+- **Cell lines:** CCLE / DepMap 4-digit HLA-I genotypes and verified non-reference variant carrier annotations (`ccle_models.json`).
+- **Cross-linking to PanDarkDB:** Direct `#browse?uid=...` links are emitted only when an unambiguous 1:1 mapping exists (`330` rows); shared/ambiguous mappings (such as `ERVMER61-1`) display candidate locus links (`3` rows), and multi-locus or unmapped records (`25` rows) fall back to search.
 
 ## Local REST API
 
 ```bash
 python3 server/app.py --port 8020
+curl http://127.0.0.1:8020/api/health      # checks manifest.json SHA-256 & counts
+curl http://127.0.0.1:8020/api/manifest    # dated build manifest
+curl http://127.0.0.1:8020/api/epitopes    # all 358 browser peptide-source rows
+curl http://127.0.0.1:8020/api/targets     # 12 curated parent target records only
 curl -X POST http://127.0.0.1:8020/api/screen \
   -H "Content-Type: application/json" \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'
 ```
 
-## Custom Logo
+Note: `/api/targets` returns the legacy **12-parent curated subset**; use `/api/epitopes` to retrieve all **358** peptide-source rows shown in the browser.
 
-Drop a custom SVG or PNG mark at `docs/img/logo.svg` and uncomment the `<img>` line inside `.wordmark` in `docs/index.html`.
+## Reproducibility & Tests
 
-## License
+```bash
+python3 scripts/apply_review_fixes.py
+node --check docs/js/app.js
+python3 -m unittest discover -s tests -v
+```
 
-Code: MIT · Data: CC-BY 4.0 · Coffin Lab, Tufts University.
+## License & Data Permissions
+
+Code: MIT. Curated DarkEpi summary tables: CC-BY 4.0. Upstream public datasets (UniProtKB/Swiss-Prot, Human Protein Atlas, GTEx open-access summary TPM, TCGA/recount3 open-access summary TPM, PRIDE, AFND/IEDB, GENCODE, CCLE/DepMap, HPRC) remain subject to their respective upstream terms; no controlled-access individual-level BAM/FASTQ data are hosted here. Coffin Lab, Tufts University.

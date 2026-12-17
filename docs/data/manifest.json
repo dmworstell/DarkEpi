@@ -1,0 +1,140 @@
+{
+  "resource": "DarkEpi",
+  "build_date": "2026-12-17",
+  "status": "Pre-alpha research build (not a clinical or safety certification tool)",
+  "license": {
+    "code": "MIT",
+    "curated_data": "CC-BY 4.0"
+  },
+  "counts": {
+    "epitope_source_pairs": 358,
+    "distinct_peptide_sequences": 342,
+    "peptide_multiplicity": {
+      "1": 333,
+      "2": 4,
+      "3": 3,
+      "4": 2
+    },
+    "shared_peptide_sequences": 9,
+    "shared_peptide_rows": 25,
+    "distinct_source_labels": 87,
+    "expression_identifiers": 85,
+    "expression_both_normal_and_tumor": 75,
+    "expression_normal_only": 4,
+    "expression_tumor_only": 0,
+    "expression_neither": 6,
+    "evidence_tiers": {
+      "ORF predicted": 33,
+      "Peptide detected": 4,
+      "Polysome association": 10,
+      "Protein detected": 2,
+      "RNA detected": 164,
+      "Ribosome profiling": 145
+    },
+    "screen_status": {
+      "no_screen_flags": 241,
+      "tissue_or_mimicry_check": 85,
+      "flagged_avoid": 32
+    },
+    "population_freq_not_estimated": 134,
+    "spectrum_mirror_panels": 6,
+    "spectrum_mirror_distinct_sequences": 5,
+    "spectrum_mirror_matching_catalog_sequences": 3,
+    "local_api_targets_subset": 12,
+    "pandark_direct_links": 330,
+    "pandark_candidate_lists": 3,
+    "pandark_unmapped": 25
+  },
+  "shared_expression_identifiers": {
+    "ENSG00000227706": {
+      "kind": "same_locus_alias",
+      "genes": [
+        "AL713998.1",
+        "ERVH-3"
+      ],
+      "note": "Same locus / alias: ERVH-3 and AL713998.1 share identical GRCh38 coordinates (chr6:67,883,060-67,883,449, -) and Ensembl ID ENSG00000227706."
+    },
+    "ENSG00000230426": {
+      "kind": "shared_host_gene",
+      "genes": [
+        "ERVMER61-1",
+        "LINC01036"
+      ],
+      "note": "Shared host-gene identifier (~160 kb apart, not the same locus): ERVMER61-1 (chr1:187,641,226-187,643,860, +) and LINC01036 (chr1:187,480,505-187,480,570, +) both map to ENSG00000230426 (chr1:187,070,700-187,687,674). Gene-level TPM cannot separate these two transcripts."
+    }
+  },
+  "reclassification_summary_2026_12_17": {
+    "previous_mass_spec_confirmed_11": {
+      "Peptide detected": 4,
+      "Protein detected": 2,
+      "Downgraded to Ribosome profiling (parent ORF only)": 5
+    },
+    "previous_ribo_seq_polysome_154": {
+      "Ribosome profiling": 140,
+      "Polysome association": 10,
+      "Downgraded to RNA detected (no Ribo-seq/polysome cited)": 4
+    },
+    "previous_internal_transcription_193": {
+      "RNA detected": 160,
+      "ORF predicted": 33
+    }
+  },
+  "files": {
+    "ccle_models.json": {
+      "record_unit": "CCLE HLA-I typed cell line",
+      "count": 26,
+      "source_and_release": "CCLE / DepMap 4-digit HLA-I genotypes and verified non-ref carrier calls",
+      "bytes": 20696,
+      "sha256": "1e949c4a945df2f6f9446b5f7816560f35c56408ec5f4dda80df1a105d3d4c62"
+    },
+    "epitopes.json": {
+      "record_unit": "peptide-source pair",
+      "count": 358,
+      "source_and_release": "DarkEpi curated catalog (2026-12-17)",
+      "bytes": 1231639,
+      "sha256": "9ebfbc010b19781100f9f8ce212adb0f54db534978c19e000425c5849deb4733"
+    },
+    "expr_profiles.json.gz": {
+      "record_unit": "expression identifier profile",
+      "count": 85,
+      "source_and_release": "GTEx v8/v10 + Burn et al. 2022 + TCGA 33-cohort recount3 GENCODE v26 TPM",
+      "bytes": 22606,
+      "sha256": "10ee5b8b2bb18db796066cd09b65679ab8adae29deecb89bcc3968c83f8cbf95"
+    },
+    "hla_pop_freqs.json": {
+      "record_unit": "HLA-I reference frequency row",
+      "count": 12,
+      "source_and_release": "Hardcoded 12-allele table in build_darkepi.py (comment cites AFND/IEDB carrier frequencies; definition unresolved without primary table)",
+      "bytes": 10454,
+      "sha256": "9053472f9ce1434edf8cbb9fe59962191f9d50ccc21845ded030f971eef24003"
+    },
+    "hpa_vital_lookup.json.gz": {
+      "record_unit": "gene single-cell expression entry",
+      "count": 18929,
+      "source_and_release": "Human Protein Atlas single-cell RNA expression",
+      "bytes": 685717,
+      "sha256": "81d18551e29de6377678b11fb94988aa2e51951f97b84d4f89b2b5ddb01c752b"
+    },
+    "prosit_mirrors.json": {
+      "record_unit": "MS2 spectrum mirror panel",
+      "count": 6,
+      "source_and_release": "PRIDE PXD015039 + OD5P melanoma + Prosit predictions (6 panels, 5 distinct sequences, 3 matching catalog rows)",
+      "bytes": 9013,
+      "sha256": "86710d6afd031e9bbc1356cc1355700fb3a7353076797a48d3926578101a6388"
+    },
+    "sprot_human.min.gz": {
+      "record_unit": "reviewed human protein",
+      "count": 20429,
+      "source_and_release": "UniProtKB/Swiss-Prot reviewed human proteome",
+      "bytes": 6809633,
+      "sha256": "796cd8ec24c2b3793c62268ab7534196bebc5d156428654fa879d1fdb8ef60b4"
+    },
+    "targets.json": {
+      "record_unit": "curated parent target",
+      "count": 12,
+      "source_and_release": "DarkEpi 12-parent target subset (local /api/targets endpoint)",
+      "bytes": 23633,
+      "sha256": "d265aa6e0b12f12127586f9c1c4f8e56751c428e22b8c03b0d56448c57d2b4d5"
+    }
+  }
+}
