@@ -146,6 +146,8 @@ class DarkEpiHandler(BaseHTTPRequestHandler):
                 "status": "ok" if sha_ok else "mismatch",
                 "service": "DarkEpi API",
                 "build_date": manifest.get("build_date"),
+                "release_id": manifest.get("release_id"),
+                "release_short_id": manifest.get("release_short_id"),
                 "n_epitopes": ep_count,
                 "n_targets_subset": tgt_count,
                 "targets_subset_note": "/api/targets returns the 12 curated parent records; use /api/epitopes for all 358 browser peptide-source rows.",

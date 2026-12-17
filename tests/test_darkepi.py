@@ -216,6 +216,7 @@ class TestDarkEpi(unittest.TestCase):
             self.assertTrue(health["manifest_verified"])
             self.assertEqual(health["n_epitopes"], 358)
             self.assertEqual(health["n_targets_subset"], 12)
+            self.assertEqual(health["release_id"], self.manifest["release_id"])
             with urlopen(f"http://127.0.0.1:{port}/api/epitopes") as resp:
                 eps = json.loads(resp.read())
             self.assertEqual(len(eps), 358)
@@ -225,6 +226,189 @@ class TestDarkEpi(unittest.TestCase):
         finally:
             srv.shutdown()
             srv.server_close()
+
+
+    def test_audit2_pop_notes_and_herv_k113(self):
+        req = ("AFR", "AMR", "EAS", "EUR", "SAS")
+        for e in self.eps:
+            pn = e.get("pop_note") or ""
+            self.assertNotEqual(pn, "All ancestries (99%)", e["id"])
+            if pn == "All ancestries (100%)":
+                self.assertEqual(e.get("hprc_pct"), 100, e["id"])
+                anc = e.get("hprc_anc") or {}
+                for g in req:
+                    self.assertEqual(float(anc.get(g)), 100.0, f"{e['id']} {g}")
+        k113 = [e for e in self.eps if e["gene"] == "HERV-K113"]
+        self.assertEqual(len(k113), 14)
+        for e in k113:
+            self.assertEqual(e["hprc_pct"], 14.5)
+            self.assertIsNone(e["hprc_anc"])
+            self.assertEqual(e["pop_note"], "14.5% overall (no ancestry breakdown)")
+            self.assertIn("23% AFR", e.get("pop_prose_unverified") or "")
+        aet = next(e for e in self.eps if e["id"] == "AETSPADSL__LINC02099")
+        self.assertNotEqual(aet["pop_note"], "All ancestries (100%)")
+        self.assertIn("99.3%", aet["pop_note"])
+
+    def test_audit2_pandark_links_verified_and_release_id(self):
+        pan_data = os.path.abspath(os.path.join(ROOT, "..", "PanDarkDB", "docs", "data"))
+        if os.path.isdir(pan_data):
+            with open(os.path.join(pan_data, "hml2_322.json"), encoding="utf-8") as fh:
+                hml2 = json.load(fh)
+            with gzip.open(os.path.join(pan_data, "te_loci.json.gz"), "rt", encoding="utf-8") as fh:
+                te_loci = json.load(fh)
+            with gzip.open(os.path.join(pan_data, "ncorfs.json.gz"), "rt", encoding="utf-8") as fh:
+                ncorfs = json.load(fh)
+            with gzip.open(os.path.join(pan_data, "lncrna_te_exons.json.gz"), "rt", encoding="utf-8") as fh:
+                lnc = json.load(fh)
+            with gzip.open(os.path.join(pan_data, "pseudogenes_te.json.gz"), "rt", encoding="utf-8") as fh:
+                pg = json.load(fh)
+            with gzip.open(os.path.join(pan_data, "noncoding_1992.json.gz"), "rt", encoding="utf-8") as fh:
+                ncg = json.load(fh)
+            hml2_ids = {x["id"] for x in hml2}
+            live = {f"hml2:{x['id']}" for x in hml2}
+            live |= {f"loc:{x['id']}" for x in te_loci if x["id"] not in hml2_ids}
+            live |= {f"orf:{x['id']}" for x in ncorfs}
+            seen_ep = {x["ensg"].split(".")[0].upper() for x in lnc} | {x["ensg"].split(".")[0].upper() for x in pg}
+            live |= {f"lnc:{x['ensg']}" for x in lnc} | {f"pg:{x['ensg']}" for x in pg}
+            live |= {f"ncg:{x['ensg']}" for x in ncg if x["ensg"].split(".")[0].upper() not in seen_ep}
+            for e in self.eps:
+                if e.get("pandark_uid"):
+                    self.assertIn(e["pandark_uid"], live, e["id"])
+                for c in e.get("pandark_candidates") or []:
+                    self.assertIn(c["uid"], live, f"{e['id']} -> {c['uid']}")
+        ervm = [e for e in self.eps if e["gene"] == "ERVMER61-1"]
+        self.assertEqual(len(ervm), 3)
+        for e in ervm:
+            cuids = [c["uid"] for c in e["pandark_candidates"]]
+            self.assertEqual(len(cuids), 3)
+            self.assertNotIn("ncg:ENSG00000230426", cuids)
+            self.assertIn("lnc:ENSG00000230426", cuids)
+
+        rid = self.manifest["release_id"]
+        sid = self.manifest["release_short_id"]
+        self.assertEqual(rid, f"2026-12-17-{sid}")
+        with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
+            js_txt = fh.read()
+        with open(os.path.join(DOCS, "index.html"), encoding="utf-8") as fh:
+            html_txt = fh.read()
+        self.assertIn(f"const DE_RELEASE_ID = '{rid}';", js_txt)
+        self.assertIn(f"css/style.css?r={sid}", html_txt)
+        self.assertIn(f"js/app.js?r={sid}", html_txt)
+        self.assertIn("<h2>Source and HLA frequencies</h2>", html_txt)
+        self.assertIn("We have not verified whether the HLA values count people or alleles. We report the measures separately.", html_txt)
+        self.assertNotIn("unresolved beyond code comment", html_txt)
+        self.assertNotIn("Combined headline withheld", html_txt)
+        self.assertNotIn("Combined headline withheld</div>", js_txt)
+        su_s = js_txt.index("function syncUrlState(")
+        su_e = js_txt.index("\nasync function copyCurrentViewLink(", su_s)
+        self.assertNotIn("activeCellHlaFilter", js_txt[su_s:su_e])
+
+    def test_audit2_order_invariance_and_within_orf_disagreements(self):
+        app_js = os.path.join(DOCS, "js", "app.js")
+        node_code = r"""
+const fs = require('fs'), vm = require('vm');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const eps = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const hla = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+function sliceFn(a, b) {
+  const s = src.indexOf(a), e = src.indexOf(b, s);
+  if (s < 0 || e < 0) throw new Error('missing ' + a);
+  return src.slice(s, e);
+}
+const code = `
+const DE_BUILD_DATE = '2026-12-17';
+const DE_RELEASE_ID = '2026-12-17-test';
+const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
+const REQ_ANC_GROUPS = ['AFR','AMR','EAS','EUR','SAS'];
+const EV_ORDER = {'Peptide detected':0,'Protein detected':1,'Ribosome profiling':2,'Polysome association':3,'RNA detected':4,'ORF predicted':5};
+const esc = s => String(s??'');
+` + sliceFn('function stableAncKey(', '\nconst TCGA_FULL_NAMES =')
+  + '\n' + sliceFn('function buildSourceOrfRows(', '\nfunction renderTargetsTable(')
+  + '\n' + sliceFn('function buildSourceOrfExport(', '\nfunction exportEpitopesBed6(')
+  + '\nconst APP = { epitopes: [], hlaFreqs: null }; const selectedPanel = new Map();'
+  + '\nconst CSS = { escape: s => s };'
+  + '\nlet DYNAMIC_PRESETS = {};'
+  + '\nconst dummySel = { value: "", innerHTML: "", querySelector: () => null };'
+  + '\nconst document = { getElementById: id => id === "cov-preset" ? dummySel : null };'
+  + '\n' + sliceFn('function populateCoveragePresets(', '\nfunction applyCovPreset(')
+  + `
+eps.forEach(e => { e._hlas = String(e.hla_all || e.hla || '').split(/[,;\\s]+/).filter(x => x.startsWith('HLA-')); e._maxPct = -1; });
+function seededShuffle(arr, seed) {
+  const a = [...arr];
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function run(list) {
+  APP.epitopes = list; APP.hlaFreqs = hla; dummySel.value = '';
+  populateCoveragePresets();
+  return {
+    tExp: buildTargetExport(list),
+    oExp: buildSourceOrfExport(list),
+    presets: Object.keys(DYNAMIC_PRESETS).sort().map(k => [k, DYNAMIC_PRESETS[k]]),
+  };
+}
+const base = run(eps);
+const rev = run([...eps].reverse());
+const shufs = [1,2,3,4,5].map(s => run(seededShuffle(eps, s)));
+const sameRev = JSON.stringify(base) === JSON.stringify(rev);
+const sameShuf = shufs.every(x => JSON.stringify(base) === JSON.stringify(x));
+const th = base.tExp.hdr;
+const tMap = Object.fromEntries(base.tExp.rows.map(r => { const o = Object.fromEntries(th.map((k,i)=>[k,r[i]])); return [o.target_gene, o]; }));
+const oh = base.oExp.hdr;
+const oMap = Object.fromEntries(base.oExp.rows.map(r => { const o = Object.fromEntries(oh.map((k,i)=>[k,r[i]])); return [o.source_orf_id, o]; }));
+const pMap = Object.fromEntries(base.presets);
+console.log(JSON.stringify({
+  sameRev, sameShuf,
+  nTargets: base.tExp.rows.length,
+  nOrfs: base.oExp.rows.length,
+  rp1: tMap['RP1-155D22.2'],
+  rp1Presets: Object.keys(pMap).filter(k => k.includes('RP1-155D22.2')).sort(),
+  mir: tMap['MIR4280HG'],
+  linc: tMap['LINC00589'],
+  ensg: tMap['ENSG00000266928'],
+  mirOrf: oMap['MIR4280HG__ENST00000655245__66_aa_polysome_ORF'],
+  lincOrf: oMap['LINC00589__ENST00000770778__134_aa_polysome_ORF'],
+  lincPresets: Object.keys(pMap).filter(k => k.includes('LINC00589')).sort(),
+  ensgPreset: pMap['orf:ENSG00000266928__ENST00000837855__95_aa_polysome_ORF'],
+  k113Preset: pMap['gene:HERV-K113'],
+}));
+`;
+vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Math, Array, Object, Set, Map });
+"""
+        ev = subprocess.run(
+            ["node", "-e", node_code, app_js, os.path.join(DATA, "epitopes.json"), os.path.join(DATA, "hla_pop_freqs.json")],
+            capture_output=True, text=True, check=True,
+        )
+        out = json.loads(ev.stdout)
+        self.assertTrue(out["sameRev"], "Reversed input changed DarkEpi output!")
+        self.assertTrue(out["sameShuf"], "Shuffled input changed DarkEpi output!")
+        self.assertEqual(out["nTargets"], 87)
+        self.assertEqual(out["nOrfs"], 158)
+        self.assertEqual(out["rp1"]["source_locus_freq_pct"], "Multiple ORFs")
+        self.assertIn("13.2%", out["rp1"]["source_orf_breakdown"])
+        self.assertIn("86.8%", out["rp1"]["source_orf_breakdown"])
+        self.assertEqual(len(out["rp1Presets"]), 2)
+        for g in ("mir", "ensg"):
+            self.assertEqual(out[g]["source_locus_freq_pct"], "Differs across records", g)
+        self.assertEqual(out["linc"]["source_locus_freq_pct"], "Multiple ORFs")
+        self.assertEqual(out["lincOrf"]["source_locus_freq_pct"], "Differs across records")
+        self.assertIn("99.3%", out["lincOrf"]["record_freq_breakdown"])
+        self.assertIn("99.6%", out["lincOrf"]["record_freq_breakdown"])
+        self.assertEqual(len(out["lincPresets"]), 2)
+        self.assertEqual(out["mirOrf"]["source_locus_freq_pct"], "Differs across records")
+        self.assertIn("97.2%", out["mirOrf"]["record_freq_breakdown"])
+        self.assertIn("98.7%", out["mirOrf"]["record_freq_breakdown"])
+        self.assertTrue(out["ensgPreset"]["freqDiffers"])
+        self.assertIsNone(out["ensgPreset"]["hprcPct"])
+        for k in ("afr", "amr", "eas", "eur", "sas"):
+            self.assertEqual(out["ensgPreset"][k], "")
+            self.assertEqual(out["k113Preset"][k], "")
+        self.assertEqual(out["k113Preset"]["hprcPct"], 14.5)
 
 
 if __name__ == "__main__":

@@ -13,9 +13,11 @@ import re
 from collections import Counter, defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-DATA = os.path.join(ROOT, "docs", "data")
+DOCS = os.path.join(ROOT, "docs")
+DATA = os.path.join(DOCS, "data")
 PANDARK_DATA = os.path.abspath(os.path.join(ROOT, "..", "PanDarkDB", "docs", "data"))
 BUILD_DATE = "2026-12-17"
+REQ_ANC_GROUPS = ("AFR", "AMR", "EAS", "EUR", "SAS")
 
 EXACT_PEPTIDE_MS = {
     ("ERVH-3", "SRLPSLFLL"),
@@ -163,8 +165,36 @@ def build_pandark_index():
         if x.get("sym"):
             add_cand(by_sym, x["sym"], uid, lbl, 3)
 
+    live_uids = set()
+    for x in hml2:
+        live_uids.add(f"hml2:{x['id']}")
+        if x.get("sl"):
+            live_uids.add(f"sltr:{x['id']}")
+            if x["sl"].get("lid"):
+                live_uids.add(f"sltr:{x['sl']['lid']}")
+        for old_id in x.get("leg") or []:
+            live_uids.add(f"loc:{old_id}")
+            live_uids.add(f"hml2:{old_id}")
+    for x in te_loci:
+        if x["id"] in hml2_ids:
+            continue
+        live_uids.add(f"loc:{x['id']}")
+        if x.get("sl"):
+            live_uids.add(f"sltr:{x['id']}")
+            if x["sl"].get("lid"):
+                live_uids.add(f"sltr:{x['sl']['lid']}")
+        for old_id in x.get("leg") or []:
+            live_uids.add(f"loc:{old_id}")
+    for x in ncorfs:
+        live_uids.add(f"orf:{x['id']}")
+        if x.get("track"):
+            live_uids.add(f"orf:{x['id']}::{x['track']}")
+
+    seen_lnc_pg_ensg = set()
     for x in lnc:
         uid = f"lnc:{x['ensg']}"
+        live_uids.add(uid)
+        seen_lnc_pg_ensg.add(x["ensg"].split(".")[0].upper())
         lbl = f"{x.get('sym') or x['ensg']} (lncRNA)"
         add_cand(by_ensg, x["ensg"], uid, lbl, 1)
         if x.get("sym"):
@@ -172,23 +202,29 @@ def build_pandark_index():
 
     for x in pg:
         uid = f"pg:{x['ensg']}"
+        live_uids.add(uid)
+        seen_lnc_pg_ensg.add(x["ensg"].split(".")[0].upper())
         lbl = f"{x.get('sym') or x['ensg']} (pseudogene)"
         add_cand(by_ensg, x["ensg"], uid, lbl, 1)
         if x.get("sym"):
             add_cand(by_sym, x["sym"], uid, lbl, 2)
 
+    # Match PanDarkDB browser deduplication: skip ncg entries whose ENSG is already in lnc or pg
     for x in ncg:
+        if x["ensg"].split(".")[0].upper() in seen_lnc_pg_ensg:
+            continue
         uid = f"ncg:{x['ensg']}"
+        live_uids.add(uid)
         lbl = f"{x.get('sym') or x['ensg']} (ncRNA)"
         add_cand(by_ensg, x["ensg"], uid, lbl, 2)
         if x.get("sym"):
             add_cand(by_sym, x["sym"], uid, lbl, 3)
 
-    return (by_hml2_loc, by_hml2_id), by_ensg, by_sym
+    return (by_hml2_loc, by_hml2_id), by_ensg, by_sym, live_uids
 
 
 def resolve_pandark_link(e, idx):
-    (by_hml2_loc, by_hml2_id), by_ensg, by_sym = idx
+    (by_hml2_loc, by_hml2_id), by_ensg, by_sym, _live_uids = idx
     gene = (e.get("gene") or "").strip()
     if gene in HML2_GENE_TO_LOC:
         tgt = HML2_GENE_TO_LOC[gene]
@@ -300,7 +336,31 @@ def main():
             e["pop_denominator"] = denom
             n_not_est += 1
         else:
+            # 2b. Reserve absolute "All ancestries (100%)" strictly when all 5 required groups == 100 and global == 100.
+            # Keep unverified prose ancestry claims separate from structured numeric fields (idempotent).
+            anc = e.get("hprc_anc")
+            pct_val = e.get("hprc_pct")
+            has_all_anc = isinstance(anc, dict) and all(anc.get(g) is not None for g in REQ_ANC_GROUPS)
+            if pn == "14.5% global (23% AFR vs. 7% EUR)" and not has_all_anc:
+                e["pop_prose_unverified"] = "Legacy unverified prose note: 23% AFR vs. 7% EUR (not verified in structured HPRC table)."
+                e["pop_note"] = "14.5% overall (no ancestry breakdown)"
+            elif pn == "Polymorphic stop (~1% EUR)" and not has_all_anc:
+                e["pop_prose_unverified"] = "Legacy unverified prose note: polymorphic stop (~1% EUR; not verified in structured HPRC table)."
+                e["pop_note"] = "98.5% overall (no ancestry breakdown)"
+            elif pn in ("All ancestries (100%)", "All ancestries (99%)"):
+                if has_all_anc and pct_val == 100 and all(float(anc[g]) == 100.0 for g in REQ_ANC_GROUPS):
+                    e["pop_note"] = "All ancestries (100%)"
+                elif has_all_anc:
+                    min_g = min(REQ_ANC_GROUPS, key=lambda g: float(anc[g]))
+                    min_v = float(anc[min_g])
+                    e["pop_note"] = f"{float(pct_val):.1f}% overall (min {min_g} {min_v:.1f}%)"
+                elif pct_val is not None:
+                    pct_s = "100%" if float(pct_val) == 100.0 else f"{float(pct_val):.1f}%"
+                    e["pop_note"] = f"{pct_s} overall (no ancestry breakdown)"
             e["pop_denominator"] = infer_pop_denominator(e)
+
+        # 2c. Deterministic stable source ORF identifier
+        e["source_orf_id"] = f"{slug(gene)}__{slug(e.get('tx') or 'no_tx')}__{slug(e.get('orf') or 'orf')}"
 
         # 3. Verify Prosit mirror exact peptide match (allow multiple charge states)
         mid = e.get("mirror_id")
@@ -453,8 +513,13 @@ def main():
         else:
             e.pop("expr_relation", None)
 
-        # 6. Unambiguous PanDarkDB link
+        # 6. Unambiguous PanDarkDB link (verified against live PanDarkDB public index)
         pd_uid, pd_cands = resolve_pandark_link(e, pandark_idx)
+        live_uids = pandark_idx[3]
+        if pd_uid:
+            assert pd_uid in live_uids, f"Dead PanDarkDB direct link on {e['id']}: {pd_uid}"
+        for c in pd_cands or []:
+            assert c["uid"] in live_uids, f"Dead PanDarkDB candidate link on {e['id']}: {c['uid']}"
         e["pandark_uid"] = pd_uid
         e["pandark_candidates"] = pd_cands or []
         if pd_uid:
@@ -554,9 +619,43 @@ def main():
             "sha256": sha256_file(fpath),
         }
 
+    # Compute deterministic content-derived short release ID covering data + UI assets
+    rel_h = hashlib.sha256()
+    for fname, finfo in sorted(files_manifest.items()):
+        rel_h.update(f"data/{fname}:{finfo['sha256']}\n".encode("utf-8"))
+    ui_rels = ("index.html", "css/style.css", "js/app.js", "js/sprot_worker.js")
+    for rel in ui_rels:
+        fp = os.path.join(DOCS, rel)
+        if os.path.isfile(fp):
+            with open(fp, "r", encoding="utf-8") as fh:
+                txt = fh.read()
+            txt = re.sub(r"\?(?:r=[0-9a-f]{8}|t=[0-9]+)", "?r=__REL__", txt)
+            txt = re.sub(r"(const DE_RELEASE_ID\s*=\s*['\"])[^'\"]*(['\"])", r"\1__REL__\2", txt)
+            rel_h.update(f"ui/{rel}:{hashlib.sha256(txt.encode('utf-8')).hexdigest()}\n".encode("utf-8"))
+    release_short_id = rel_h.hexdigest()[:8]
+    release_id = f"{BUILD_DATE}-{release_short_id}"
+    for rel in ("index.html", "js/app.js"):
+        fp = os.path.join(DOCS, rel)
+        if os.path.isfile(fp):
+            with open(fp, "r", encoding="utf-8") as fh:
+                orig = fh.read()
+            upd = re.sub(r"\?(?:r=[0-9a-f]{8}|t=[0-9]+)", f"?r={release_short_id}", orig)
+            if rel.endswith("app.js"):
+                upd = re.sub(r"(const DE_RELEASE_ID\s*=\s*['\"])[^'\"]*(['\"])", rf"\g<1>{release_id}\2", upd)
+            if upd != orig:
+                with open(fp, "w", encoding="utf-8") as fh:
+                    fh.write(upd)
+    asset_sha256 = {}
+    for rel in ui_rels:
+        fp = os.path.join(DOCS, rel)
+        if os.path.isfile(fp):
+            asset_sha256[rel] = {"bytes": os.path.getsize(fp), "sha256": sha256_file(fp)}
+
     manifest = {
         "resource": "DarkEpi",
         "build_date": BUILD_DATE,
+        "release_id": release_id,
+        "release_short_id": release_short_id,
         "status": "Pre-alpha research build (not a clinical or safety certification tool)",
         "license": {"code": "MIT", "curated_data": "CC-BY 4.0"},
         "counts": {
@@ -603,6 +702,7 @@ def main():
                 "ORF predicted": n_orf_pred,
             },
         },
+        "assets": asset_sha256,
         "files": files_manifest,
     }
 
@@ -610,7 +710,7 @@ def main():
         json.dump(manifest, f, indent=2)
         f.write("\n")
 
-    print("DarkEpi review fixes applied:")
+    print(f"DarkEpi review fixes applied (release_id={release_id}):")
     print(f"  epitopes: {len(eps)} (unique IDs: {len(seen_ids)}, distinct peps: {len(pep_counts)})")
     print(f"  shared peptides: {len(shared_peps)} ({shared_rows} rows), mult={mult_dist}")
     print(f"  not estimated hprc_pct: {n_not_est}")

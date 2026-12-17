@@ -1,6 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-17",
+  "release_id": "2026-12-17-bcbda081",
+  "release_short_id": "bcbda081",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -79,6 +81,24 @@
       "ORF predicted": 33
     }
   },
+  "assets": {
+    "index.html": {
+      "bytes": 47588,
+      "sha256": "98d297d389ac6e574f15a46ec6766c8bb1d1ab1eca634702afda349ce750580e"
+    },
+    "css/style.css": {
+      "bytes": 29844,
+      "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
+    },
+    "js/app.js": {
+      "bytes": 168068,
+      "sha256": "3fba7cad8f9c563dccdd054b79fcc6fca09648e803c006a48179ddee9e5f29ad"
+    },
+    "js/sprot_worker.js": {
+      "bytes": 7647,
+      "sha256": "5d229be18d6dad4aac9c77c4c0d8f3737784f10f85b724bc10cbed893b416df0"
+    }
+  },
   "files": {
     "ccle_models.json": {
       "record_unit": "CCLE HLA-I typed cell line",
@@ -91,8 +111,8 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-17)",
-      "bytes": 1231639,
-      "sha256": "9ebfbc010b19781100f9f8ce212adb0f54db534978c19e000425c5849deb4733"
+      "bytes": 1259796,
+      "sha256": "305b88377da90a9ec0edbbe32fae0db1488008fbfc3c522088fd5b185ea89ae4"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Proteome Screener</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?t=20261217" />
+  <link rel="stylesheet" href="css/style.css?r=bcbda081" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -169,18 +169,28 @@
             <div class="ctx-top">
               <div>
                 <h1>Dark-Genome Epitope Catalog</h1>
-                <p class="ctx-sub">Pre-alpha research build (2026-12-17) &middot; GRCh38 / T2T-CHM13 &middot; 358 peptide&ndash;source pairs (342 distinct sequences) screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8/v10 &amp; HPRC haplotypes &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='RP11-59E19.4';epPage=1;renderFind(true)">RP11-59E19.4</button> <span class="sep-dot">&middot;</span> <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
+                <p class="ctx-sub">Pre-alpha research build (<span id="de-sub-rel">2026-12-17</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a>) &middot; GRCh38 / T2T-CHM13 &middot; 358 peptide&ndash;source pairs (342 distinct sequences) screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8/v10 &amp; HPRC haplotypes &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='RP11-59E19.4';epPage=1;renderFind(true)">RP11-59E19.4</button> <span class="sep-dot">&middot;</span> <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
               </div>
             </div>
 
             <div class="view-tabs" id="view-seg">
               <button type="button" class="view-tab active" data-view="epitopes" onclick="setFindView('epitopes')">Records</button>
               <button type="button" class="view-tab" data-view="targets" onclick="setFindView('targets')">By Target / Gene</button>
+              <button type="button" class="view-tab" data-view="orfs" onclick="setFindView('orfs')">By Source ORF</button>
               <button type="button" class="view-tab" data-view="cancers" onclick="setFindView('cancers')">By Cancer Type</button>
               <div class="view-tab-right">
                 <strong id="ep-count" style="color:var(--ink);"></strong>
                 <span class="sep-dot">&middot;</span>
                 <button type="button" class="act-link" id="btn-copy-view" onclick="copyCurrentViewLink()">Copy view</button>
+                <span class="sep-dot">&middot;</span>
+                <details class="inline-menu" id="de-settings-menu">
+                  <summary>Settings &#9662;</summary>
+                  <div class="inline-menu-pop right">
+                    <button type="button" onclick="saveDarkEpiSettingsFile();closeDeInlineMenus()">Save settings (.json)</button>
+                    <button type="button" onclick="document.getElementById('de-settings-file').click();closeDeInlineMenus()">Load settings (.json)</button>
+                  </div>
+                </details>
+                <input id="de-settings-file" type="file" accept=".json,application/json" style="display:none;" onchange="loadDarkEpiSettingsFile(this.files[0]);this.value=''" />
                 <span class="sep-dot">&middot;</span>
                 <span class="export-bar">
                   <span id="ep-export-scope">Export results:</span>
@@ -193,6 +203,7 @@
             </div>
           </div>
 
+          <div id="de-view-copy-notice" class="panel-bar" role="status" aria-live="polite" style="display:none;"></div>
           <div id="cell-hla-banner" class="panel-bar" style="display:none;"></div>
 
           <div id="panel-bar" class="panel-bar" style="display:none;">
@@ -241,6 +252,24 @@
                   </tr>
                 </thead>
                 <tbody id="tgt-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- View B2: Detailed By Source ORF (one row per defined source ORF) -->
+          <div id="view-orfs" style="display:none;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Source ORF &amp; Stable ID</th>
+                    <th>Gene &amp; Locus</th>
+                    <th>Top Evidence</th>
+                    <th>Screen Status</th>
+                    <th>Source-Locus Freq &amp; Denominator</th>
+                  </tr>
+                </thead>
+                <tbody id="orf-tbody"></tbody>
               </table>
             </div>
           </div>
@@ -344,9 +373,8 @@
         <p class="lead">Compare source-locus HPRC haplotype frequencies and HLA-I reference frequencies side by side across superpopulations, match epitopes to HLA-typed CCLE cell lines, and download curated tables with source provenance and denominators. Automated checks are computational prioritization screens, not clinical safety assessments.</p>
 
         <div class="sec-head">
-          <h2>Source-locus &amp; HLA-I reference frequencies</h2>
+          <h2>Source and HLA frequencies</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="note-line">Shown side by side per superpopulation (HLA carrier vs. allele definition unresolved beyond code comment; combined headline withheld)</span>
             <button class="btn btn-sm" onclick="exportCoverage('tsv')"><svg class="bi" width="12" height="12" aria-hidden="true"><use href="#bi-download"></use></svg> Export TSV</button>
             <button class="btn btn-sm" onclick="exportCoverage('csv')">CSV</button>
           </div>
@@ -354,20 +382,27 @@
         <div class="flat-sec" style="border-top:none;">
           <div class="two-col">
             <div>
-              <label style="display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px;">Target or custom panel</label>
-              <select id="cov-preset" class="ctrl-input" onchange="applyCovPreset()" style="margin-bottom:14px;"></select>
+              <label for="cov-preset" style="display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px;">Target or custom panel</label>
+              <select id="cov-preset" class="ctrl-input" onchange="applyCovPreset()" style="margin-bottom:10px;"></select>
 
               <div id="cov-single-controls">
-                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Intact source-locus haplotype frequency by ancestry (%) <span class="note-line" style="font-weight:400;">(blank = not estimated)</span></div>
+                <div id="cov-overall-box" class="cov-overall-box"></div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span style="font-size:12px;color:var(--muted);font-weight:600;">Ancestry-specific source-locus frequency (%) <span class="note-line" style="font-weight:400;">(blank = not estimated)</span></span>
+                  <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;">
+                    <span id="cov-origin-badge" class="cov-origin-badge">Release values</span>
+                    <button type="button" class="act-link" id="btn-cov-reset" onclick="resetCovInputs()" style="display:none;">Reset</button>
+                  </span>
+                </div>
                 <div class="pop-grid">
-                  <label>AFR<input id="cov-afr" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
-                  <label>AMR<input id="cov-amr" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
-                  <label>EAS<input id="cov-eas" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
-                  <label>EUR<input id="cov-eur" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
-                  <label>SAS<input id="cov-sas" type="number" min="0" max="100" placeholder="—" oninput="recalcCoverage()" /></label>
+                  <label>AFR<input id="cov-afr" type="number" min="0" max="100" step="0.1" placeholder="—" oninput="onCovInputEdit()" /></label>
+                  <label>AMR<input id="cov-amr" type="number" min="0" max="100" step="0.1" placeholder="—" oninput="onCovInputEdit()" /></label>
+                  <label>EAS<input id="cov-eas" type="number" min="0" max="100" step="0.1" placeholder="—" oninput="onCovInputEdit()" /></label>
+                  <label>EUR<input id="cov-eur" type="number" min="0" max="100" step="0.1" placeholder="—" oninput="onCovInputEdit()" /></label>
+                  <label>SAS<input id="cov-sas" type="number" min="0" max="100" step="0.1" placeholder="—" oninput="onCovInputEdit()" /></label>
                 </div>
 
-                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Presenting HLA-I alleles (reference frequencies; definition unresolved beyond code comment)</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;">Presenting HLA-I alleles</div>
                 <div id="hla-checkboxes" class="hla-grid"></div>
               </div>
 
@@ -377,7 +412,8 @@
             <div>
               <div id="cov-headline" class="cov-headline"></div>
               <div id="cov-chart"></div>
-              <p id="cov-note" class="note-line" style="margin-top:10px;line-height:1.55;"></p>
+              <p class="note-line" style="margin-top:8px;line-height:1.5;">We have not verified whether the HLA values count people or alleles. We report the measures separately.</p>
+              <p id="cov-note" class="note-line" style="margin-top:6px;line-height:1.55;"></p>
             </div>
           </div>
         </div>
@@ -401,9 +437,14 @@
                 <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('all','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('all','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('all','bed')">BED6</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('all','fasta')">FASTA</button></td>
               </tr>
               <tr>
-                <td><strong>Target-level summary</strong></td>
-                <td class="note-line">One row per gene/HERV/TE with screen-flag counts, GRCh38/CHM13 coords, UniProt, HLAs &amp; HPRC locus frequency</td>
+                <td><strong>Target-level summary (by gene)</strong></td>
+                <td class="note-line">One row per gene/HERV/TE (order-invariant; shows &ldquo;Multiple ORFs&rdquo; when source ORFs differ in locus frequency) with stable source ORF and record IDs</td>
                 <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('targets','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('targets','csv')">CSV</button></td>
+              </tr>
+              <tr>
+                <td><strong>Source-ORF-level summary</strong></td>
+                <td class="note-line">One row per defined source ORF with stable <code>source_orf_id</code>, overall and ancestry-specific HPRC frequencies, denominators, and linked record IDs</td>
+                <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('orfs','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('orfs','csv')">CSV</button></td>
               </tr>
               <tr>
                 <td><strong>Radiation &amp; drug/epigenetic-inducible records</strong></td>
@@ -482,7 +523,7 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   </main>
 
   <div id="backdrop" class="backdrop" onclick="closeSheet()"></div>
-  <aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true" inert>
     <div class="sheet-head">
       <div>
         <h3 id="sheet-title" tabindex="-1">Epitope</h3>
@@ -501,10 +542,10 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   </aside>
 
   <footer class="site-footer">
-    <span>DarkEpi &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
+    <span>DarkEpi &middot; <span id="de-footer-rel">2026-12-17</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?t=20261217"></script>
+  <script src="js/app.js?r=bcbda081"></script>
 </body>
 </html>
