@@ -141,6 +141,12 @@ def dedup_ncorfs(raw_ncorfs):
 
 def resolve_pop_denominator_42(e, uniq_ncorfs):
     """Deterministic, order-independent source matching without inferred counts."""
+    if e.get("hprc_pct") is None:
+        return (
+            e.get("pop_denominator") or "Not estimated (source panel unverified; numeric frequency withheld)",
+            e.get("pop_source_match_status") or "unresolved_withheld",
+            list(e.get("pop_source_candidate_ids") or []),
+        )
     pct = float(e["hprc_pct"])
     pep = e.get("pep") or ""
     ea = e.get("hprc_anc") or {}
@@ -415,30 +421,53 @@ def main():
     primary_map = json.load(open(PRIMARY_COUNTS_PATH, "r", encoding="utf-8")) if os.path.isfile(PRIMARY_COUNTS_PATH) else {}
 
     n_elev_025 = 0
+    n_orf_elev_025 = 0
     n_unmeas = 0
+    n_orf_unmeas = 0
     n_cs_synced = 0
     n_quiet_fixed = 0
     n_denom_fixed = 0
     n_anc_fixed = 0
+    n_unver_withheld = 0
     denom_status_counts = Counter()
     link_kind_counts = Counter()
+
+    def short_gtex_src(src_str):
+        if "GENCODE v26" in src_str:
+            return "GENCODE v26 GTEx v8"
+        if "GENCODE v39" in src_str:
+            return "GENCODE v39 GTEx"
+        if "Burn et al. 2022" in src_str:
+            return "Burn et al. 2022 GTEx v8"
+        return "unstranded GENCODE v50 recount3 GTEx v8"
 
     for e in eps:
         ek = e.get("expr_key") or ""
         prof = profs.get(ek) or {}
         gtex_src = prof.get("gtex_src") or ""
+        src_short = short_gtex_src(gtex_src)
         peak_v, peak_t = compute_somatic_peak(tissues, prof.get("gtex"))
 
-        # 1. Exact GTEx screen status (<= 0.25 TPM criterion matching chart)
+        # 1. Exact GTEx screen status (<= 0.25 TPM criterion matching chart);
+        #    score parent `orf_safety` independently of combined `safety`.
         if peak_v is None:
             e["gtex_screen_status"] = "unmeasured_no_gtex"
             e["gtex_max_somatic_tpm"] = None
             e["gtex_max_somatic_tissue"] = None
             if e.get("safety") == "Safe":
                 e["safety"] = "Unmeasured"
-                if e.get("orf_safety") == "Safe":
-                    e["orf_safety"] = "Unmeasured"
                 n_unmeas += 1
+            if e.get("orf_safety") == "Safe":
+                e["orf_safety"] = "Unmeasured"
+                n_orf_unmeas += 1
+                osn = (e.get("orf_safety_note") or "").strip()
+                tag = "No GTEx expression profile attached (parent GTEx screen: Unmeasured)."
+                if tag not in osn:
+                    e["orf_safety_note"] = f"{osn} {tag}".strip()
+                sn = e.get("safety_note") or ""
+                if "Parent locus:" in sn and tag not in sn:
+                    prefix = sn.split("Parent locus:", 1)[0]
+                    e["safety_note"] = f"{prefix}Parent locus: {e['orf_safety_note']}"
         else:
             e["gtex_max_somatic_tpm"] = round(peak_v, 4)
             e["gtex_max_somatic_tissue"] = peak_t
@@ -446,26 +475,43 @@ def main():
                 e["gtex_screen_status"] = "pass_le_0.25"
             elif peak_v < 1.0:
                 e["gtex_screen_status"] = "flag_gt_0.25_to_1.0"
+                is_ov = bool(prof.get("gtex_note") and "overlap" in prof["gtex_note"].lower())
+                ov_tail = " (overlaps another GENCODE v50 gene; unstranded coverage includes neighbor signal)" if is_ov else ""
+                new_note = (
+                    f"Exceeds displayed 0.25 TPM somatic RNA screen: peak {peak_v:.3f} TPM in {peak_t} "
+                    f"({src_short}; locus-level RNA coverage, not ORF-specific translation){ov_tail}."
+                )
+                if e.get("gene") == "ERVV-2":
+                    new_note += " Verify zero protein in renal medulla and test DNMTi/HDACi normal-cell safety."
+                elif e.get("gene") == "ERVMER61-1":
+                    new_note += " Shared host-gene identifier ENSG00000230426 (~160 kb from LINC01036)."
                 if e.get("safety") == "Safe":
                     e["safety"] = "Caution"
                     if e.get("orf_safety") == "Safe":
                         e["orf_safety"] = "Caution"
                     n_elev_025 += 1
-                    src_short = "GENCODE v26 GTEx v8" if "GENCODE v26" in gtex_src else "unstranded GENCODE v50 recount3 GTEx v8"
-                    is_ov = bool(prof.get("gtex_note") and "overlap" in prof["gtex_note"].lower())
-                    ov_tail = " (overlaps another GENCODE v50 gene; unstranded coverage includes neighbor signal)" if is_ov else ""
-                    new_note = (
-                        f"Exceeds displayed 0.25 TPM somatic RNA screen: peak {peak_v:.3f} TPM in {peak_t} "
-                        f"({src_short}; locus-level RNA coverage, not ORF-specific translation){ov_tail}."
-                    )
-                    if e.get("gene") == "ERVV-2":
-                        new_note += " Verify zero protein in renal medulla and test DNMTi/HDACi normal-cell safety."
-                    elif e.get("gene") == "ERVMER61-1":
-                        new_note += " Shared host-gene identifier ENSG00000230426 (~160 kb from LINC01036)."
                     e["orf_safety_note"] = new_note
                     e["safety_note"] = new_note
+                elif e.get("orf_safety") == "Safe":
+                    # Overall safety is already Caution/Avoid (e.g. peptide mimicry); update parent orf_safety independently
+                    e["orf_safety"] = "Caution"
+                    n_orf_elev_025 += 1
+                    prev_osn = e.get("orf_safety_note") or ""
+                    keep_tail = ""
+                    for phrase in ("Requires donor carrier genotyping.", "Confirm translation before TCR/vaccine development."):
+                        if phrase in prev_osn and phrase not in new_note:
+                            keep_tail += " " + phrase
+                    e["orf_safety_note"] = new_note + keep_tail
+                    sn = e.get("safety_note") or ""
+                    if "Parent locus:" in sn:
+                        prefix = sn.split("Parent locus:", 1)[0]
+                        e["safety_note"] = f"{prefix}Parent locus: {e['orf_safety_note']}"
+                    elif "Peptide self-mimicry:" not in sn:
+                        e["safety_note"] = e["orf_safety_note"]
             else:
                 e["gtex_screen_status"] = "flag_gt_1.0"
+                if e.get("orf_safety") == "Safe":
+                    e["orf_safety"] = "Caution"
 
         # 2. Sync cancer_summary with exact live TCGA chart
         tcga = prof.get("tcga")
@@ -540,16 +586,55 @@ def main():
                     flags=re.I,
                 )
 
-        # Also update embedded stale "(GTEx 0.0 TPM)" or old TCGA % inside trigger_detail for 0.25-1.0 rows
-        td = e.get("trigger_detail") or ""
-        if peak_v is not None and peak_v > 0.25 and peak_v < 1.0 and QUIET_RE.search(td):
-            if "GTEx 0." in td:
-                e["trigger_detail"] = re.sub(
-                    r"quiet in healthy organs \(GTEx [0-9.]+ TPM\)",
-                    f"locus-level GTEx RNA peak {peak_v:.3f} TPM ({peak_t}; >0.25 TPM screen)",
-                    td,
-                    flags=re.I,
+        # Also clean ALL stale quiet/silent prose whenever somatic peak > 0.25 TPM (across all 4 narrative fields)
+        broad_quiet_re = re.compile(r"\b(?:quiet|silent)\b", re.I)
+        if peak_v is not None and peak_v > 0.25:
+            repl_phrase = f"locus-level GTEx somatic RNA peak {peak_v:.3f} TPM in {peak_t} ({src_short}; >0.25 TPM screen)"
+            td = e.get("trigger_detail") or ""
+            if broad_quiet_re.search(td):
+                td_new = td
+                td_new = td_new.replace(
+                    "Constitutive tumor-restricted expression (no induction required); quiet in healthy adult organs",
+                    f"Constitutive expression (no induction required); {repl_phrase}",
                 )
+                td_new = td_new.replace(
+                    "Constitutive tumor-restricted expression (no drug or radiation induction required); quiet in adult GTEx organs",
+                    f"Constitutive expression (no drug or radiation induction required); {repl_phrase}",
+                )
+                td_new = td_new.replace(
+                    "Fractionated RT in GBM models; silent in healthy adult organs",
+                    f"Fractionated RT in GBM models; {repl_phrase}",
+                )
+                if broad_quiet_re.search(td_new):
+                    td_new = re.sub(
+                        r"quiet in healthy organs \(GTEx [0-9.]+ TPM\)",
+                        repl_phrase,
+                        td_new,
+                        flags=re.I,
+                    )
+                if broad_quiet_re.search(td_new):
+                    td_new = re.sub(
+                        r"\b(?:quiet|silent)\s+(?:in|across)\s+(?:most\s+)?(?:healthy|adult|normal)[^.;]*",
+                        repl_phrase,
+                        td_new,
+                        flags=re.I,
+                    )
+                if td_new != td:
+                    e["trigger_detail"] = td_new
+                    n_quiet_fixed += 1
+            for fk in ("summary", "orf_safety_note", "safety_note"):
+                val = e.get(fk) or ""
+                if broad_quiet_re.search(val):
+                    val_new = re.sub(
+                        r"\b(?:quiet|silent)\s+(?:in|across)\s+(?:most\s+)?(?:healthy|adult|normal)[^.;]*",
+                        repl_phrase[0].upper() + repl_phrase[1:] if fk in ("orf_safety_note", "safety_note") else repl_phrase,
+                        val,
+                        flags=re.I,
+                    )
+                    if val_new != val:
+                        e[fk] = val_new
+                        n_quiet_fixed += 1
+        td = e.get("trigger_detail") or ""
         # Update embedded historical TCGA % in trigger_detail ("Constitutive internal transcription in TCGA tumors (...)")
         if tcga and td.startswith("Constitutive internal transcription in TCGA tumors ("):
             e["trigger_detail"] = re.sub(
@@ -559,19 +644,41 @@ def main():
             )
 
         # 4. Deterministic replacement on the 42 generic 462-754 rows using verified primary HPRC v2 tables
-        if e.get("hprc_pct") is not None and (e.get("id") in GENERIC_462_754_IDS or "462-754" in (e.get("pop_denominator") or "")):
-            pd_txt, pd_status, pd_cands, new_anc = resolve_pop_from_primary(e, primary_map, uniq_ncorfs)
-            e["pop_denominator"] = pd_txt
-            e["pop_source_match_status"] = pd_status
-            e["pop_source_candidate_ids"] = pd_cands
-            if new_anc and e.get("hprc_anc") != new_anc:
-                if "hprc_anc_legacy" not in e and e.get("hprc_anc"):
-                    e["hprc_anc_legacy"] = e["hprc_anc"]
-                e["hprc_anc"] = new_anc
-                e["pop_note"] = fmt_pop_note_from_anc(float(e["hprc_pct"]), new_anc)
-                n_anc_fixed += 1
-            denom_status_counts[pd_status] += 1
-            n_denom_fixed += 1
+        if e.get("id") in GENERIC_462_754_IDS or (e.get("hprc_pct") is not None and "462-754" in (e.get("pop_denominator") or "")):
+            if e.get("pop_source_match_status") != "unresolved_peptide_absent_from_primary_tables" and e.get("hprc_pct") is not None:
+                pd_txt, pd_status, pd_cands, new_anc = resolve_pop_from_primary(e, primary_map, uniq_ncorfs)
+                e["pop_denominator"] = pd_txt
+                e["pop_source_match_status"] = pd_status
+                e["pop_source_candidate_ids"] = pd_cands
+                if new_anc and e.get("hprc_anc") != new_anc:
+                    if "hprc_anc_legacy" not in e and e.get("hprc_anc"):
+                        e["hprc_anc_legacy"] = e["hprc_anc"]
+                    e["hprc_anc"] = new_anc
+                    e["pop_note"] = fmt_pop_note_from_anc(float(e["hprc_pct"]), new_anc)
+                    n_anc_fixed += 1
+                denom_status_counts[pd_status] += 1
+                n_denom_fixed += 1
+            elif e.get("pop_source_match_status") == "unresolved_peptide_absent_from_primary_tables":
+                denom_status_counts["unresolved_peptide_absent_from_primary_tables"] += 1
+                n_denom_fixed += 1
+
+        # 4b. Withhold unverified historical 100% frequency on unresolved rows (e.g. VFLKFSRRF/KLDWAQEYV LINC00520 48 aa)
+        if e.get("pop_source_match_status") == "unresolved_peptide_absent_from_primary_tables":
+            if e.get("hprc_pct") is not None:
+                e.setdefault("hprc_pct_unverified_legacy", e["hprc_pct"])
+            if e.get("hprc_anc") is not None:
+                e.setdefault("hprc_anc_unverified_legacy", e["hprc_anc"])
+            if e.get("pop_note") and not str(e["pop_note"]).startswith("Not estimated"):
+                e.setdefault("pop_note_unverified_legacy", e["pop_note"])
+            e["hprc_pct"] = None
+            e["hprc_anc"] = None
+            e["pop_note"] = "Not estimated (source panel unverified)"
+            e["pop_denominator"] = (
+                "Not estimated (unverified historical 100% withheld from numeric calculations; "
+                "peptide absent from all_7264_gencode_riboseq_hprc_v2.tsv, verified_pancancer_nuorfdb_hprc_v2.tsv, "
+                "and final_verified_aim_a1_hprc_orfs.tsv; exact panel and integer count unresolved.)"
+            )
+            n_unver_withheld += 1
 
         # 5. Classify pandark_link_kind (exact GRCh38 overlap vs related parent/transcript/ORF)
         puid = e.get("pandark_uid") or ""
@@ -618,6 +725,9 @@ def main():
         "flagged_avoid": saf_counts["Avoid"],
     }
     mf["counts"]["gtex_screen_status"] = dict(sorted(gtex_st_counts.items()))
+    mf["counts"]["gtex_missing_records"] = gtex_st_counts.get("unmeasured_no_gtex", 0)
+    mf["counts"]["orf_screen_status"] = dict(sorted(Counter(e["orf_safety"] for e in eps).items()))
+    mf["counts"]["population_freq_not_estimated"] = sum(1 for e in eps if e.get("hprc_pct") is None)
     mf["counts"]["evidence_tiers"] = dict(sorted(Counter(e["evidence"] for e in eps).items()))
     mf["counts"]["expression_both_normal_and_tumor"] = sum(1 for v in profs.values() if v.get("gtex") and v.get("tcga"))
     mf["counts"]["expression_normal_only"] = sum(1 for v in profs.values() if v.get("gtex") and not v.get("tcga"))
@@ -627,7 +737,7 @@ def main():
         "proteome_mimicry": "d_IL >= 2 vs. 20,429 reviewed UniProtKB/Swiss-Prot proteins",
         "gtex_somatic_threshold_tpm": 0.25,
         "gtex_somatic_exclusions": ["Testis", "Ovary", "Cells - EBV-transformed lymphocytes", "Cells - Cultured fibroblasts"],
-        "unmeasured_gtex_handling": "Separate `Unmeasured` bucket (GTEx unmeasured, d_IL >= 2); distinct from <= 0.25 TPM",
+        "unmeasured_gtex_handling": "Overall screen_status.gtex_unmeasured (18) counts rows missing GTEx with d_IL >= 2; gtex_missing_records / gtex_screen_status.unmeasured_no_gtex (19) includes TPRHIIVRF__LINE-1_L1HS (overall Caution for d_IL=1 mimicry, parent orf_safety=Unmeasured). Distinct from <= 0.25 TPM.",
     }
     prev_rec = mf.get("audit_2026_12_18_reconciliation") or {}
     mf["audit_2026_12_18_reconciliation"] = {
@@ -677,7 +787,7 @@ def main():
     print(f"DarkEpi audit fix complete (release_id={release_id}):")
     print(f"  safety: {dict(sorted(saf_counts.items()))}")
     print(f"  gtex_screen_status: {dict(sorted(gtex_st_counts.items()))}")
-    print(f"  elev_0.25={n_elev_025}, unmeas={n_unmeas}, cs_synced={n_cs_synced}, quiet_fixed={n_quiet_fixed}, denom_fixed={n_denom_fixed}, anc_fixed={n_anc_fixed}")
+    print(f"  elev_0.25={n_elev_025}, orf_elev_0.25={n_orf_elev_025}, unmeas={n_unmeas}, orf_unmeas={n_orf_unmeas}, cs_synced={n_cs_synced}, quiet_fixed={n_quiet_fixed}, denom_fixed={n_denom_fixed}, anc_fixed={n_anc_fixed}, unver_withheld={n_unver_withheld}")
     print(f"  pop_source_match_status: {dict(sorted(denom_status_counts.items()))}")
     print(f"  pandark_link_kind: {dict(sorted(link_kind_counts.items()))}")
 

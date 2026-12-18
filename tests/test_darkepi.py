@@ -53,9 +53,10 @@ class TestDarkEpi(unittest.TestCase):
         self.assertEqual(len(shared_rows), 25)
         self.assertEqual(len({e["id"] for e in shared_rows}), 25)
 
-    def test_134_unestimated_frequencies(self):
+    def test_136_unestimated_frequencies(self):
         unest = [e for e in self.eps if e["hprc_pct"] is None]
-        self.assertEqual(len(unest), 134)
+        self.assertEqual(len(unest), 136)
+        self.assertEqual(self.manifest["counts"]["population_freq_not_estimated"], 136)
         for e in unest:
             self.assertIsNone(e["hprc_anc"])
             self.assertTrue(e["pop_note"].startswith("Not estimated"), e["pop_note"])
@@ -507,9 +508,14 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
                     co = lbl_to_code.get(nm.strip())
                     if co in p["tcga"]:
                         self.assertAlmostEqual(float(pc), float(p["tcga"][co][0]), delta=0.1, msg=f"{e['id']} {co}")
-            if g and max(g) >= 1.0:
-                self.assertIsNone(quiet_re.search(e.get("trigger_detail") or ""), f"Stale quiet trigger_detail: {e['id']}")
-                self.assertIsNone(quiet_re.search(e.get("summary") or ""), f"Stale quiet summary: {e['id']}")
+            if g and max(g) > 0.25:
+                for fk in ("trigger_detail", "summary", "safety_note", "orf_safety_note"):
+                    self.assertIsNone(re.search(r"\b(?:quiet|silent)\b", e.get(fk) or "", re.I), f"Stale quiet/silent in {fk}: {e['id']} ({max(g)})")
+            gst = e.get("gtex_screen_status")
+            if gst == "unmeasured_no_gtex":
+                self.assertNotEqual(e.get("orf_safety"), "Safe", f"unmeasured_no_gtex with orf_safety=Safe: {e['id']}")
+            elif gst in ("flag_gt_0.25_to_1.0", "flag_gt_1.0"):
+                self.assertNotEqual(e.get("orf_safety"), "Safe", f"{gst} with orf_safety=Safe: {e['id']}")
             self.assertNotIn("RPKM", e.get("safety_note") or "", e["id"])
         saf = dict(sorted(Counter(e["safety"] for e in self.eps).items()))
         self.assertEqual(saf, {"Avoid": 32, "Caution": 155, "Safe": 153, "Unmeasured": 18})
@@ -527,9 +533,15 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
                 if st.startswith("verified_primary_"):
                     self.assertIn("source ", pd, e["id"])
                 else:
-                    self.assertIn("percentages only", pd, e["id"])
                     if st == "unresolved_peptide_absent_from_primary_tables":
+                        self.assertIsNone(e["hprc_pct"], f"Unresolved row retains numeric hprc_pct: {e['id']}")
+                        self.assertIsNone(e["hprc_anc"], f"Unresolved row retains numeric hprc_anc: {e['id']}")
+                        self.assertEqual(e["pop_note"], "Not estimated (source panel unverified)")
+                        self.assertEqual(e.get("hprc_pct_unverified_legacy"), 100.0)
+                        self.assertIn("withheld", pd.lower(), e["id"])
                         self.assertIsNone(re.search(r"\b\d+/462\b", pd), f"Inferred k/462 in {e['id']}: {pd}")
+                    else:
+                        self.assertIn("percentages only", pd, e["id"])
         # Verify the 7 previously stale hprc_anc vectors now match primary TSVs (sums equal observed n_haps)
         by_id = {e["id"]: e for e in self.eps}
         self.assertEqual(by_id["FLSSSLMSL__RP4-718J7.4"]["hprc_anc"]["AMR"], 8.0)
@@ -545,7 +557,15 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
         for rid in ("FLLPIKPVL__LINC00520", "LSRLPSIAF__LINC00520"):
             self.assertEqual(by_id[rid]["orf"], "85 aa GENCODE Ribo-seq (c14norep56)")
             self.assertEqual(by_id[rid]["pop_source_match_status"], "verified_primary_gc")
+            self.assertEqual(by_id[rid]["hprc_pct"], 100.0)
             self.assertIn("462/462", by_id[rid]["pop_denominator"])
+        # Independent parent orf_safety on the 4 previously contradictory rows & 19 vs 18 GTEx missingness
+        self.assertEqual((by_id["TPRHIIVRF__LINE-1_L1HS"]["safety"], by_id["TPRHIIVRF__LINE-1_L1HS"]["orf_safety"]), ("Caution", "Unmeasured"))
+        self.assertEqual((by_id["LLPERGKSL__RP11-472G21.2"]["safety"], by_id["LLPERGKSL__RP11-472G21.2"]["orf_safety"]), ("Caution", "Caution"))
+        self.assertEqual((by_id["SWLGRAPSL__LINC01115"]["safety"], by_id["SWLGRAPSL__LINC01115"]["orf_safety"]), ("Avoid", "Caution"))
+        self.assertEqual((by_id["RPKTQLSPS__AE000661.50"]["safety"], by_id["RPKTQLSPS__AE000661.50"]["orf_safety"]), ("Avoid", "Caution"))
+        self.assertEqual(self.manifest["counts"]["gtex_missing_records"], 19)
+        self.assertEqual(self.manifest["counts"]["screen_status"]["gtex_unmeasured"], 18)
         # Verify 6 attached recount3 profiles and Burn 2022 GTEx retention on ERVK-6/7/18
         for sym in ("ERVS71-1", "ERVPABLB-1", "THE1B_chr2_113M", "ERVK-6", "ERVK-7", "ERVK-18"):
             self.assertTrue(profs[sym].get("gtex"), sym)
@@ -641,6 +661,7 @@ vm.runInNewContext(code, ctx);
         with open(app_js, encoding="utf-8") as fh:
             js_txt = fh.read()
         self.assertIn("{ Safe: 0, Unmeasured: 1, Caution: 2, Avoid: 3 }", js_txt)
+        self.assertIn("'orf_screen_status', 'peptide_screen_status'", js_txt)
 
 
 if __name__ == "__main__":

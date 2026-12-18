@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-6abb8a26",
-  "release_short_id": "6abb8a26",
+  "release_id": "2026-12-18-b6eb3c9c",
+  "release_short_id": "b6eb3c9c",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -39,7 +39,7 @@
       "tissue_or_mimicry_check": 155,
       "flagged_avoid": 32
     },
-    "population_freq_not_estimated": 134,
+    "population_freq_not_estimated": 136,
     "population_freq_overall_without_ancestry": 0,
     "spectrum_mirror_panels": 6,
     "spectrum_mirror_distinct_sequences": 5,
@@ -54,6 +54,13 @@
       "flag_gt_1.0": 70,
       "pass_le_0.25": 205,
       "unmeasured_no_gtex": 19
+    },
+    "gtex_missing_records": 19,
+    "orf_screen_status": {
+      "Avoid": 11,
+      "Caution": 157,
+      "Safe": 171,
+      "Unmeasured": 19
     }
   },
   "shared_expression_identifiers": {
@@ -114,16 +121,16 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 48525,
-      "sha256": "aac5fcca3b08d2c757fc80c6b357252bdaec246f214999b5df65906a7437a242"
+      "bytes": 48744,
+      "sha256": "f731c8cf183311ed764c05afaa5e3d8845c5539223a6140673c7ccdc34bacb95"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 172228,
-      "sha256": "794e90b382d03fd3986046aca51f86cf0251f624da9aedc5d1d5d8e47f8eaa76"
+      "bytes": 172402,
+      "sha256": "839f0cd450aa959243a7744152de9ac44ff0e0c496845bd2a74c900292863974"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -142,8 +149,8 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1513094,
-      "sha256": "37df1ad0d89001f6a20c491b4c2b05fdd19afe37a4103549e86e403f8925f236"
+      "bytes": 1518080,
+      "sha256": "4c541fcc4baf6209d2f0f421bdccf045e863740da12a763f7910a11a0df25ebf"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
@@ -232,13 +239,13 @@
       "Cells - EBV-transformed lymphocytes",
       "Cells - Cultured fibroblasts"
     ],
-    "unmeasured_gtex_handling": "Separate `Unmeasured` bucket (GTEx unmeasured, d_IL >= 2); distinct from <= 0.25 TPM"
+    "unmeasured_gtex_handling": "Overall screen_status.gtex_unmeasured (18) counts rows missing GTEx with d_IL >= 2; gtex_missing_records / gtex_screen_status.unmeasured_no_gtex (19) includes TPRHIIVRF__LINE-1_L1HS (overall Caution for d_IL=1 mimicry, parent orf_safety=Unmeasured). Distinct from <= 0.25 TPM."
   },
   "audit_2026_12_18_reconciliation": {
     "rows_elevated_safe_to_caution_gt_0.25_to_1.0": 46,
     "rows_moved_safe_to_unmeasured_no_gtex": 24,
     "rows_cancer_summary_synced_to_live_tcga": 28,
-    "rows_quiet_silent_prose_updated": 32,
+    "rows_quiet_silent_prose_updated": 38,
     "rows_pop_denominator_462_754_processed": 42,
     "rows_hprc_anc_synced_to_primary_tsv": 7,
     "pop_denominator_462_754_status": {

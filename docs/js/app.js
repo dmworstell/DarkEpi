@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-6abb8a26';
+const DE_RELEASE_ID = '2026-12-18-b6eb3c9c';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -803,7 +803,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=6abb8a26');
+  APP.worker = new Worker('js/sprot_worker.js?r=b6eb3c9c');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -827,12 +827,12 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?r=6abb8a26').then(r => r.json()),
-    fetch('data/targets.json?r=6abb8a26').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=6abb8a26').then(r => r.json()),
-    fetch('data/ccle_models.json?r=6abb8a26').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=6abb8a26').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=6abb8a26').catch(() => null),
+    fetch('data/epitopes.json?r=b6eb3c9c').then(r => r.json()),
+    fetch('data/targets.json?r=b6eb3c9c').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=b6eb3c9c').then(r => r.json()),
+    fetch('data/ccle_models.json?r=b6eb3c9c').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=b6eb3c9c').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=b6eb3c9c').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -1552,7 +1552,7 @@ function buildEpitopeExport(arr) {
     'reference_genome', 'chrom_hg38', 'transcript_start_hg38', 'transcript_end_hg38', 'orf_start_hg38', 'orf_end_hg38', 'strand', 'cytoband', 'alt_genome_ref',
     'ensembl_id', 'transcript_id', 'transcript_name', 'tx_exons', 'source_uniprot', 'source_aa_pos', 'orf_origin',
     'cancers_tissues', 'cancer_prevalence_locus_pct', 'cancer_prevalence_estimand', 'cancer_prevalence_source', 'cancer_prevalence_legacy', 'expression_or_induction_context',
-    'screen_status', 'gtex_screen_status', 'gtex_max_somatic_tpm', 'gtex_max_somatic_tissue', 'tcr_risk_class', 'closest_normal_peptide', 'closest_normal_gene', 'closest_normal_uniprot', 'normal_organ_risk',
+    'screen_status', 'orf_screen_status', 'peptide_screen_status', 'gtex_screen_status', 'gtex_max_somatic_tpm', 'gtex_max_somatic_tissue', 'tcr_risk_class', 'closest_normal_peptide', 'closest_normal_gene', 'closest_normal_uniprot', 'normal_organ_risk',
     'source_locus_freq_pct', 'source_locus_denominator', 'hprc_afr_pct', 'hprc_amr_pct', 'hprc_eas_pct', 'hprc_eur_pct', 'hprc_sas_pct',
     'curated_ccle_cell_lines', 'mw_da', 'gravy', 'net_charge_pH7_4', 'synthesis_notes', 'literature',
     'ucsc_hg38_url', 'source_uniprot_url', 'closest_normal_uniprot_url', 'pandark_uid', 'pandark_link_kind', 'pop_source_match_status',
@@ -1575,7 +1575,7 @@ function buildEpitopeExport(arr) {
       e.ref_genome || 'GRCh38', e.chrom || '', e.gene_start || '', e.gene_end || '', e.start_hg38 || '', e.end_hg38 || '', e.gene_strand || e.strand || '', e.cytoband || '', e.alt_genome_ref || '',
       e.ensg || '', e.tx || '', e.tx_name || '', e.tx_exons || '', e.source_uniprot || 'Novel dark ORF (not in Swiss-Prot)', e.source_aa_pos || '', e.orf_origin || '',
       (e.tissues || []).join('; '), e.cancer_summary || '', e.cancer_summary_estimand || '', e.cancer_summary_src || '', e.cancer_summary_legacy || '', e.trigger,
-      screenLabel(e.safety), e.gtex_screen_status || '', e.gtex_max_somatic_tpm ?? '', e.gtex_max_somatic_tissue || '', tcr.label, e.closest_pep || '', e.closest_gene || '', e.closest_acc || '', e.organ_note || '',
+      screenLabel(e.safety), screenLabel(e.orf_safety), screenLabel(e.peptide_safety), e.gtex_screen_status || '', e.gtex_max_somatic_tpm ?? '', e.gtex_max_somatic_tissue || '', tcr.label, e.closest_pep || '', e.closest_gene || '', e.closest_acc || '', e.organ_note || '',
       e.hprc_pct == null ? 'Not estimated' : e.hprc_pct, e.pop_denominator || '',
       anc.AFR ?? 'Not estimated', anc.AMR ?? 'Not estimated', anc.EAS ?? 'Not estimated', anc.EUR ?? 'Not estimated', anc.SAS ?? 'Not estimated',
       (e.cells || []).join('; '), ch.mw, ch.gravy, ch.charge, ch.note, e.literature || '',
@@ -2427,7 +2427,7 @@ function openEpitopeSheet(e, syncUrl = true) {
         <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA locus %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ` <span class="note-line">(${esc(e.cancer_summary_estimand || 'gene/locus-level % >1.0 TPM, not ORF-specific')})</span>` : ''}${e.cancer_summary_legacy && e.cancer_summary_legacy !== e.cancer_summary ? `<span class="sub">Prior curated summary: ${esc(e.cancer_summary_legacy)}</span>` : ''}</dd>
         <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
         <dt>Predicted presentation</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (NetMHCpan 4.1 EL ${Number(e.el).toFixed(2)}%Rank)` : ' (HLA binding unmeasured)'}</dd>
-        <dt>Source-locus freq</dt><dd>${esc(e.hprc_pct == null ? 'Not estimated' : e.pop_note)}<span class="sub">${esc(e.pop_denominator || 'Separate from HLA-I reference frequency')}</span>${e.pop_prose_unverified ? `<span class="sub">${esc(e.pop_prose_unverified)}</span>` : ''}</dd>
+        <dt>Source-locus freq</dt><dd>${esc(e.hprc_pct == null ? (e.pop_note && e.pop_note.startsWith('Not estimated') ? e.pop_note : 'Not estimated') : e.pop_note)}<span class="sub">${esc(e.pop_denominator || 'Separate from HLA-I reference frequency')}</span>${e.pop_prose_unverified ? `<span class="sub">${esc(e.pop_prose_unverified)}</span>` : ''}</dd>
         <dt>Curated CCLE lines</dt><dd>${cellsVal}</dd>
       </dl>
     </div>

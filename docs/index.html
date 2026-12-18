@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Proteome Screener</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=6abb8a26" />
+  <link rel="stylesheet" href="css/style.css?r=b6eb3c9c" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -139,7 +139,7 @@
               <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-saf-all" checked onchange="toggleDarkEpiGroup('.f-saf-box', this.checked)" /> All</label>
             </summary>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="onDarkEpiFacetChange()" /> No screen flags (GTEx &le; 0.25)</span><span class="facet-cnt" id="cnt-saf-Safe"></span></label>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Unmeasured" checked onchange="onDarkEpiFacetChange()" /> GTEx unmeasured (d_IL &ge; 2)</span><span class="facet-cnt" id="cnt-saf-Unmeasured"></span></label>
+            <label class="facet-row" title="Overall Unmeasured (18): no GTEx profile and d_IL &ge; 2. One additional row missing GTEx (TPRHIIVRF__LINE-1_L1HS) is in Check / Caution for d_IL=1 mimicry (19 total missing GTEx; see parent ORF screen status)."><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Unmeasured" checked onchange="onDarkEpiFacetChange()" /> GTEx unmeasured (d_IL &ge; 2)</span><span class="facet-cnt" id="cnt-saf-Unmeasured"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="onDarkEpiFacetChange()" /> Tissue / mimicry check</span><span class="facet-cnt" id="cnt-saf-Caution"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="onDarkEpiFacetChange()" /> Flagged (avoid)</span><span class="facet-cnt" id="cnt-saf-Avoid"></span></label>
           </details>
@@ -464,7 +464,7 @@
               </tr>
               <tr>
                 <td><strong>Dated release manifest (2026-12-18)</strong></td>
-                <td class="note-line">Record units, exact counts (358 peptide&ndash;source pairs, 342 distinct sequences, 87 source labels, 85 expression IDs, 134 unestimated frequencies), evidence recount &amp; SHA-256 checksums</td>
+                <td class="note-line">Record units, exact counts (358 peptide&ndash;source pairs, 342 distinct sequences, 87 source labels, 85 expression IDs, 136 unestimated frequencies), evidence recount &amp; SHA-256 checksums</td>
                 <td class="export-bar"><a class="act-link" href="data/manifest.json" download>manifest.json</a></td>
               </tr>
             </tbody>
@@ -547,6 +547,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?r=6abb8a26"></script>
+  <script src="js/app.js?r=b6eb3c9c"></script>
 </body>
 </html>
