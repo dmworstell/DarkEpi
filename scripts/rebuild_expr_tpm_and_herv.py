@@ -346,7 +346,7 @@ profiles["ERVK-7"] = {
     "gtex_src": "GTEx v8 HML-2 Locus Atlas (Burn et al. 2022 PLOS Biol · Telescope median TPM, n=13,812, 53 tissues)",
     "gtex_note": "Locus-specific Telescope TPM for HML-2 1q22 (K102) across 13,812 GTEx v8 samples (Burn et al. 2022; Kidney - Medulla not profiled). Broadly transcribed across normal adult somatic tissues (median 5-10 TPM in fibroblasts, spleen, small intestine, adipose, breast; >=1 TPM in 50/54 tissue sheets). Spliced Np9 translation may be more restricted than total proviral RNA, so check protein/immunopeptidome evidence.",
     "tcga": {},
-    "tcga_note": "Not annotated as an independent GENCODE v26 gene in recount3/GDC TCGA (overlaps antisense/pseudogene locus RP11-29H23.5 / GON4L pseudogene, which is excluded here to avoid host-gene confounding). Pan-cancer locus-specific TCGA quantification requires repeat-aware EM assignment (e.g. Telescope) on controlled-access BAMs.",
+    "tcga_note": "Not annotated as an independent GENCODE v26 gene in recount3/GDC TCGA (overlaps sense-strand pseudogene locus RP11-29H23.5 / GON4L pseudogene, which is excluded here to avoid host-gene confounding). Pan-cancer locus-specific TCGA quantification requires repeat-aware EM assignment (e.g. Telescope) on controlled-access BAMs.",
 }
 
 profiles["ERVK-6"] = {
