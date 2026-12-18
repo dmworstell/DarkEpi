@@ -95,21 +95,21 @@ class TestDarkEpi(unittest.TestCase):
         self.assertEqual(
             tiers,
             {
-                "ORF predicted": 32,
+                "ORF predicted": 21,
                 "Peptide detected": 4,
                 "Polysome association": 10,
                 "Protein detected": 2,
-                "RNA detected": 165,
-                "Ribosome profiling": 145,
+                "RNA detected": 177,
+                "Ribosome profiling": 144,
             },
         )
         # Never say "Not directly detected" (sounds like experimental negative)
         for e in self.eps:
             for field in ("ev_peptide", "ev_protein", "ev_orf", "ev_rna"):
                 self.assertNotIn("Not directly detected", e.get(field) or "")
-        # 30 records with neither GTEx nor TCGA must NOT be labeled "RNA detected"
+        # 19 records with neither GTEx nor TCGA must NOT be labeled "RNA detected"
         neither_rows = [e for e in self.eps if e["expr_status"] == "neither"]
-        self.assertEqual(len(neither_rows), 30)
+        self.assertEqual(len(neither_rows), 19)
         for e in neither_rows:
             self.assertNotEqual(e["evidence"], "RNA detected", e["id"])
             self.assertNotIn("RNA detected", e["ev_rna"], e["id"])
@@ -137,7 +137,7 @@ class TestDarkEpi(unittest.TestCase):
         norm_only = sum(1 for v in profs.values() if v.get("gtex") and not v.get("tcga"))
         tum_only = sum(1 for v in profs.values() if not v.get("gtex") and v.get("tcga"))
         neither = sum(1 for v in profs.values() if not v.get("gtex") and not v.get("tcga"))
-        self.assertEqual((both, norm_only, tum_only, neither), (77, 3, 0, 5))
+        self.assertEqual((both, norm_only, tum_only, neither), (83, 0, 0, 2))
         ervh3 = next(e for e in self.eps if e["gene"] == "ERVH-3")
         self.assertEqual(ervh3["expr_relation"]["kind"], "same_locus_alias")
         ervmer = next(e for e in self.eps if e["gene"] == "ERVMER61-1")
@@ -453,7 +453,7 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
         self.assertTrue(out["sameRev"], "Reversed input changed DarkEpi output!")
         self.assertTrue(out["sameShuf"], "Shuffled input changed DarkEpi output!")
         self.assertEqual(out["nTargets"], 87)
-        self.assertEqual(out["nOrfs"], 159)
+        self.assertEqual(out["nOrfs"], 161)
         self.assertEqual(out["rp1"]["source_locus_freq_pct"], "Multiple ORFs")
         self.assertIn("13.2%", out["rp1"]["source_orf_breakdown"])
         self.assertIn("86.8%", out["rp1"]["source_orf_breakdown"])
@@ -512,7 +512,7 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
                 self.assertIsNone(quiet_re.search(e.get("summary") or ""), f"Stale quiet summary: {e['id']}")
             self.assertNotIn("RPKM", e.get("safety_note") or "", e["id"])
         saf = dict(sorted(Counter(e["safety"] for e in self.eps).items()))
-        self.assertEqual(saf, {"Avoid": 32, "Caution": 155, "Safe": 147, "Unmeasured": 24})
+        self.assertEqual(saf, {"Avoid": 32, "Caution": 155, "Safe": 153, "Unmeasured": 18})
 
         # 42 generic 462-754 rows: verified primary counts or explicit unresolved/percentages-only (never 462-754)
         import sys
@@ -537,7 +537,21 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
         self.assertEqual(by_id["RRTPLSVTF__RP4-566L20.1"]["hprc_anc"]["SAS"], 15.3)
         self.assertEqual(by_id["SAQRIKSRY__AC005256.1"]["hprc_anc"]["EUR"], 98.3)
         self.assertIn("456/462", by_id["SAQRIKSRY__AC005256.1"]["pop_denominator"])
-        self.assertEqual(by_id["SPPPSPSGL__AC005256.1"]["pop_source_match_status"], "orf_assignment_conflict_review")
+        self.assertEqual(by_id["SPPPSPSGL__AC005256.1"]["pop_source_match_status"], "verified_primary_a1")
+        self.assertEqual(by_id["SPPPSPSGL__AC005256.1"]["orf"], "91 aa Aim (a1) non-ref ORF")
+        self.assertAlmostEqual(by_id["SPPPSPSGL__AC005256.1"]["hprc_pct"], 22.94, places=2)
+        self.assertIn("106/462", by_id["SPPPSPSGL__AC005256.1"]["pop_denominator"])
+        self.assertEqual(by_id["SPPPSPSGL__AC005256.1"]["evidence"], "RNA detected")
+        for rid in ("FLLPIKPVL__LINC00520", "LSRLPSIAF__LINC00520"):
+            self.assertEqual(by_id[rid]["orf"], "85 aa GENCODE Ribo-seq (c14norep56)")
+            self.assertEqual(by_id[rid]["pop_source_match_status"], "verified_primary_gc")
+            self.assertIn("462/462", by_id[rid]["pop_denominator"])
+        # Verify 6 attached recount3 profiles and Burn 2022 GTEx retention on ERVK-6/7/18
+        for sym in ("ERVS71-1", "ERVPABLB-1", "THE1B_chr2_113M", "ERVK-6", "ERVK-7", "ERVK-18"):
+            self.assertTrue(profs[sym].get("gtex"), sym)
+            self.assertEqual(len(profs[sym].get("tcga") or {}), 33, sym)
+        for sym in ("ERVK-6", "ERVK-7", "ERVK-18"):
+            self.assertIn("Burn et al. 2022", profs[sym].get("gtex_src") or "", sym)
 
         # Deterministic & invariant under shuffled ncorfs input
         if os.path.isfile(fa.PANDARK_NCORFS):
@@ -616,10 +630,10 @@ vm.runInNewContext(code, ctx);
 """
         ev = subprocess.run(["node", "-e", node_chk, app_js, os.path.join(DATA, "epitopes.json")], capture_output=True, text=True, check=True)
         res = json.loads(ev.stdout)
-        self.assertEqual(res["orf"], {"n": 159, "total": 358, "safe": 147, "unmeasured": 24, "caution": 155, "avoid": 32})
-        self.assertEqual(res["tgt"], {"n": 87, "total": 358, "safe": 147, "unmeasured": 24, "caution": 155, "avoid": 32})
-        self.assertEqual(res["orfExp"], {"total_records": 358, "no_flag_records": 147, "gtex_unmeasured_records": 24, "check_records": 155, "flagged_avoid_records": 32})
-        self.assertEqual(res["tgtExp"], {"total_epitopes": 358, "no_flag_epitopes": 147, "gtex_unmeasured_epitopes": 24, "check_epitopes": 155, "flagged_avoid_epitopes": 32})
+        self.assertEqual(res["orf"], {"n": 161, "total": 358, "safe": 153, "unmeasured": 18, "caution": 155, "avoid": 32})
+        self.assertEqual(res["tgt"], {"n": 87, "total": 358, "safe": 153, "unmeasured": 18, "caution": 155, "avoid": 32})
+        self.assertEqual(res["orfExp"], {"total_records": 358, "no_flag_records": 153, "gtex_unmeasured_records": 18, "check_records": 155, "flagged_avoid_records": 32})
+        self.assertEqual(res["tgtExp"], {"total_epitopes": 358, "no_flag_epitopes": 153, "gtex_unmeasured_epitopes": 18, "check_epitopes": 155, "flagged_avoid_epitopes": 32})
         self.assertIn("1000", res["bedScores"])
         self.assertIn("500", res["bedScores"])
         self.assertIn("100", res["bedScores"])

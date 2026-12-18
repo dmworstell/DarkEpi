@@ -356,7 +356,7 @@ def resolve_pop_from_primary(e, primary_map, uniq_ncorfs):
         pd_txt, st, cands = resolve_pop_denominator_42(e, uniq_ncorfs)
         return pd_txt, st, cands, None
     st = rec["match_status"]
-    if st in ("verified_primary_a1", "verified_primary_nuorfdb", "verified_primary_nuorfdb_with_gc_alias"):
+    if st in ("verified_primary_a1", "verified_primary_gc", "verified_primary_nuorfdb", "verified_primary_nuorfdb_with_gc_alias"):
         n, d = rec["n_intact"], rec["denom"]
         sid = rec["source_id"]
         src_fn = rec["source_file"]
@@ -618,6 +618,11 @@ def main():
         "flagged_avoid": saf_counts["Avoid"],
     }
     mf["counts"]["gtex_screen_status"] = dict(sorted(gtex_st_counts.items()))
+    mf["counts"]["evidence_tiers"] = dict(sorted(Counter(e["evidence"] for e in eps).items()))
+    mf["counts"]["expression_both_normal_and_tumor"] = sum(1 for v in profs.values() if v.get("gtex") and v.get("tcga"))
+    mf["counts"]["expression_normal_only"] = sum(1 for v in profs.values() if v.get("gtex") and not v.get("tcga"))
+    mf["counts"]["expression_tumor_only"] = sum(1 for v in profs.values() if not v.get("gtex") and v.get("tcga"))
+    mf["counts"]["expression_neither"] = sum(1 for v in profs.values() if not v.get("gtex") and not v.get("tcga"))
     mf["screen_criteria"] = {
         "proteome_mimicry": "d_IL >= 2 vs. 20,429 reviewed UniProtKB/Swiss-Prot proteins",
         "gtex_somatic_threshold_tpm": 0.25,

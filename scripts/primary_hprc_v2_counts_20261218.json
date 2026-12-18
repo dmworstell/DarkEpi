@@ -89,9 +89,9 @@
       "EUR": 100.0,
       "SAS": 100.0
     },
-    "curated_orf": "48 aa MS-verified ORF",
+    "curated_orf": "85 aa GENCODE Ribo-seq (c14norep56)",
     "denom": 462,
-    "match_status": "verified_primary_gc_label_length_diff",
+    "match_status": "verified_primary_gc",
     "n_intact": 462,
     "pct_global": 100.0,
     "source_aa": 85,
@@ -463,9 +463,9 @@
       "EUR": 100.0,
       "SAS": 100.0
     },
-    "curated_orf": "48 aa MS-verified ORF",
+    "curated_orf": "85 aa GENCODE Ribo-seq (c14norep56)",
     "denom": 462,
-    "match_status": "verified_primary_gc_label_length_diff",
+    "match_status": "verified_primary_gc",
     "n_intact": 462,
     "pct_global": 100.0,
     "source_aa": 85,
@@ -649,12 +649,24 @@
     "track": "Aim (a) HPRC Non-Ref ORF"
   },
   "SPPPSPSGL__AC005256.1": {
-    "candidate_a1_denom": 462,
-    "candidate_a1_id": "A1|AC005256.1|91aa",
-    "candidate_a1_n_intact": 106,
-    "match_status": "orf_assignment_conflict_review",
-    "note": "Peptide SPPPSPSGL is NOT present in nuORFdb 117 aa ENST00000592934.1_1_19:1748219-1748741:+ (456/462 = 98.7%). It IS present in Aim (a1) 91 aa non-ref ORF (106/462 = 22.94%, AFR 12.1%, AMR 38.6%, EAS 29.4%, EUR 20.0%, SAS 18.1%). Displayed 98.7% retained pending ORF reassignment review.",
-    "source_file": "final_verified_aim_a1_hprc_orfs.tsv"
+    "anc": {
+      "AFR": 12.1,
+      "AMR": 38.6,
+      "EAS": 29.4,
+      "EUR": 20.0,
+      "SAS": 18.1
+    },
+    "curated_tx": "ENST00000844822",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 106,
+    "pct_global": 22.94,
+    "sample_edits": "1747027:G>A",
+    "source_aa": 91,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|AC005256.1|91aa",
+    "source_tx": "ENST00000844822",
+    "track": "Aim (a1) non-ref HPRC ORF"
   },
   "SPRLEYSGM__RP11-571O6.2": {
     "anc": {

@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-f639aca4",
-  "release_short_id": "f639aca4",
+  "release_id": "2026-12-18-6abb8a26",
+  "release_short_id": "6abb8a26",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -21,21 +21,21 @@
     "shared_peptide_rows": 25,
     "distinct_source_labels": 87,
     "expression_identifiers": 85,
-    "expression_both_normal_and_tumor": 77,
-    "expression_normal_only": 3,
+    "expression_both_normal_and_tumor": 83,
+    "expression_normal_only": 0,
     "expression_tumor_only": 0,
-    "expression_neither": 5,
+    "expression_neither": 2,
     "evidence_tiers": {
-      "ORF predicted": 32,
+      "ORF predicted": 21,
       "Peptide detected": 4,
       "Polysome association": 10,
       "Protein detected": 2,
-      "RNA detected": 165,
-      "Ribosome profiling": 145
+      "RNA detected": 177,
+      "Ribosome profiling": 144
     },
     "screen_status": {
-      "no_screen_flags": 147,
-      "gtex_unmeasured": 24,
+      "no_screen_flags": 153,
+      "gtex_unmeasured": 18,
       "tissue_or_mimicry_check": 155,
       "flagged_avoid": 32
     },
@@ -51,9 +51,9 @@
     "pandark_unmapped": 0,
     "gtex_screen_status": {
       "flag_gt_0.25_to_1.0": 64,
-      "flag_gt_1.0": 65,
-      "pass_le_0.25": 199,
-      "unmeasured_no_gtex": 30
+      "flag_gt_1.0": 70,
+      "pass_le_0.25": 205,
+      "unmeasured_no_gtex": 19
     }
   },
   "shared_expression_identifiers": {
@@ -115,7 +115,7 @@
   "assets": {
     "index.html": {
       "bytes": 48525,
-      "sha256": "077c8272f3e02a3881b024de08934d712346c3524954f2cb16d331a95c1fd981"
+      "sha256": "aac5fcca3b08d2c757fc80c6b357252bdaec246f214999b5df65906a7437a242"
     },
     "css/style.css": {
       "bytes": 29844,
@@ -123,7 +123,7 @@
     },
     "js/app.js": {
       "bytes": 172228,
-      "sha256": "bd3f81e7c077ceffbe922de3fb1b6b55dc0c4480fa1afb4f491da15237a0a4ab"
+      "sha256": "794e90b382d03fd3986046aca51f86cf0251f624da9aedc5d1d5d8e47f8eaa76"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -142,15 +142,15 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1503973,
-      "sha256": "1ac2471c350a7709522827252b8389f9924ae20eeb77583239658018d4b480c3"
+      "bytes": 1513094,
+      "sha256": "37df1ad0d89001f6a20c491b4c2b05fdd19afe37a4103549e86e403f8925f236"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
       "count": 85,
-      "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
-      "bytes": 28972,
-      "sha256": "eac39be3cd3e9a6e54a744de360d04cb9bd6efc4010787c4e29209d16eff2abf"
+      "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 & stitched RepeatMasker coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx (ERVK-6/7/18/19) + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
+      "bytes": 30733,
+      "sha256": "39640571b6ddf253f22a87d7b99031a9b43f0441406919ab882e787af7751eda"
     },
     "hla_pop_freqs.json": {
       "record_unit": "HLA-I reference frequency row",
@@ -213,7 +213,15 @@
     ],
     "profiles_with_exonic_overlap_disclosure": 36,
     "rows_elevated_safe_to_caution": 24,
-    "avoid_rows_preserved": 32
+    "avoid_rows_preserved": 32,
+    "herv_recount3_attached_pass3": [
+      "ERVS71-1 (GTEx+TCGA via ENSG00000293570.1; 0 bp exonic overlap; 104.78 TPM Thyroid, 97.7% THCA)",
+      "ERVPABLB-1 (GTEx+TCGA via stitched PABL_B-int; overlaps sense PLCL2UT 409/6,924 bp; 0.077 TPM Amygdala, 1.3% LGG)",
+      "THE1B_chr2_113M (GTEx+TCGA via THE1B 2q14.1; 0 bp exonic overlap; 0.000 TPM somatic, 1.6% ESCA)",
+      "ERVK-6 (TCGA via HERVK-int 7p22.1a; Burn 2022 GTEx kept; 62.8% TGCT, 35.0% UVM, 22.0% SKCM)",
+      "ERVK-7 (TCGA via HERVK-int 1q22; Burn 2022 GTEx kept; overlaps sense ENSG00000287839.3; 82.0% LAML, 74.1% ESCA, 70.6% CESC)",
+      "ERVK-18 (TCGA via HERVK-int 1q23.3; Burn 2022 GTEx kept; intronic to antisense CD48, sense ENSG00000228863.9; 52.5% THYM, 44.9% TGCT, 27.0% LAML)"
+    ]
   },
   "screen_criteria": {
     "proteome_mimicry": "d_IL >= 2 vs. 20,429 reviewed UniProtKB/Swiss-Prot proteins",
@@ -229,15 +237,14 @@
   "audit_2026_12_18_reconciliation": {
     "rows_elevated_safe_to_caution_gt_0.25_to_1.0": 46,
     "rows_moved_safe_to_unmeasured_no_gtex": 24,
-    "rows_cancer_summary_synced_to_live_tcga": 311,
+    "rows_cancer_summary_synced_to_live_tcga": 28,
     "rows_quiet_silent_prose_updated": 32,
     "rows_pop_denominator_462_754_processed": 42,
     "rows_hprc_anc_synced_to_primary_tsv": 7,
     "pop_denominator_462_754_status": {
-      "orf_assignment_conflict_review": 1,
       "unresolved_peptide_absent_from_primary_tables": 2,
-      "verified_primary_a1": 26,
-      "verified_primary_gc_label_length_diff": 2,
+      "verified_primary_a1": 27,
+      "verified_primary_gc": 2,
       "verified_primary_nuorfdb": 9,
       "verified_primary_nuorfdb_with_gc_alias": 2
     },
