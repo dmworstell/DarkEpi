@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Proteome Screener</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=5171f288" />
+  <link rel="stylesheet" href="css/style.css?r=71b72273" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -138,7 +138,8 @@
               <span class="facet-title">Screen status (proteome &amp; tissue)</span>
               <label class="facet-all" onclick="event.stopPropagation()"><input type="checkbox" id="f-saf-all" checked onchange="toggleDarkEpiGroup('.f-saf-box', this.checked)" /> All</label>
             </summary>
-            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="onDarkEpiFacetChange()" /> No screen flags</span><span class="facet-cnt" id="cnt-saf-Safe"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Safe" checked onchange="onDarkEpiFacetChange()" /> No screen flags (GTEx &le; 0.25)</span><span class="facet-cnt" id="cnt-saf-Safe"></span></label>
+            <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Unmeasured" checked onchange="onDarkEpiFacetChange()" /> GTEx unmeasured (d_IL &ge; 2)</span><span class="facet-cnt" id="cnt-saf-Unmeasured"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Caution" checked onchange="onDarkEpiFacetChange()" /> Tissue / mimicry check</span><span class="facet-cnt" id="cnt-saf-Caution"></span></label>
             <label class="facet-row"><span class="facet-row-left"><input type="checkbox" class="f-saf-box" value="Avoid" checked onchange="onDarkEpiFacetChange()" /> Flagged (avoid)</span><span class="facet-cnt" id="cnt-saf-Avoid"></span></label>
           </details>
@@ -226,7 +227,7 @@
                   <tr>
                     <th class="sortable col-pep" data-sort="pep" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','pep')">Epitope &amp; Predicted HLA<span class="sort-ico"></span></button></th>
                     <th class="sortable col-src" data-sort="gene" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','gene')">Source ORF &amp; Locus<span class="sort-ico"></span></button></th>
-                    <th class="sortable col-ctx" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','tissue')">TCGA Tumor % &amp; Context<span class="sort-ico"></span></button></th>
+                    <th class="sortable col-ctx" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','tissue')">TCGA Locus % (&gt;1 TPM)<span class="sort-ico"></span></button></th>
                     <th class="sortable col-ev" data-sort="evidence" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','evidence')">Evidence &amp; Models<span class="sort-ico"></span></button></th>
                     <th class="sortable col-saf" data-sort="safety" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('ep','safety')">Screen Status &amp; Locus Freq<span class="sort-ico"></span></button></th>
                     <th class="col-act" style="width:76px;text-align:right;">Panel</th>
@@ -245,7 +246,7 @@
                 <thead id="tgt-thead">
                   <tr>
                     <th class="sortable" data-sort="gene" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','gene')">Target / Gene &amp; Locus<span class="sort-ico"></span></button></th>
-                    <th class="sortable" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','tissue')">TCGA Tumor % &amp; Context<span class="sort-ico"></span></button></th>
+                    <th class="sortable" data-sort="tissue" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','tissue')">TCGA Locus % (&gt;1 TPM)<span class="sort-ico"></span></button></th>
                     <th class="sortable" data-sort="evidence" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','evidence')">Top Evidence<span class="sort-ico"></span></button></th>
                     <th class="sortable" data-sort="safe" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','safe')">Screen Status Breakdown<span class="sort-ico"></span></button></th>
                     <th class="sortable" data-sort="donors" aria-sort="none"><button type="button" class="th-sort-btn" onclick="toggleSort('tgt','donors')">Predicted HLAs &amp; Locus Freq<span class="sort-ico"></span></button></th>
@@ -427,8 +428,8 @@
             <thead><tr><th>Curated Table</th><th>What It Contains</th><th style="width:230px;">Download</th></tr></thead>
             <tbody>
               <tr>
-                <td><strong>No-screen-flag candidate records (217)</strong></td>
-                <td class="note-line">d_IL &ge; 2 vs. 20,429 Swiss-Prot proteins &amp; no parent-locus tissue/lineage flag; coords, UniProt, HPRC freq &amp; EL %Rank</td>
+                <td><strong>No-screen-flag candidate records (147)</strong></td>
+                <td class="note-line">d_IL &ge; 2 vs. 20,429 Swiss-Prot proteins, measured GTEx v8 adult somatic median &le; 0.25 TPM (excludes Testis/Ovary/cell lines; GTEx-unmeasured loci are separated), &amp; no parent-locus lineage/thymic flag</td>
                 <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('safe','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','bed')">BED6</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','fasta')">FASTA</button></td>
               </tr>
               <tr>
@@ -546,6 +547,6 @@ curl -X POST http://127.0.0.1:8020/api/screen \
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?r=5171f288"></script>
+  <script src="js/app.js?r=71b72273"></script>
 </body>
 </html>

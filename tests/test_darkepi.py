@@ -477,6 +477,144 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
         self.assertEqual(k113_env["afr"], "21.3")
         self.assertEqual(k113_env["eur"], "6.6")
 
+    def test_audit_20261218_screen_cancer_summary_and_denoms(self):
+        som_excl = re.compile(r"Testis|Ovary|Cells - EBV|Cells - Cultured", re.I)
+        quiet_re = re.compile(r"quiet in healthy|silent in|silent across|quiet in adult|quiet across", re.I)
+        lbl_to_code = {
+            "Adrenocortical": "ACC", "Bladder": "BLCA", "Breast": "BRCA", "Cervical": "CESC", "Bile duct": "CHOL",
+            "Colon": "COAD", "Lymphoma": "DLBC", "Esophageal": "ESCA", "Glioblastoma": "GBM", "Head & Neck": "HNSC",
+            "Kidney (chromophobe)": "KICH", "Kidney (clear cell)": "KIRC", "Kidney (papillary)": "KIRP", "AML": "LAML",
+            "Glioma": "LGG", "Liver": "LIHC", "Lung (adeno)": "LUAD", "Lung (squamous)": "LUSC", "Mesothelioma": "MESO",
+            "Ovarian": "OV", "Pancreatic": "PAAD", "Pheochromocytoma": "PCPG", "Prostate": "PRAD", "Rectal": "READ",
+            "Sarcoma": "SARC", "Melanoma": "SKCM", "Stomach": "STAD", "Testicular": "TGCT", "Thyroid": "THCA",
+            "Thymoma": "THYM", "Endometrial": "UCEC", "Uterine": "UCS", "Uveal Melanoma": "UVM",
+        }
+        profs = self.expr["profiles"]
+        tissues = self.expr["gtex_tissues"]
+        for e in self.eps:
+            p = profs.get(e["expr_key"], {})
+            g = [v for t, v in zip(tissues, p.get("gtex") or []) if v is not None and not som_excl.search(t)]
+            if e["safety"] == "Safe":
+                self.assertTrue(g, f"Safe row missing GTEx: {e['id']}")
+                self.assertLessEqual(max(g), 0.25, f"Safe row >0.25 TPM: {e['id']} ({max(g)})")
+                self.assertGreaterEqual(e["d_il"], 2, e["id"])
+                self.assertEqual(e["orf_safety"], "Safe", e["id"])
+                self.assertEqual(e["peptide_safety"], "Safe", e["id"])
+            if e["hprc_pct"] is not None:
+                self.assertNotIn("462-754", e.get("pop_denominator") or "", e["id"])
+            if p.get("tcga"):
+                for nm, pc in re.findall(r"([^,]+?) \(([.0-9]+)%\)", e.get("cancer_summary") or ""):
+                    co = lbl_to_code.get(nm.strip())
+                    if co in p["tcga"]:
+                        self.assertAlmostEqual(float(pc), float(p["tcga"][co][0]), delta=0.1, msg=f"{e['id']} {co}")
+            if g and max(g) >= 1.0:
+                self.assertIsNone(quiet_re.search(e.get("trigger_detail") or ""), f"Stale quiet trigger_detail: {e['id']}")
+                self.assertIsNone(quiet_re.search(e.get("summary") or ""), f"Stale quiet summary: {e['id']}")
+            self.assertNotIn("RPKM", e.get("safety_note") or "", e["id"])
+        saf = dict(sorted(Counter(e["safety"] for e in self.eps).items()))
+        self.assertEqual(saf, {"Avoid": 32, "Caution": 155, "Safe": 147, "Unmeasured": 24})
+
+        # 42 generic 462-754 rows must never carry inferred integer numerators (k/462)
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import fix_audit_20261218 as fa
+        for e in self.eps:
+            if e["id"] in fa.GENERIC_462_754_IDS:
+                pd = e.get("pop_denominator") or ""
+                self.assertNotIn("462-754", pd, e["id"])
+                self.assertIsNone(re.search(r"\b\d+/462\b", pd), f"Inferred k/462 in {e['id']}: {pd}")
+                self.assertIn("percentages only", pd, e["id"])
+                self.assertIn("pop_source_match_status", e, e["id"])
+
+        # Deterministic & invariant under shuffled ncorfs input
+        if os.path.isfile(fa.PANDARK_NCORFS):
+            import random
+            raw_nc = json.load(gzip.open(fa.PANDARK_NCORFS, "rt", encoding="utf-8"))
+            u_base = fa.dedup_ncorfs(raw_nc)
+            u_rev = fa.dedup_ncorfs(list(reversed(raw_nc)))
+            shuf_nc = list(raw_nc)
+            random.Random(42).shuffle(shuf_nc)
+            u_shuf = fa.dedup_ncorfs(shuf_nc)
+            for e in self.eps:
+                if e["id"] in fa.GENERIC_462_754_IDS:
+                    r0 = fa.resolve_pop_denominator_42(e, u_base)
+                    self.assertEqual(r0, fa.resolve_pop_denominator_42(e, u_rev), e["id"])
+                    self.assertEqual(r0, fa.resolve_pop_denominator_42(e, u_shuf), e["id"])
+
+        # pandark_link_kind distinguishes the 30 non-overlapping direct links
+        lk = Counter(e.get("pandark_link_kind") for e in self.eps)
+        self.assertEqual(lk.get("related_parent_transcript_or_orf"), 30)
+        self.assertEqual(lk.get("candidate_ambiguous"), 3)
+        self.assertEqual(lk.get("multi_locus_family"), 5)
+        self.assertEqual(sum(lk.values()), len(self.eps))
+
+        # JS buildSourceOrfRows / buildTargetSummaryRows / exports conserve all 4 statuses (avoid=32, unmeasured=24)
+        app_js = os.path.join(DOCS, "js", "app.js")
+        node_chk = r"""
+const fs = require('fs'), vm = require('vm');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const eps = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+function sliceFn(a, b) {
+  const s = src.indexOf(a), e = src.indexOf(b, s);
+  if (s < 0 || e < 0) throw new Error('missing ' + a);
+  return src.slice(s, e);
+}
+let bedOut = '';
+const code = `
+const DE_BUILD_DATE='2026-12-18', DE_RELEASE_ID='test', DE_MANIFEST_URL='https://example/m.json';
+const REQ_ANC_GROUPS=['AFR','AMR','EAS','EUR','SAS'];
+const EV_ORDER={};
+const dlFile = (fn, txt) => { bedOut = txt; };
+` + sliceFn('function screenLabel(', '\nconst ') + '\n'
+  + sliceFn('function stableAncKey(', '\nconst TCGA_FULL_NAMES =') + '\n'
+  + sliceFn('function buildSourceOrfRows(', '\nfunction renderTargetsTable(') + '\n'
+  + sliceFn('function buildSourceOrfExport(', '\nfunction exportEpitopesFastaList(') + `
+eps.forEach(e => { e._hlas = []; e._maxPct = -1; });
+function sumRows(rows) {
+  const o = { n: rows.length, total: 0, safe: 0, unmeasured: 0, caution: 0, avoid: 0 };
+  for (const r of rows) { o.total += r.total; o.safe += r.safe; o.unmeasured += r.unmeasured; o.caution += r.caution; o.avoid += r.avoid; }
+  return o;
+}
+function sumExp(exp, cols) {
+  const o = {};
+  for (const c of cols) {
+    const i = exp.hdr.indexOf(c);
+    if (i < 0) throw new Error('missing col ' + c);
+    o[c] = exp.rows.reduce((a, r) => a + Number(r[i]), 0);
+  }
+  return o;
+}
+exportEpitopesBed6(eps, 'test');
+const bedScores = {};
+for (const ln of bedOut.trim().split('\\n')) {
+  const sc = ln.split('\\t')[4];
+  bedScores[sc] = (bedScores[sc] || 0) + 1;
+}
+console.log(JSON.stringify({
+  orf: sumRows(buildSourceOrfRows(eps)),
+  tgt: sumRows(buildTargetSummaryRows(eps)),
+  orfExp: sumExp(buildSourceOrfExport(eps), ['total_records','no_flag_records','gtex_unmeasured_records','check_records','flagged_avoid_records']),
+  tgtExp: sumExp(buildTargetExport(eps), ['total_epitopes','no_flag_epitopes','gtex_unmeasured_epitopes','check_epitopes','flagged_avoid_epitopes']),
+  bedScores,
+}));
+`;
+const ctx = { eps, console, JSON, Number, String, Array, Object, Set, Map, Math, bedOut: '' };
+vm.runInNewContext(code, ctx);
+"""
+        ev = subprocess.run(["node", "-e", node_chk, app_js, os.path.join(DATA, "epitopes.json")], capture_output=True, text=True, check=True)
+        res = json.loads(ev.stdout)
+        self.assertEqual(res["orf"], {"n": 159, "total": 358, "safe": 147, "unmeasured": 24, "caution": 155, "avoid": 32})
+        self.assertEqual(res["tgt"], {"n": 87, "total": 358, "safe": 147, "unmeasured": 24, "caution": 155, "avoid": 32})
+        self.assertEqual(res["orfExp"], {"total_records": 358, "no_flag_records": 147, "gtex_unmeasured_records": 24, "check_records": 155, "flagged_avoid_records": 32})
+        self.assertEqual(res["tgtExp"], {"total_epitopes": 358, "no_flag_epitopes": 147, "gtex_unmeasured_epitopes": 24, "check_epitopes": 155, "flagged_avoid_epitopes": 32})
+        self.assertIn("1000", res["bedScores"])
+        self.assertIn("500", res["bedScores"])
+        self.assertIn("100", res["bedScores"])
+        self.assertEqual(res["bedScores"].get("100"), 32)
+        with open(app_js, encoding="utf-8") as fh:
+            js_txt = fh.read()
+        self.assertIn("{ Safe: 0, Unmeasured: 1, Caution: 2, Avoid: 3 }", js_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
