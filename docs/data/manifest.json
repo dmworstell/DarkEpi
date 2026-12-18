@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
-  "build_date": "2026-12-17",
-  "release_id": "2026-12-17-05a242fe",
-  "release_short_id": "05a242fe",
+  "build_date": "2026-12-18",
+  "release_id": "2026-12-18-5171f288",
+  "release_short_id": "5171f288",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -21,21 +21,21 @@
     "shared_peptide_rows": 25,
     "distinct_source_labels": 87,
     "expression_identifiers": 85,
-    "expression_both_normal_and_tumor": 75,
-    "expression_normal_only": 4,
+    "expression_both_normal_and_tumor": 77,
+    "expression_normal_only": 3,
     "expression_tumor_only": 0,
-    "expression_neither": 6,
+    "expression_neither": 5,
     "evidence_tiers": {
-      "ORF predicted": 33,
+      "ORF predicted": 32,
       "Peptide detected": 4,
       "Polysome association": 10,
       "Protein detected": 2,
-      "RNA detected": 164,
+      "RNA detected": 165,
       "Ribosome profiling": 145
     },
     "screen_status": {
-      "no_screen_flags": 241,
-      "tissue_or_mimicry_check": 85,
+      "no_screen_flags": 217,
+      "tissue_or_mimicry_check": 109,
       "flagged_avoid": 32
     },
     "population_freq_not_estimated": 134,
@@ -107,16 +107,16 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 48035,
-      "sha256": "3edce51ace4b9d7fbdf19fe50831e93d31fbb2adf8c8d977552fe2dddc65b7ae"
+      "bytes": 48159,
+      "sha256": "f8567b5f95edf29efb81d24241b709e7acff4c4003794bd204bd9d3db7c38b10"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 168550,
-      "sha256": "b286b66d83b61bf2ee16b3fbebdea6af07dc5363843991a75acd19c3c9ccf7f8"
+      "bytes": 168565,
+      "sha256": "615283837d820a66655bf6c5e7ab2a503642bc1717e7d57955f2c8d7da3d71df"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -134,16 +134,16 @@
     "epitopes.json": {
       "record_unit": "peptide-source pair",
       "count": 358,
-      "source_and_release": "DarkEpi curated catalog (2026-12-17)",
-      "bytes": 1313102,
-      "sha256": "3206b64a989d659d95e5cce76018aba4b7a2dfee46e0fc1816e3e2217ff9d562"
+      "source_and_release": "DarkEpi curated catalog (2026-12-18)",
+      "bytes": 1329613,
+      "sha256": "c73842ad033a7ed60091576634cb6cb55064893260201af0b303322870a6eceb"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
       "count": 85,
-      "source_and_release": "GTEx v8/v10 + Burn et al. 2022 + TCGA 33-cohort recount3 GENCODE v26 TPM",
-      "bytes": 22602,
-      "sha256": "b5e0a32d2d5186bd1d8ed1deb113a0eec9ab79f700dbd79d90a995acede3d177"
+      "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
+      "bytes": 28972,
+      "sha256": "eac39be3cd3e9a6e54a744de360d04cb9bd6efc4010787c4e29209d16eff2abf"
     },
     "hla_pop_freqs.json": {
       "record_unit": "HLA-I reference frequency row",
@@ -180,5 +180,32 @@
       "bytes": 23633,
       "sha256": "d265aa6e0b12f12127586f9c1c4f8e56751c428e22b8c03b0d56448c57d2b4d5"
     }
+  },
+  "v50_expression_audit_2026_12_18": {
+    "ensgs_updated_to_v50_both": 72,
+    "herv_symbol_profiles_updated": [
+      "ERVK-19 (TCGA via ENSG00000267696)",
+      "ERVFC1-1 (GTEx+TCGA via ENSG00000234722)"
+    ],
+    "burn_2022_telescope_gtex_preserved": [
+      "ERVK-7",
+      "ERVK-6",
+      "ERVK-18",
+      "ERVK-19"
+    ],
+    "anti_bleed_hold_gencode_v26_v39": [
+      "ENSG00000231806 (PCAT7: ANTI FBP1 451 bp, FBP2 364 bp)"
+    ],
+    "absent_from_gencode_v50_primary": [
+      "ENSG00000238266 (LINC00707)",
+      "ENSG00000248461 (LINC02119)"
+    ],
+    "newly_quantified_post_v26": [
+      "ENSG00000286230 (normal_only->both)",
+      "ENSG00000298500 (neither->both, ORF predicted->RNA detected)"
+    ],
+    "profiles_with_exonic_overlap_disclosure": 36,
+    "rows_elevated_safe_to_caution": 24,
+    "avoid_rows_preserved": 32
   }
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DarkEpi — Dark-Genome Epitope Finder &amp; Proteome Screener</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css?r=05a242fe" />
+  <link rel="stylesheet" href="css/style.css?r=5171f288" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -169,7 +169,7 @@
             <div class="ctx-top">
               <div>
                 <h1>Dark-Genome Epitope Catalog</h1>
-                <p class="ctx-sub">Pre-alpha research build (<span id="de-sub-rel">2026-12-17</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a>) &middot; GRCh38 / T2T-CHM13 &middot; 358 peptide&ndash;source pairs (342 distinct sequences) screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8/v10 &amp; HPRC haplotypes &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='RP11-59E19.4';epPage=1;renderFind(true)">RP11-59E19.4</button> <span class="sep-dot">&middot;</span> <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
+                <p class="ctx-sub">Pre-alpha research build (<span id="de-sub-rel">2026-12-18</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a>) &middot; GRCh38 / T2T-CHM13 &middot; 358 peptide&ndash;source pairs (342 distinct sequences) screened against 20,429 UniProtKB/Swiss-Prot proteins, GTEx v8/v10 &amp; HPRC haplotypes &middot; Try: <button type="button" class="act-link" onclick="document.getElementById('f-q').value='RP11-59E19.4';epPage=1;renderFind(true)">RP11-59E19.4</button> <span class="sep-dot">&middot;</span> <button type="button" class="act-link" onclick="document.getElementById('f-q').value='ERVV-2';epPage=1;renderFind(true)">ERVV-2</button></p>
               </div>
             </div>
 
@@ -427,7 +427,7 @@
             <thead><tr><th>Curated Table</th><th>What It Contains</th><th style="width:230px;">Download</th></tr></thead>
             <tbody>
               <tr>
-                <td><strong>No-screen-flag candidate records (241)</strong></td>
+                <td><strong>No-screen-flag candidate records (217)</strong></td>
                 <td class="note-line">d_IL &ge; 2 vs. 20,429 Swiss-Prot proteins &amp; no parent-locus tissue/lineage flag; coords, UniProt, HPRC freq &amp; EL %Rank</td>
                 <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('safe','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','csv')">CSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','bed')">BED6</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('safe','fasta')">FASTA</button></td>
               </tr>
@@ -462,7 +462,7 @@
                 <td class="export-bar"><button type="button" class="act-link" onclick="exportCurated('popvar','tsv')">TSV</button><span class="sep-dot">&middot;</span><button type="button" class="act-link" onclick="exportCurated('popvar','csv')">CSV</button></td>
               </tr>
               <tr>
-                <td><strong>Dated release manifest (2026-12-17)</strong></td>
+                <td><strong>Dated release manifest (2026-12-18)</strong></td>
                 <td class="note-line">Record units, exact counts (358 peptide&ndash;source pairs, 342 distinct sequences, 87 source labels, 85 expression IDs, 134 unestimated frequencies), evidence recount &amp; SHA-256 checksums</td>
                 <td class="export-bar"><a class="act-link" href="data/manifest.json" download>manifest.json</a></td>
               </tr>
@@ -513,8 +513,8 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   -d '{"peptides":["VFLKFSRRF","KLDWAQEYV","LSRLPSIAF"]}'</div>
           </div>
           <div style="font-size:13px;color:var(--muted);line-height:1.6;">
-            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes. Expression panels use GTEx v8/v10, Burn et al. 2022 (HML-2 Telescope), and 33-cohort TCGA recount3 (GENCODE v26 TPM). HLA-I carrier frequencies (2-field, 21 alleles) and allele frequencies are computed directly from the bundled 1000 Genomes Phase 3 HLA typing table (Abi-Rached et al., PLOS ONE 2018, DOI:10.1371/journal.pone.0206512), restricted to the 2,504 unrelated Phase 3 individuals in <code>data_sources/</code>. <code>/api/targets</code> exposes a 12-parent subset; use <code>/api/epitopes</code> for all 358 browser rows.<br/><br/>
-            <strong>Scope &amp; attribution:</strong> Curated research collection (build 2026-12-17). Not for clinical use. Six Prosit mirror panels cover five distinct sequences (three matching catalog rows, one canonical runner-up <code>LRLAEALAF</code>, one control <code>YQADIERMY</code>); a text or cosine match alone does not validate a spectrum.<br/><br/>
+            Off-target screening runs locally in your browser against 20,429 reviewed human UniProtKB/Swiss-Prot proteins with I/L equivalence and Human Protein Atlas single-cell expression across 18,929 genes. Expression panels use GENCODE v50 recount3 coverage TPM (unstranded) across 54 GTEx v8 tissues and 33 TCGA cohorts, with Burn et al. 2022 (HML-2 Telescope) for HML-2 loci and GENCODE v26/v39 fallback for retired or antisense-confounded loci. HLA-I carrier frequencies (2-field, 21 alleles) and allele frequencies are computed directly from the bundled 1000 Genomes Phase 3 HLA typing table (Abi-Rached et al., PLOS ONE 2018, DOI:10.1371/journal.pone.0206512), restricted to the 2,504 unrelated Phase 3 individuals in <code>data_sources/</code>. <code>/api/targets</code> exposes a 12-parent subset; use <code>/api/epitopes</code> for all 358 browser rows.<br/><br/>
+            <strong>Scope &amp; attribution:</strong> Curated research collection (build 2026-12-18). Not for clinical use. Six Prosit mirror panels cover five distinct sequences (three matching catalog rows, one canonical runner-up <code>LRLAEALAF</code>, one control <code>YQADIERMY</code>); a text or cosine match alone does not validate a spectrum.<br/><br/>
             Worstell D., Coffin Lab (Tufts University), 2026. Open source at <a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">github.com/dmworstell/DarkEpi</a>.
           </div>
         </div>
@@ -542,10 +542,10 @@ curl -X POST http://127.0.0.1:8020/api/screen \
   </aside>
 
   <footer class="site-footer">
-    <span>DarkEpi &middot; <span id="de-footer-rel">2026-12-17</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
+    <span>DarkEpi &middot; <span id="de-footer-rel">2026-12-18</span> &middot; <a href="data/manifest.json" target="_blank" rel="noopener">manifest.json</a> &middot; Coffin Lab, Tufts University &middot; MIT / CC-BY 4.0</span>
     <span><a href="https://github.com/dmworstell/DarkEpi" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://dmworstell.github.io/PanDarkDB/" target="_blank" rel="noopener">PanDarkDB</a></span>
   </footer>
 
-  <script src="js/app.js?r=05a242fe"></script>
+  <script src="js/app.js?r=5171f288"></script>
 </body>
 </html>

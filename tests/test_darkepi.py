@@ -95,11 +95,11 @@ class TestDarkEpi(unittest.TestCase):
         self.assertEqual(
             tiers,
             {
-                "ORF predicted": 33,
+                "ORF predicted": 32,
                 "Peptide detected": 4,
                 "Polysome association": 10,
                 "Protein detected": 2,
-                "RNA detected": 164,
+                "RNA detected": 165,
                 "Ribosome profiling": 145,
             },
         )
@@ -107,9 +107,9 @@ class TestDarkEpi(unittest.TestCase):
         for e in self.eps:
             for field in ("ev_peptide", "ev_protein", "ev_orf", "ev_rna"):
                 self.assertNotIn("Not directly detected", e.get(field) or "")
-        # 31 records with neither GTEx nor TCGA must NOT be labeled "RNA detected"
+        # 30 records with neither GTEx nor TCGA must NOT be labeled "RNA detected"
         neither_rows = [e for e in self.eps if e["expr_status"] == "neither"]
-        self.assertEqual(len(neither_rows), 31)
+        self.assertEqual(len(neither_rows), 30)
         for e in neither_rows:
             self.assertNotEqual(e["evidence"], "RNA detected", e["id"])
             self.assertNotIn("RNA detected", e["ev_rna"], e["id"])
@@ -137,7 +137,7 @@ class TestDarkEpi(unittest.TestCase):
         norm_only = sum(1 for v in profs.values() if v.get("gtex") and not v.get("tcga"))
         tum_only = sum(1 for v in profs.values() if not v.get("gtex") and v.get("tcga"))
         neither = sum(1 for v in profs.values() if not v.get("gtex") and not v.get("tcga"))
-        self.assertEqual((both, norm_only, tum_only, neither), (75, 4, 0, 6))
+        self.assertEqual((both, norm_only, tum_only, neither), (77, 3, 0, 5))
         ervh3 = next(e for e in self.eps if e["gene"] == "ERVH-3")
         self.assertEqual(ervh3["expr_relation"]["kind"], "same_locus_alias")
         ervmer = next(e for e in self.eps if e["gene"] == "ERVMER61-1")
@@ -164,7 +164,7 @@ class TestDarkEpi(unittest.TestCase):
             self.assertEqual(sha256_file(fp), info["sha256"], fp)
 
     def test_manifest_sha256_and_counts(self):
-        self.assertEqual(self.manifest["build_date"], "2026-12-17")
+        self.assertEqual(self.manifest["build_date"], "2026-12-18")
         self.assertEqual(len(self.targets), 12)
         self.assertEqual(self.manifest["counts"]["local_api_targets_subset"], 12)
         for fname, info in self.manifest["files"].items():
@@ -191,8 +191,8 @@ class TestDarkEpi(unittest.TestCase):
         self.assertNotIn("safety-audited", readme_txt.lower())
         self.assertNotIn("Safety Screener", html_txt)
         self.assertNotIn("version: 1.0.0", cff_txt)
-        self.assertIn('version: "2026-12-17"', cff_txt)
-        self.assertIn("date-released: 2026-12-17", cff_txt)
+        self.assertIn('version: "2026-12-18"', cff_txt)
+        self.assertIn("date-released: 2026-12-18", cff_txt)
         # Consistent record-unit counts (358 records; 358 peptide-source pairs / 342 distinct sequences)
         self.assertNotIn("358 epitopes", html_txt)
         self.assertNotIn("358 curated epitopes", html_txt)
@@ -348,7 +348,7 @@ class TestDarkEpi(unittest.TestCase):
 
         rid = self.manifest["release_id"]
         sid = self.manifest["release_short_id"]
-        self.assertEqual(rid, f"2026-12-17-{sid}")
+        self.assertEqual(rid, f"2026-12-18-{sid}")
         with open(os.path.join(DOCS, "js", "app.js"), encoding="utf-8") as fh:
             js_txt = fh.read()
         with open(os.path.join(DOCS, "index.html"), encoding="utf-8") as fh:

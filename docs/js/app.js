@@ -3,8 +3,8 @@ const APP = {
   epitopes: [], epitopesById: {}, epitopesByPepList: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null, expr: null,
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
-const DE_BUILD_DATE = '2026-12-17';
-const DE_RELEASE_ID = '2026-12-17-05a242fe';
+const DE_BUILD_DATE = '2026-12-18';
+const DE_RELEASE_ID = '2026-12-18-5171f288';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -801,7 +801,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=05a242fe');
+  APP.worker = new Worker('js/sprot_worker.js?r=5171f288');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -825,12 +825,12 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?r=05a242fe').then(r => r.json()),
-    fetch('data/targets.json?r=05a242fe').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=05a242fe').then(r => r.json()),
-    fetch('data/ccle_models.json?r=05a242fe').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=05a242fe').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=05a242fe').catch(() => null),
+    fetch('data/epitopes.json?r=5171f288').then(r => r.json()),
+    fetch('data/targets.json?r=5171f288').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=5171f288').then(r => r.json()),
+    fetch('data/ccle_models.json?r=5171f288').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=5171f288').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=5171f288').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2037,7 +2037,7 @@ function renderExpressionChartsInto(e) {
 
     const top3 = [...items].sort((a, b) => b.pct1 - a.pct1).filter(x => x.pct1 > 0).slice(0, 4);
     const nGe10 = items.filter(x => x.pct1 >= 10).length;
-    const tcgaTitle = prof.tcga_src || `TCGA Pan-Cancer (${items.length} cohorts · recount3 exact TPM)`;
+    const tcgaTitle = prof.tcga_src || `TCGA Pan-Cancer (${items.length} cohorts · recount3 coverage TPM, unstranded)`;
     parts.push(`<div class="expr-chart-box">
       <div class="expr-chart-head">
         <strong>${esc(tcgaTitle)}</strong>
