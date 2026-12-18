@@ -1,0 +1,783 @@
+{
+  "AETSPADSL__LINC02099": {
+    "anc": {
+      "AFR": 99.3,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000523123",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 1,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 461,
+    "pct_global": 99.78,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000522158.1_1_8:29605922-29607159:+",
+    "source_tx": "ENST00000522158",
+    "sp_sum_check": 461,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "EATGSGLEW__RP4-718J7.4": {
+    "anc": {
+      "AFR": 5.0,
+      "AMR": 8.0,
+      "EAS": 7.8,
+      "EUR": 20.0,
+      "SAS": 4.2
+    },
+    "curated_tx": "ENST00000424850",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 37,
+    "pct_global": 8.01,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-718J7.4|120aa",
+    "source_tx": "ENST00000424850",
+    "sp_sum_check": 37,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "FIKKKSVLL__LINC00973": {
+    "anc": {
+      "AFR": 3.6,
+      "AMR": 6.8,
+      "EAS": 6.9,
+      "EUR": 5.0,
+      "SAS": 1.4
+    },
+    "curated_tx": "ENST00000473756",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 22,
+    "pct_global": 4.76,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|LINC00973|137aa",
+    "source_tx": "ENST00000474798",
+    "sp_sum_check": 22,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "FLEEEVWVM__LINC00973": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000473756",
+    "denom": 462,
+    "identical_gencode_orf_ids": [
+      "c3norep120"
+    ],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb_with_gc_alias",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000473756.1_1_3:98699917-98700148:+",
+    "source_tx": "ENST00000473756",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "FLLPIKPVL__LINC00520": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_orf": "48 aa MS-verified ORF",
+    "denom": 462,
+    "match_status": "verified_primary_gc_label_length_diff",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_aa": 85,
+    "source_file": "all_7264_gencode_riboseq_hprc_v2.tsv",
+    "source_id": "c14norep56",
+    "track": "Aim (b) GENCODE Ribo-seq"
+  },
+  "FLSSSLMSL__RP4-718J7.4": {
+    "anc": {
+      "AFR": 5.0,
+      "AMR": 8.0,
+      "EAS": 7.8,
+      "EUR": 20.0,
+      "SAS": 4.2
+    },
+    "curated_tx": "ENST00000424850",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 37,
+    "pct_global": 8.01,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-718J7.4|120aa",
+    "source_tx": "ENST00000424850",
+    "sp_sum_check": 37,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "FSFHRVVRK__LINC01531": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000441942",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000601669.6_1_19:35900308-35910156:+",
+    "source_tx": "ENST00000601669",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "GLFTLTRVK__RP11-297P16.4": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000841147",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000509399.1_1_4:104480125-104480251:-",
+    "source_tx": "ENST00000509399",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "HLFSLQHSI__XXbac-BPG254F23.7": {
+    "anc": {
+      "AFR": 18.6,
+      "AMR": 40.9,
+      "EAS": 65.7,
+      "EUR": 45.0,
+      "SAS": 61.1
+    },
+    "curated_tx": "ENST00000448198",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 200,
+    "pct_global": 43.29,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|XXbac-BPG254F23.7|74aa",
+    "source_tx": "ENST00000448198",
+    "sp_sum_check": 200,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "HPLRLPLLL__RP4-566L20.1": {
+    "anc": {
+      "AFR": 2.1,
+      "AMR": 0.0,
+      "EAS": 2.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000623197",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 5,
+    "pct_global": 1.08,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-566L20.1|78aa",
+    "source_tx": "ENST00000623197",
+    "sp_sum_check": 5,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "HPTQPSQAL__RP4-566L20.1": {
+    "anc": {
+      "AFR": 74.3,
+      "AMR": 35.2,
+      "EAS": 36.3,
+      "EUR": 15.0,
+      "SAS": 15.3
+    },
+    "curated_tx": "ENST00000623197",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 192,
+    "pct_global": 41.56,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-566L20.1|102aa",
+    "source_tx": "ENST00000623197",
+    "sp_sum_check": 192,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "HTKPLITRY__RP11-59E19.4": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000562158",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000562158.1_1_3:108895753-108896005:-",
+    "source_tx": "ENST00000562158",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "HYYYFFFFF__RP11-571O6.2": {
+    "anc": {
+      "AFR": 20.0,
+      "AMR": 12.5,
+      "EAS": 12.7,
+      "EUR": 23.3,
+      "SAS": 26.4
+    },
+    "curated_tx": "ENST00000624623",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 85,
+    "pct_global": 18.4,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-571O6.2|43aa",
+    "source_tx": "ENST00000624623",
+    "sp_sum_check": 85,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "ILHGQSFRK__RP1-155D22.2": {
+    "anc": {
+      "AFR": 39.3,
+      "AMR": 1.1,
+      "EAS": 0.0,
+      "EUR": 5.0,
+      "SAS": 2.8
+    },
+    "curated_tx": "ENST00000564697",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 61,
+    "pct_global": 13.2,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP1-155D22.2|106aa",
+    "source_tx": "ENST00000564697",
+    "sp_sum_check": 61,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "IYIYIYIYI__CTC-546K23.2": {
+    "anc": {
+      "AFR": 5.7,
+      "AMR": 0.0,
+      "EAS": 0.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000623862",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 8,
+    "pct_global": 1.73,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|CTC-546K23.2|45aa",
+    "source_tx": "ENST00000623862",
+    "sp_sum_check": 8,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "IYIYMYAKI__CTC-546K23.2": {
+    "anc": {
+      "AFR": 3.6,
+      "AMR": 0.0,
+      "EAS": 0.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000623862",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 5,
+    "pct_global": 1.08,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|CTC-546K23.2|40aa",
+    "source_tx": "ENST00000623862",
+    "sp_sum_check": 5,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "KAKRHITHL__RP11-354G16.1": {
+    "anc": {
+      "AFR": 17.1,
+      "AMR": 1.1,
+      "EAS": 0.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000624230",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 25,
+    "pct_global": 5.41,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-354G16.1|74aa",
+    "source_tx": "ENST00000624230",
+    "sp_sum_check": 25,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "KLDWAQEYV__LINC00520": {
+    "match_status": "unresolved_peptide_absent_from_primary_tables",
+    "note": "Peptide not present in all_7264_gencode_riboseq_hprc_v2.tsv, verified_pancancer_nuorfdb_hprc_v2.tsv, or final_verified_aim_a1_hprc_orfs.tsv; exact panel and integer count unresolved."
+  },
+  "KPDTAQKTY__RP4-718J7.4": {
+    "anc": {
+      "AFR": 5.0,
+      "AMR": 8.0,
+      "EAS": 7.8,
+      "EUR": 20.0,
+      "SAS": 4.2
+    },
+    "curated_tx": "ENST00000424850",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 37,
+    "pct_global": 8.01,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-718J7.4|120aa",
+    "source_tx": "ENST00000424850",
+    "sp_sum_check": 37,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "KYCNVYQLL__AC011525.2": {
+    "anc": {
+      "AFR": 12.1,
+      "AMR": 0.0,
+      "EAS": 1.0,
+      "EUR": 5.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000562167",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 21,
+    "pct_global": 4.55,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|AC011525.2|50aa",
+    "source_tx": "ENST00000562167",
+    "sp_sum_check": 21,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "LEQGPAHGL__RP11-59E19.4": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000562158",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000562158.1_1_3:108895753-108896005:-",
+    "source_tx": "ENST00000562158",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "LGDQSPVLL__RP11-297P16.4": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000841147",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000509399.1_1_4:104480125-104480251:-",
+    "source_tx": "ENST00000509399",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "LLPERGKSL__RP11-472G21.2": {
+    "anc": {
+      "AFR": 12.9,
+      "AMR": 0.0,
+      "EAS": 0.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000747451",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 18,
+    "pct_global": 3.9,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-472G21.2|42aa",
+    "source_tx": "ENST00000747451",
+    "sp_sum_check": 18,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "LPSWAQLRL__LINC00588": {
+    "anc": {
+      "AFR": 14.3,
+      "AMR": 14.8,
+      "EAS": 13.7,
+      "EUR": 20.0,
+      "SAS": 6.9
+    },
+    "curated_tx": "ENST00000521663",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 64,
+    "pct_global": 13.85,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|LINC00588|46aa",
+    "source_tx": "ENST00000521663",
+    "sp_sum_check": 64,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "LSRLPSIAF__LINC00520": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_orf": "48 aa MS-verified ORF",
+    "denom": 462,
+    "match_status": "verified_primary_gc_label_length_diff",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_aa": 85,
+    "source_file": "all_7264_gencode_riboseq_hprc_v2.tsv",
+    "source_id": "c14norep56",
+    "track": "Aim (b) GENCODE Ribo-seq"
+  },
+  "MLYLKRHVL__RP11-863P13.1": {
+    "anc": {
+      "AFR": 3.6,
+      "AMR": 8.0,
+      "EAS": 13.7,
+      "EUR": 8.3,
+      "SAS": 20.8
+    },
+    "curated_tx": "ENST00000563521",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 46,
+    "pct_global": 9.96,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-863P13.1|53aa",
+    "source_tx": "ENST00000563521",
+    "sp_sum_check": 46,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "NSGDWPGSY__LINC00588": {
+    "anc": {
+      "AFR": 14.3,
+      "AMR": 14.8,
+      "EAS": 13.7,
+      "EUR": 20.0,
+      "SAS": 6.9
+    },
+    "curated_tx": "ENST00000521663",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 64,
+    "pct_global": 13.85,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|LINC00588|177aa",
+    "source_tx": "ENST00000521663",
+    "sp_sum_check": 64,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "RRTPLSVTF__RP4-566L20.1": {
+    "anc": {
+      "AFR": 74.3,
+      "AMR": 35.2,
+      "EAS": 36.3,
+      "EUR": 15.0,
+      "SAS": 15.3
+    },
+    "curated_tx": "ENST00000623197",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 192,
+    "pct_global": 41.56,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-566L20.1|102aa",
+    "source_tx": "ENST00000623197",
+    "sp_sum_check": 192,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "RVHRGRETK__RP11-67L14.1": {
+    "anc": {
+      "AFR": 37.1,
+      "AMR": 35.2,
+      "EAS": 46.1,
+      "EUR": 68.3,
+      "SAS": 34.7
+    },
+    "curated_tx": "ENST00000623243",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 196,
+    "pct_global": 42.42,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-67L14.1|60aa",
+    "source_tx": "ENST00000623243",
+    "sp_sum_check": 196,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SAQRIKSRY__AC005256.1": {
+    "anc": {
+      "AFR": 97.1,
+      "AMR": 100.0,
+      "EAS": 99.0,
+      "EUR": 98.3,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000844822",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 6,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 456,
+    "pct_global": 98.7,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000592934.1_1_19:1748219-1748741:+",
+    "source_tx": "ENST00000592934",
+    "sp_sum_check": 456,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "SFYEIVQPF__LINC01077": {
+    "anc": {
+      "AFR": 11.4,
+      "AMR": 2.3,
+      "EAS": 0.0,
+      "EUR": 3.3,
+      "SAS": 2.8
+    },
+    "curated_tx": "ENST00000796623",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 22,
+    "pct_global": 4.76,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|LINC01077|41aa",
+    "source_tx": "ENST00000796623",
+    "sp_sum_check": 22,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SLFAGLFTL__RP11-297P16.4": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000841147",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000509399.1_1_4:104480125-104480251:-",
+    "source_tx": "ENST00000509399",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "SLMSELCHV__RP11-67L14.1": {
+    "anc": {
+      "AFR": 5.0,
+      "AMR": 0.0,
+      "EAS": 0.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000623243",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 7,
+    "pct_global": 1.52,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-67L14.1|62aa",
+    "source_tx": "ENST00000623243",
+    "sp_sum_check": 7,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SLPFRLLSL__RP4-718J7.4": {
+    "anc": {
+      "AFR": 65.7,
+      "AMR": 46.6,
+      "EAS": 42.2,
+      "EUR": 58.3,
+      "SAS": 61.1
+    },
+    "curated_tx": "ENST00000424850",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 255,
+    "pct_global": 55.19,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-718J7.4|50aa",
+    "source_tx": "ENST00000424850",
+    "sp_sum_check": 255,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SPPPSPSGL__AC005256.1": {
+    "candidate_a1_denom": 462,
+    "candidate_a1_id": "A1|AC005256.1|91aa",
+    "candidate_a1_n_intact": 106,
+    "match_status": "orf_assignment_conflict_review",
+    "note": "Peptide SPPPSPSGL is NOT present in nuORFdb 117 aa ENST00000592934.1_1_19:1748219-1748741:+ (456/462 = 98.7%). It IS present in Aim (a1) 91 aa non-ref ORF (106/462 = 22.94%, AFR 12.1%, AMR 38.6%, EAS 29.4%, EUR 20.0%, SAS 18.1%). Displayed 98.7% retained pending ORF reassignment review.",
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv"
+  },
+  "SPRLEYSGM__RP11-571O6.2": {
+    "anc": {
+      "AFR": 9.3,
+      "AMR": 1.1,
+      "EAS": 0.0,
+      "EUR": 3.3,
+      "SAS": 2.8
+    },
+    "curated_tx": "ENST00000624623",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 18,
+    "pct_global": 3.9,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-571O6.2|122aa",
+    "source_tx": "ENST00000624623",
+    "sp_sum_check": 18,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SPSLSGGPL__AC074389.5": {
+    "anc": {
+      "AFR": 5.0,
+      "AMR": 1.1,
+      "EAS": 0.0,
+      "EUR": 0.0,
+      "SAS": 0.0
+    },
+    "curated_tx": "ENST00000811921",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 8,
+    "pct_global": 1.73,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|AC074389.5|96aa",
+    "source_tx": "ENST00000811921",
+    "sp_sum_check": 8,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SRDTHVQEW__RP4-718J7.4": {
+    "anc": {
+      "AFR": 5.0,
+      "AMR": 8.0,
+      "EAS": 7.8,
+      "EUR": 20.0,
+      "SAS": 4.2
+    },
+    "curated_tx": "ENST00000424850",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 37,
+    "pct_global": 8.01,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP4-718J7.4|120aa",
+    "source_tx": "ENST00000424850",
+    "sp_sum_check": 37,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "SWADNRHLW__RP11-309M7.1": {
+    "anc": {
+      "AFR": 19.3,
+      "AMR": 53.4,
+      "EAS": 13.7,
+      "EUR": 55.0,
+      "SAS": 45.8
+    },
+    "curated_tx": "ENST00000569111",
+    "denom": 462,
+    "match_status": "verified_primary_a1",
+    "n_intact": 154,
+    "pct_global": 33.33,
+    "source_file": "final_verified_aim_a1_hprc_orfs.tsv",
+    "source_id": "A1|RP11-309M7.1|44aa",
+    "source_tx": "ENST00000569111",
+    "sp_sum_check": 154,
+    "track": "Aim (a) HPRC Non-Ref ORF"
+  },
+  "TAFSFHRVV__LINC01531": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000441942",
+    "denom": 462,
+    "identical_gencode_orf_ids": [],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000601669.6_1_19:35900308-35910156:+",
+    "source_tx": "ENST00000601669",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  },
+  "VFLKFSRRF__LINC00520": {
+    "match_status": "unresolved_peptide_absent_from_primary_tables",
+    "note": "Peptide not present in all_7264_gencode_riboseq_hprc_v2.tsv, verified_pancancer_nuorfdb_hprc_v2.tsv, or final_verified_aim_a1_hprc_orfs.tsv; exact panel and integer count unresolved."
+  },
+  "VWVMKPQRF__LINC00973": {
+    "anc": {
+      "AFR": 100.0,
+      "AMR": 100.0,
+      "EAS": 100.0,
+      "EUR": 100.0,
+      "SAS": 100.0
+    },
+    "curated_tx": "ENST00000473756",
+    "denom": 462,
+    "identical_gencode_orf_ids": [
+      "c3norep120"
+    ],
+    "lof_sum": 0,
+    "match_status": "verified_primary_nuorfdb_with_gc_alias",
+    "n_intact": 462,
+    "pct_global": 100.0,
+    "source_file": "verified_pancancer_nuorfdb_hprc_v2.tsv",
+    "source_id": "ENST00000473756.1_1_3:98699917-98700148:+",
+    "source_tx": "ENST00000473756",
+    "sp_sum_check": 462,
+    "track": "Aim (b) nuORFdb Ribo-seq"
+  }
+}

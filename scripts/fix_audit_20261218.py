@@ -24,21 +24,19 @@ Apply DarkEpi independent-audit fixes (2026-12-18):
    wherever live somatic GTEx peak >= 1.0 TPM, and replace embedded historical
    percentages in `trigger_detail` when synced to `cancer_summary`.
 4. Replace the generic `462-754 depending on panel` string on all 42 affected
-   `pop_denominator` rows deterministically (invariant to `ncorfs` ordering):
-   - Deduplicate PanDarkDB `ncorfs.json.gz` by `id` (merging sorted tracks).
-   - Never back-calculate an observed integer numerator (`round(pct*462/100)`).
-     State explicitly that only percentages are stored in the source table.
-   - Cite a single source ID only on an exact unique match of symbol, global %,
-     all 5 superpopulation percentages, exact peptide substring, and ORF aa
-     length (noting explicitly when the transcript isoform ID differs).
-   - Mark ambiguous multi-ID matches, ancestry-percentage mismatches, and
-     unmatched rows explicitly with `pop_source_match_status` and sorted
-     `pop_source_candidate_ids`.
+   `pop_denominator` rows deterministically using the primary HPRC v2.0 count
+   lookup (`scripts/primary_hprc_v2_counts_20261218.json`, extracted directly
+   from `final_verified_aim_a1_hprc_orfs.tsv`, `verified_pancancer_nuorfdb_hprc_v2.tsv`,
+   and `all_7264_gencode_riboseq_hprc_v2.tsv`; never back-calculated from
+   rounded percentages). Also fix the 7 stale `hprc_anc` vectors where the
+   legacy row disagreed with the verified primary superpopulation counts
+   (`RP4-718J7.4` 4 rows, `RP4-566L20.1` 2 rows, `SAQRIKSRY__AC005256.1` 1 row),
+   preserving prior values in `hprc_anc_legacy`.
 5. Classify `pandark_link_kind` on every record by checking actual GRCh38
-   interval overlap against PanDarkDB `ncorfs.json.gz`, `lncrnas.json.gz`,
-   `hml2_322.json`, and `loci.json.gz` (`exact_overlap` vs
-   `related_parent_transcript_or_orf` vs `candidate_ambiguous` /
-   `multi_locus_family` / `none`).
+   interval overlap against PanDarkDB `ncorfs.json.gz`, `lncrna_te_exons.json.gz`,
+   `pseudogenes_te.json.gz`, `noncoding_1992.json.gz`, `hml2_322.json`, and
+   `te_loci.json.gz` (`exact_overlap` vs `related_parent_transcript_or_orf` vs
+   `candidate_ambiguous` / `multi_locus_family` / `none`).
 6. Rebuild manifest.json counts, SHA-256 checksums, and deterministic
    release_id.
 """
@@ -333,6 +331,77 @@ def build_tcga_summary(tcga_dict):
     return text, labels
 
 
+PRIMARY_COUNTS_PATH = os.path.join(os.path.dirname(__file__), "primary_hprc_v2_counts_20261218.json")
+
+
+def fmt_pop_note_from_anc(pct, anc):
+    if pct is None:
+        return "Not estimated"
+    vals = [anc[p] for p in SUPERPOPS if p in anc and anc[p] is not None]
+    if vals and all(abs(v - 100.0) < 0.05 for v in vals) and abs(pct - 100.0) < 0.05:
+        return "All ancestries (100%)"
+    if vals:
+        lo_p = min(SUPERPOPS, key=lambda p: anc[p])
+        hi_p = max(SUPERPOPS, key=lambda p: anc[p])
+        if anc[hi_p] - anc[lo_p] < 1.0:
+            return f"All ancestries ({pct:.1f}%; min {lo_p} {anc[lo_p]:.1f}%)"
+        return f"{pct:.1f}% overall ({hi_p} {anc[hi_p]:.1f}%, {lo_p} {anc[lo_p]:.1f}%)"
+    return f"{pct:.1f}% overall"
+
+
+def resolve_pop_from_primary(e, primary_map, uniq_ncorfs):
+    """Return (pop_denominator, status, candidate_ids, updated_anc_or_None)."""
+    rec = primary_map.get(e.get("id"))
+    if not rec:
+        pd_txt, st, cands = resolve_pop_denominator_42(e, uniq_ncorfs)
+        return pd_txt, st, cands, None
+    st = rec["match_status"]
+    if st in ("verified_primary_a1", "verified_primary_nuorfdb", "verified_primary_nuorfdb_with_gc_alias"):
+        n, d = rec["n_intact"], rec["denom"]
+        sid = rec["source_id"]
+        src_fn = rec["source_file"]
+        track = rec["track"]
+        tx_note = ""
+        if rec.get("curated_tx") and rec.get("source_tx") and rec["curated_tx"] != rec["source_tx"]:
+            tx_note = f"; isoform {rec['source_tx']} vs curated {rec['curated_tx']}"
+        alias_note = ""
+        if rec.get("identical_gencode_orf_ids"):
+            alias_note = f"; identical 77 aa sequence to GENCODE Ribo-seq {', '.join(rec['identical_gencode_orf_ids'])}"
+        cnt_str = f"{n}/{d}" if n is not None else f"n={d}; percentage only"
+        cands = [sid] + list(rec.get("identical_gencode_orf_ids") or [])
+        return (
+            f"HPRC v2.0 phased haplotypes ({cnt_str} intact; 231 diploid assemblies; "
+            f"{track} {sid}{alias_note}{tx_note}; source {src_fn})",
+            st,
+            sorted(set(cands)),
+            rec.get("anc"),
+        )
+    if st == "verified_primary_gc_label_length_diff":
+        n, d = rec["n_intact"], rec["denom"]
+        sid = rec["source_id"]
+        return (
+            f"HPRC v2.0 phased haplotypes ({n}/{d} intact; 231 diploid assemblies; "
+            f"exact peptide match to GENCODE Ribo-seq {sid} ({rec['source_aa']} aa); "
+            f"note curated label '{rec['curated_orf']}' is shorter than source_aa_pos; review; source {rec['source_file']})",
+            st,
+            [sid],
+            rec.get("anc"),
+        )
+    if st == "orf_assignment_conflict_review":
+        return (
+            f"Source panel review required (percentages only for displayed 98.7%; {rec['note']})",
+            st,
+            [rec["candidate_a1_id"]],
+            None,
+        )
+    return (
+        f"Source panel unverified (percentages only; {rec.get('note', 'exact panel unresolved')})",
+        st,
+        [],
+        None,
+    )
+
+
 def main():
     ep_path = os.path.join(DATA, "epitopes.json")
     eps = json.load(open(ep_path, "r", encoding="utf-8"))
@@ -343,12 +412,14 @@ def main():
     ncorfs = json.load(gzip.open(PANDARK_NCORFS, "rt", encoding="utf-8")) if os.path.isfile(PANDARK_NCORFS) else []
     uniq_ncorfs = dedup_ncorfs(ncorfs)
     pandark_spans = load_pandark_spans(uniq_ncorfs)
+    primary_map = json.load(open(PRIMARY_COUNTS_PATH, "r", encoding="utf-8")) if os.path.isfile(PRIMARY_COUNTS_PATH) else {}
 
     n_elev_025 = 0
     n_unmeas = 0
     n_cs_synced = 0
     n_quiet_fixed = 0
     n_denom_fixed = 0
+    n_anc_fixed = 0
     denom_status_counts = Counter()
     link_kind_counts = Counter()
 
@@ -487,12 +558,18 @@ def main():
                 td,
             )
 
-        # 4. Deterministic, order-independent replacement on the 42 generic 462-754 rows
+        # 4. Deterministic replacement on the 42 generic 462-754 rows using verified primary HPRC v2 tables
         if e.get("hprc_pct") is not None and (e.get("id") in GENERIC_462_754_IDS or "462-754" in (e.get("pop_denominator") or "")):
-            pd_txt, pd_status, pd_cands = resolve_pop_denominator_42(e, uniq_ncorfs)
+            pd_txt, pd_status, pd_cands, new_anc = resolve_pop_from_primary(e, primary_map, uniq_ncorfs)
             e["pop_denominator"] = pd_txt
             e["pop_source_match_status"] = pd_status
             e["pop_source_candidate_ids"] = pd_cands
+            if new_anc and e.get("hprc_anc") != new_anc:
+                if "hprc_anc_legacy" not in e and e.get("hprc_anc"):
+                    e["hprc_anc_legacy"] = e["hprc_anc"]
+                e["hprc_anc"] = new_anc
+                e["pop_note"] = fmt_pop_note_from_anc(float(e["hprc_pct"]), new_anc)
+                n_anc_fixed += 1
             denom_status_counts[pd_status] += 1
             n_denom_fixed += 1
 
@@ -554,6 +631,7 @@ def main():
         "rows_cancer_summary_synced_to_live_tcga": n_cs_synced or prev_rec.get("rows_cancer_summary_synced_to_live_tcga", 311),
         "rows_quiet_silent_prose_updated": n_quiet_fixed or prev_rec.get("rows_quiet_silent_prose_updated", 32),
         "rows_pop_denominator_462_754_processed": n_denom_fixed,
+        "rows_hprc_anc_synced_to_primary_tsv": n_anc_fixed or prev_rec.get("rows_hprc_anc_synced_to_primary_tsv", 7),
         "pop_denominator_462_754_status": dict(sorted(denom_status_counts.items())),
         "pandark_link_kind_counts": dict(sorted(link_kind_counts.items())),
     }
@@ -594,7 +672,7 @@ def main():
     print(f"DarkEpi audit fix complete (release_id={release_id}):")
     print(f"  safety: {dict(sorted(saf_counts.items()))}")
     print(f"  gtex_screen_status: {dict(sorted(gtex_st_counts.items()))}")
-    print(f"  elev_0.25={n_elev_025}, unmeas={n_unmeas}, cs_synced={n_cs_synced}, quiet_fixed={n_quiet_fixed}, denom_fixed={n_denom_fixed}")
+    print(f"  elev_0.25={n_elev_025}, unmeas={n_unmeas}, cs_synced={n_cs_synced}, quiet_fixed={n_quiet_fixed}, denom_fixed={n_denom_fixed}, anc_fixed={n_anc_fixed}")
     print(f"  pop_source_match_status: {dict(sorted(denom_status_counts.items()))}")
     print(f"  pandark_link_kind: {dict(sorted(link_kind_counts.items()))}")
 

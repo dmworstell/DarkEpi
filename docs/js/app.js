@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-71b72273';
+const DE_RELEASE_ID = '2026-12-18-f639aca4';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -371,7 +371,7 @@ function parseCancerPcts(cancerSummary) {
   const re = /([^,;]+?)\s*\((\d+(?:\.\d+)?)%\)/g;
   let m;
   while ((m = re.exec(cancerSummary)) !== null) {
-    const pct = Math.round(Number(m[2]));
+    const pct = Number(Number(m[2]).toFixed(1));
     const nm = shortCancerName(m[1]);
     if (nm) out.push({ name: nm, pct });
   }
@@ -803,7 +803,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=71b72273');
+  APP.worker = new Worker('js/sprot_worker.js?r=f639aca4');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -827,12 +827,12 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?r=71b72273').then(r => r.json()),
-    fetch('data/targets.json?r=71b72273').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=71b72273').then(r => r.json()),
-    fetch('data/ccle_models.json?r=71b72273').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=71b72273').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=71b72273').catch(() => null),
+    fetch('data/epitopes.json?r=f639aca4').then(r => r.json()),
+    fetch('data/targets.json?r=f639aca4').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=f639aca4').then(r => r.json()),
+    fetch('data/ccle_models.json?r=f639aca4').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=f639aca4').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=f639aca4').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};

@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-71b72273",
-  "release_short_id": "71b72273",
+  "release_id": "2026-12-18-f639aca4",
+  "release_short_id": "f639aca4",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -115,15 +115,15 @@
   "assets": {
     "index.html": {
       "bytes": 48525,
-      "sha256": "780607e73e6d7f40cc94c868f51fa99bdec93a7cc0ab62ed18ae3ae7d3cffdc9"
+      "sha256": "077c8272f3e02a3881b024de08934d712346c3524954f2cb16d331a95c1fd981"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 172221,
-      "sha256": "a5167605f2369ca34f1cef79705503f77e9622e1f53c8b6061a49afc2774e851"
+      "bytes": 172228,
+      "sha256": "bd3f81e7c077ceffbe922de3fb1b6b55dc0c4480fa1afb4f491da15237a0a4ab"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -142,8 +142,8 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1503757,
-      "sha256": "23ba451b41589a9cf5b8345d4bcf22c650c539d34deb7b13c0f253fe33767887"
+      "bytes": 1503973,
+      "sha256": "1ac2471c350a7709522827252b8389f9924ae20eeb77583239658018d4b480c3"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
@@ -232,13 +232,14 @@
     "rows_cancer_summary_synced_to_live_tcga": 311,
     "rows_quiet_silent_prose_updated": 32,
     "rows_pop_denominator_462_754_processed": 42,
+    "rows_hprc_anc_synced_to_primary_tsv": 7,
     "pop_denominator_462_754_status": {
-      "ambiguous_multi": 2,
-      "ancestry_mismatch": 7,
-      "ancestry_or_seq_mismatch": 1,
-      "unique_exact": 21,
-      "unique_exact_isoform_diff": 7,
-      "unmatched_length_or_seq": 4
+      "orf_assignment_conflict_review": 1,
+      "unresolved_peptide_absent_from_primary_tables": 2,
+      "verified_primary_a1": 26,
+      "verified_primary_gc_label_length_diff": 2,
+      "verified_primary_nuorfdb": 9,
+      "verified_primary_nuorfdb_with_gc_alias": 2
     },
     "pandark_link_kind_counts": {
       "candidate_ambiguous": 3,

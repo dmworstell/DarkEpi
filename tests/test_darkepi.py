@@ -514,17 +514,30 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
         saf = dict(sorted(Counter(e["safety"] for e in self.eps).items()))
         self.assertEqual(saf, {"Avoid": 32, "Caution": 155, "Safe": 147, "Unmeasured": 24})
 
-        # 42 generic 462-754 rows must never carry inferred integer numerators (k/462)
+        # 42 generic 462-754 rows: verified primary counts or explicit unresolved/percentages-only (never 462-754)
         import sys
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import fix_audit_20261218 as fa
         for e in self.eps:
             if e["id"] in fa.GENERIC_462_754_IDS:
                 pd = e.get("pop_denominator") or ""
+                st = e.get("pop_source_match_status") or ""
                 self.assertNotIn("462-754", pd, e["id"])
-                self.assertIsNone(re.search(r"\b\d+/462\b", pd), f"Inferred k/462 in {e['id']}: {pd}")
-                self.assertIn("percentages only", pd, e["id"])
-                self.assertIn("pop_source_match_status", e, e["id"])
+                self.assertTrue(st, e["id"])
+                if st.startswith("verified_primary_"):
+                    self.assertIn("source ", pd, e["id"])
+                else:
+                    self.assertIn("percentages only", pd, e["id"])
+                    if st == "unresolved_peptide_absent_from_primary_tables":
+                        self.assertIsNone(re.search(r"\b\d+/462\b", pd), f"Inferred k/462 in {e['id']}: {pd}")
+        # Verify the 7 previously stale hprc_anc vectors now match primary TSVs (sums equal observed n_haps)
+        by_id = {e["id"]: e for e in self.eps}
+        self.assertEqual(by_id["FLSSSLMSL__RP4-718J7.4"]["hprc_anc"]["AMR"], 8.0)
+        self.assertEqual(by_id["RRTPLSVTF__RP4-566L20.1"]["hprc_anc"]["AMR"], 35.2)
+        self.assertEqual(by_id["RRTPLSVTF__RP4-566L20.1"]["hprc_anc"]["SAS"], 15.3)
+        self.assertEqual(by_id["SAQRIKSRY__AC005256.1"]["hprc_anc"]["EUR"], 98.3)
+        self.assertIn("456/462", by_id["SAQRIKSRY__AC005256.1"]["pop_denominator"])
+        self.assertEqual(by_id["SPPPSPSGL__AC005256.1"]["pop_source_match_status"], "orf_assignment_conflict_review")
 
         # Deterministic & invariant under shuffled ncorfs input
         if os.path.isfile(fa.PANDARK_NCORFS):
