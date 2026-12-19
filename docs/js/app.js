@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-037e9b44';
+const DE_RELEASE_ID = '2026-12-18-8b9be2ac';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';

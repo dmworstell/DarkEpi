@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-037e9b44",
-  "release_short_id": "037e9b44",
+  "release_id": "2026-12-18-8b9be2ac",
+  "release_short_id": "8b9be2ac",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -122,7 +122,7 @@
   "assets": {
     "index.html": {
       "bytes": 49381,
-      "sha256": "21ccd71c71bb65f2663f09a28ec2611b443882f0b6d889760c37b1eb292a8583"
+      "sha256": "e00c20c6a7f61c191a6692f673b31255ac85fa27efaee80eb6709863b456cd99"
     },
     "css/style.css": {
       "bytes": 29844,
@@ -130,7 +130,7 @@
     },
     "js/app.js": {
       "bytes": 190253,
-      "sha256": "0dfd359cb09ade88070e571874eed025ecfe5387f18c4ab7405b73c14f3621ce"
+      "sha256": "74f77e19a09747b66498d35855b53dae21a45044f7713426d348f6bbd85ca956"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -149,15 +149,15 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1517837,
-      "sha256": "747b47d53e39e45c846afa62d0e1a2b4dd90b3735df4a34600bbb18493d93fd2"
+      "bytes": 1520787,
+      "sha256": "a7585782dc8f3621d7d03b36d10841874cde75df315e1862c18242834c6754f8"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
       "count": 85,
       "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 & stitched RepeatMasker coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx (ERVK-6/7/18/19) + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
-      "bytes": 30743,
-      "sha256": "6be07328d73c625bb76b82d9fcceadfecba917cd1094c961f8cbf71ae67150b9"
+      "bytes": 30725,
+      "sha256": "ba5d0a4ffa3829c069ec14ac6d576e1702980d00e2c3bbaaa8847b4b1b8ecfd8"
     },
     "hla_pop_freqs.json": {
       "record_unit": "HLA-I reference frequency row",
