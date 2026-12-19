@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-afe1aece';
+const DE_RELEASE_ID = '2026-12-18-35ed92b0';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=afe1aece');
+  APP.worker = new Worker('js/sprot_worker.js?r=35ed92b0');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=afe1aece').then(r => r.json()),
-    fetch('data/targets.json?r=afe1aece').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=afe1aece').then(r => r.json()),
-    fetch('data/ccle_models.json?r=afe1aece').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=afe1aece').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=afe1aece').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=afe1aece').catch(() => null),
+    fetch('data/epitopes.json?r=35ed92b0').then(r => r.json()),
+    fetch('data/targets.json?r=35ed92b0').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=35ed92b0').then(r => r.json()),
+    fetch('data/ccle_models.json?r=35ed92b0').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=35ed92b0').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=35ed92b0').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=35ed92b0').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2658,8 +2658,11 @@ function openEpitopeSheet(e, syncUrl = true) {
   const geneSpanStr = hasGeneSpan
     ? `<a href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.gene_start - 500)}-${e.gene_end + 500}" target="_blank" rel="noopener" class="mono">${esc(e.chrom)}:${e.gene_start.toLocaleString()}–${e.gene_end.toLocaleString()} (${esc(e.gene_strand || e.strand || '.')})</a>${e.cytoband ? ' · ' + esc(e.cytoband) : ''} · ${((e.gene_end - e.gene_start + 1) / 1000).toFixed(1)} kb`
     : '';
+  const coordSpanTxt = (e.end_hg38 && e.end_hg38 !== e.start_hg38)
+    ? `${e.start_hg38.toLocaleString()}–${e.end_hg38.toLocaleString()}`
+    : `${e.start_hg38.toLocaleString()}`;
   const coordStr = hasHg38
-    ? `<a href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.start_hg38 - 500)}-${Math.max(e.end_hg38, e.start_hg38 + 500) + 500}" target="_blank" rel="noopener" class="mono">${esc(e.chrom)}:${e.start_hg38.toLocaleString()}–${e.end_hg38.toLocaleString()} (${esc(e.strand || '.')})</a>${e.cytoband ? ' · ' + esc(e.cytoband) : ''}`
+    ? `<a href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.start_hg38 - 500)}-${Math.max(e.end_hg38, e.start_hg38 + 500) + 500}" target="_blank" rel="noopener" class="mono">${esc(e.chrom)}:${coordSpanTxt}${e.strand && e.strand !== '.' ? ` (${esc(e.strand)})` : ''}</a>${e.cytoband ? ' · ' + esc(e.cytoband) : ''}`
     : `<span class="mono">${esc(e.chrom || '—')}</span>`;
   const txLineHtml = (e.ensg || e.tx)
     ? `${e.ensg ? linkifyBio(e.ensg) : ''}${e.tx ? ` · ${e.tx_name ? '<strong>' + esc(e.tx_name) + '</strong> (' + linkifyBio(e.tx) + ')' : linkifyBio(e.tx)}` : ''}${e.tx_exons ? ` · ${e.tx_exons} exon${e.tx_exons === 1 ? '' : 's'}${e.tx_bp ? ' (' + e.tx_bp.toLocaleString() + ' spliced bp)' : ''}` : ''}`
