@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-8b9be2ac",
-  "release_short_id": "8b9be2ac",
+  "release_id": "2026-12-18-de6459b7",
+  "release_short_id": "de6459b7",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -122,15 +122,15 @@
   "assets": {
     "index.html": {
       "bytes": 49381,
-      "sha256": "e00c20c6a7f61c191a6692f673b31255ac85fa27efaee80eb6709863b456cd99"
+      "sha256": "40798d0dbb2865f1cb36789a568a40567ce3a13b6bcbe08c3593e4af7be22bc9"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 190253,
-      "sha256": "74f77e19a09747b66498d35855b53dae21a45044f7713426d348f6bbd85ca956"
+      "bytes": 191830,
+      "sha256": "5f22a91b19e7b38e37b7a7f1598497ee9264ee6ae808953c6cb69ebe54f7b208"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -149,8 +149,8 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1520787,
-      "sha256": "a7585782dc8f3621d7d03b36d10841874cde75df315e1862c18242834c6754f8"
+      "bytes": 1808418,
+      "sha256": "ccae04cfc112ffb160b627935c31d9d59190273a3f3d8df07cbcac54888d73db"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
@@ -177,8 +177,8 @@
       "record_unit": "MS2 spectrum mirror panel",
       "count": 6,
       "source_and_release": "PRIDE PXD015039 + OD5P melanoma + Prosit predictions (6 panels, 5 distinct sequences, 3 matching catalog rows)",
-      "bytes": 9013,
-      "sha256": "86710d6afd031e9bbc1356cc1355700fb3a7353076797a48d3926578101a6388"
+      "bytes": 24112,
+      "sha256": "0680a9b48e0f62810ebd1ba61fd742f6519ae8b6ba4c0689ebbe786fee168c3d"
     },
     "scrna_herv_profiles.json.gz": {
       "record_unit": "gated HERV/TE locus RNA-only profile",

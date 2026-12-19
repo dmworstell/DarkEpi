@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-8b9be2ac';
+const DE_RELEASE_ID = '2026-12-18-de6459b7';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=2695e941');
+  APP.worker = new Worker('js/sprot_worker.js?r=de6459b7');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=2695e941').then(r => r.json()),
-    fetch('data/targets.json?r=2695e941').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=2695e941').then(r => r.json()),
-    fetch('data/ccle_models.json?r=2695e941').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=2695e941').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=2695e941').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=2695e941').catch(() => null),
+    fetch('data/epitopes.json?r=de6459b7').then(r => r.json()),
+    fetch('data/targets.json?r=de6459b7').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=de6459b7').then(r => r.json()),
+    fetch('data/ccle_models.json?r=de6459b7').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=de6459b7').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=de6459b7').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=de6459b7').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -1825,15 +1825,41 @@ function renderMirrorSvg(m) {
   }).join('');
 
   const topSet = new Set([...m.pred].sort((a,b) => b[1] - a[1]).slice(0, 6).map(p => p[2]));
-  let lastX = -999, lastY = -999;
+  const placedBoxes = [];
+  const collides = (lx, ly, hw) => placedBoxes.some(b =>
+    Math.abs(lx - b.lx) < (hw + b.hw + 3) && Math.abs(ly - b.ly) < 11.5
+  );
   const pred = [...m.pred].sort((a,b) => a[0] - b[0]).map(([mz, i, ann, hit]) => {
     const x = xOf(mz), y = midY + i * scaleY;
     let lbl = '';
     if (topSet.has(ann)) {
-      let ly = y + 11;
-      if (Math.abs(x - lastX) < 34 && Math.abs(ly - lastY) < 12) ly += 11;
-      lastX = x; lastY = ly;
-      lbl = `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="${hit ? '#0b57a4' : '#6b6b6b'}">${ann}</text>`;
+      const hw = Math.max(12, ann.length * 2.8 + 2.5);
+      const minX = padL + hw, maxX = W - padR - hw;
+      const clampX = v => Math.max(minX, Math.min(maxX, v));
+      const maxY = H - 40;
+      const baseLy = Math.min(maxY, y + 11);
+      const candidates = [
+        [clampX(x), baseLy],
+        [clampX(x), Math.min(maxY, baseLy + 12)],
+        [clampX(x + 20), baseLy],
+        [clampX(x - 20), baseLy],
+        [clampX(x + 28), Math.min(maxY, baseLy + 11)],
+        [clampX(x - 28), Math.min(maxY, baseLy + 11)],
+        [clampX(x), Math.max(midY + 11, y - 4)],
+        [clampX(x + 34), Math.max(midY + 11, y)],
+        [clampX(x - 34), Math.max(midY + 11, y)],
+      ];
+      let chosen = candidates.find(([cx, cy]) => !collides(cx, cy, hw));
+      if (!chosen) {
+        chosen = [clampX(x), Math.min(maxY, baseLy + 22)];
+      }
+      const [lx, ly] = chosen;
+      placedBoxes.push({ lx, ly, hw });
+      const displaced = Math.hypot(lx - x, ly - (y + 11)) > 5;
+      const leader = displaced
+        ? `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${(ly - 8).toFixed(1)}" stroke="${hit ? '#0b57a4' : '#94a3b8'}" stroke-width="0.65" stroke-dasharray="1.5,1.5" opacity="0.7"/>`
+        : '';
+      lbl = `${leader}<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="8.5" font-family="Menlo,Consolas,monospace" fill="${hit ? '#0b57a4' : '#6b6b6b'}" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${ann}</text>`;
     }
     return `<line x1="${x.toFixed(1)}" y1="${midY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${hit ? '#0b57a4' : '#cccccc'}" stroke-width="${hit ? 1.6 : 0.9}"/>${lbl}`;
   }).join('');
@@ -2212,12 +2238,16 @@ function renderScrnaHervSectionHtml(e) {
       </table></div>
     </details>` : '';
 
+    const cleanGeveDisp = s => String(s || '').replace(
+      /GEVE_([A-Za-z0-9.-]+)_chr([0-9XYM]+)_(\d+)(?:::(\w+))?/g,
+      (_, fam, ch, pos, ft) => `${fam} chr${ch}:${Number(pos).toLocaleString()}${ft ? ' ' + ft : ''}`
+    );
     const orfs = Array.isArray(loc.orf_support) ? loc.orf_support : [];
     let orfHtml = '';
     if (orfs.length) {
       const grp = {};
       orfs.forEach(o => {
-        const k = o.orf || 'ORF';
+        const k = cleanGeveDisp(o.orf || 'ORF');
         if (!grp[k]) grp[k] = { i: 0, b: 0, both: 0, u: 0 };
         if (o.orf_allele_support === 'intact_allele_observed') grp[k].i += 1;
         else if (o.orf_allele_support === 'broken_allele_only_observed') grp[k].b += 1;
@@ -2259,7 +2289,7 @@ function renderScrnaHervSectionHtml(e) {
     }
 
     return `<div style="margin-top:8px;">
-      <div style="font-size:12.5px;margin-bottom:4px;"><strong class="mono">${esc(String(loc.locus_id || '').replace(/_/g, ' '))}</strong>${decoyTag} <span class="note-line">· ${esc(String(coord || '').replace(/_/g, ' '))}</span></div>
+      <div style="font-size:12.5px;margin-bottom:4px;"><strong class="mono">${esc(cleanGeveDisp(loc.locus_id || '').replace(/_/g, ' '))}</strong>${decoyTag} <span class="note-line">· ${esc(String(coord || '').replace(/_/g, ' '))}</span></div>
       ${caveatHtml}
       ${qcs.length ? `<div class="table-wrap" style="overflow-x:auto;"><table style="font-size:11px;">
         <thead><tr><th>Cohort</th><th>Anchored</th><th>Bleed</th><th>Max EM</th><th>Max unique</th><th>Top sample / cell type</th></tr></thead>
