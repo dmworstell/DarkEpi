@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-b8b35ee4';
+const DE_RELEASE_ID = '2026-12-18-55eba576';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=b8b35ee4');
+  APP.worker = new Worker('js/sprot_worker.js?r=55eba576');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=b8b35ee4').then(r => r.json()),
-    fetch('data/targets.json?r=b8b35ee4').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=b8b35ee4').then(r => r.json()),
-    fetch('data/ccle_models.json?r=b8b35ee4').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=b8b35ee4').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=b8b35ee4').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=b8b35ee4').catch(() => null),
+    fetch('data/epitopes.json?r=55eba576').then(r => r.json()),
+    fetch('data/targets.json?r=55eba576').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=55eba576').then(r => r.json()),
+    fetch('data/ccle_models.json?r=55eba576').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=55eba576').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=55eba576').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=55eba576').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2150,6 +2150,9 @@ function formatPopDenomDisplay(pd) {
   }
   s = s.replace(/;\s*source\s+[\w.-]+\.(?:tsv|csv|txt)(?:\.gz)?/gi, '');
   s = s.replace(/;\s*Aim\s*\([ab]\d?\)\s*/gi, '; ');
+  s = s.replace(/\bHPRC Non-Ref ORF\s+A1\|([^|;)]+)\|(\d+aa)\b/gi, 'HPRC non-ref ORF $1 ($2)');
+  s = s.replace(/\bnon-ref HPRC ORF\s+A1\|([^|;)]+)\|(\d+aa)\b/gi, 'HPRC non-ref ORF $1 ($2)');
+  s = s.replace(/\bA1\|([^|;)]+)\|(\d+aa)\b/gi, '$1 ($2)');
   s = s.replace(/\b(\d+)\/(\d+)(\s+(?:intact|exact)\b)/gi, (full, a, b, tail) => {
     const den = Number(b);
     return den > 0 ? `${a}/${b} (${((Number(a) / den) * 100).toFixed(1)}%) ${tail.trim()}` : full;

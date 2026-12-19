@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-b8b35ee4",
-  "release_short_id": "b8b35ee4",
+  "release_id": "2026-12-18-55eba576",
+  "release_short_id": "55eba576",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -122,15 +122,15 @@
   "assets": {
     "index.html": {
       "bytes": 49381,
-      "sha256": "878f86b6e2ddee9428ccc78ac4fb78a1072d967c7fa50dd8212cda1d1d3616ab"
+      "sha256": "9c3ad66fb31c2a81b84d073669bef4d35951ecfac4eb22e00138ef735829c857"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 192061,
-      "sha256": "e9abffd8c8333134d6eddc1db1e8190d70e2bbe3bce6d9732a77af5de569c1c3"
+      "bytes": 192313,
+      "sha256": "cc6cd39dadf129a47f8a32b95b6ac5ad4fc0c272b8991a0742fec6542d46b202"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -149,8 +149,8 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1524926,
-      "sha256": "b8b35ee4c6fbfc347d476056a4f2b60d7f4ad4cbc35dd815d442c20318f31e60"
+      "bytes": 1811916,
+      "sha256": "ce5ef586008712daee45f2515f9b5a230a97fe01c7c51628401f26c10289a085"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
