@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-315bc15d';
+const DE_RELEASE_ID = '2026-12-18-b8b0a3a9';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=315bc15d');
+  APP.worker = new Worker('js/sprot_worker.js?r=b8b0a3a9');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=315bc15d').then(r => r.json()),
-    fetch('data/targets.json?r=315bc15d').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=315bc15d').then(r => r.json()),
-    fetch('data/ccle_models.json?r=315bc15d').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=315bc15d').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=315bc15d').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=315bc15d').catch(() => null),
+    fetch('data/epitopes.json?r=b8b0a3a9').then(r => r.json()),
+    fetch('data/targets.json?r=b8b0a3a9').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=b8b0a3a9').then(r => r.json()),
+    fetch('data/ccle_models.json?r=b8b0a3a9').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=b8b0a3a9').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=b8b0a3a9').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=b8b0a3a9').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2403,7 +2403,7 @@ function renderExpressionChartsInto(e) {
       <div class="note-line" style="margin-top:4px;font-size:11.3px;">
         <strong>${nGe10}/${items.length}</strong> (${items.length ? ((nGe10 / items.length) * 100).toFixed(1) : '0.0'}%) cohorts &ge;10% positive${top3.length ? ' · Top: ' + top3.map(x => `${x.code} ${x.pct1.toFixed(0)}% (p90 ${x.tP90} TPM)`).join(', ') : ''}${!isPct ? ' · <span style="color:#dc2626;font-weight:600;">Red dot = matched normal p90</span>' : ''} · Hover any bar for full stats
       </div>
-      ${prof.tcga_note && prof.tcga_note !== prof.gtex_note ? `<div class="note-line" style="margin-top:5px;font-size:11.3px;color:#475569;">${esc(formatExprOverlapNote(prof.tcga_note))}</div>` : ''}
+      ${prof.tcga_note && !(prof.gtex_note && prof.gtex_note.includes(prof.tcga_note)) ? `<div class="note-line" style="margin-top:5px;font-size:11.3px;color:#475569;">${esc(formatExprOverlapNote(prof.tcga_note))}</div>` : ''}
     </div>`);
   } else {
     const parsed = parseCancerPcts(e.cancer_summary);
