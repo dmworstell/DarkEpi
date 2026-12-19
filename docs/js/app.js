@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-de6459b7';
+const DE_RELEASE_ID = '2026-12-18-315bc15d';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=de6459b7');
+  APP.worker = new Worker('js/sprot_worker.js?r=315bc15d');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=de6459b7').then(r => r.json()),
-    fetch('data/targets.json?r=de6459b7').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=de6459b7').then(r => r.json()),
-    fetch('data/ccle_models.json?r=de6459b7').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=de6459b7').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=de6459b7').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=de6459b7').catch(() => null),
+    fetch('data/epitopes.json?r=315bc15d').then(r => r.json()),
+    fetch('data/targets.json?r=315bc15d').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=315bc15d').then(r => r.json()),
+    fetch('data/ccle_models.json?r=315bc15d').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=315bc15d').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=315bc15d').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=315bc15d').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2669,11 +2669,12 @@ function openEpitopeSheet(e, syncUrl = true) {
     ? `<p class="note-line" style="margin:6px 0 0;">Translated amino acid sequence for this alternative ORF (${esc(e.orf || 'non-canonical ORF')}) is not stored in this record${e.source_uniprot ? `; UniProt ${esc(e.source_uniprot)} (${e.orf_seq.length} aa) is a distinct canonical/isoform sequence and does not contain ${esc(e.pep)}` : ''}.</p>`
     : ((!seqMatchesPep && !orfMapSvg) ? `<p class="note-line" style="margin:6px 0 0;">Exact peptide coordinate and translated sequence for this ORF (${esc(e.orf || 'predicted ORF')}) are not stored in this record.</p>` : '');
   const labelAaLen = parseOrfAaFromLabel(e.orf);
-  const seqLenDiffNote = (seqMatchesPep && labelAaLen > 0 && Math.abs(e.orf_seq.length - labelAaLen) > 25)
-    ? `<p class="note-line" style="margin:6px 0 0;">Reference protein shown (${e.orf_seq.length} aa${e.source_uniprot ? ', UniProt ' + esc(e.source_uniprot) : ''}) differs in length from the labeled ${labelAaLen} aa ORF (${esc(e.orf)}) because this epitope lies in a shared coding segment (such as HML-2 Env/Rec exon 1, aa 1–87) containing ${esc(e.pep)}.</p>`
+  const seqLenDiff = (seqMatchesPep && labelAaLen > 0 && Math.abs(e.orf_seq.length - labelAaLen) > 2);
+  const seqLenDiffNote = seqLenDiff
+    ? `<p class="note-line" style="margin:6px 0 0;">Stored parent ORF sequence (${e.orf_seq.length} aa${e.source_uniprot ? ', UniProt ' + esc(e.source_uniprot) : ''}) differs in length from the labeled ${labelAaLen} aa isoform (${esc(e.orf)}) because this epitope lies in a shared coding segment containing ${esc(e.pep)}.</p>`
     : '';
-  const fastaLabel = (seqMatchesPep && labelAaLen > 0 && Math.abs(e.orf_seq.length - labelAaLen) > 25)
-    ? `${e.orf} [ref seq ${e.orf_seq.length} aa]`
+  const fastaLabel = seqLenDiff
+    ? `${e.orf} [stored seq ${e.orf_seq.length} aa]`
     : e.orf;
   const orfSeqHtml = orfMapSvg || seqMatchesPep || seqMismatchNote || hasHg38 ? `
     <div class="sheet-sec">

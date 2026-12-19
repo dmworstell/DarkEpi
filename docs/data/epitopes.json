@@ -8199,7 +8199,7 @@
     "aliases": [
       "ENSG00000240476"
     ],
-    "orf": "137 aa non-ref (novel_hprc_orf)",
+    "orf": "137 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Lung (adeno)",
@@ -11339,7 +11339,7 @@
     "aliases": [
       "ENSG00000260422"
     ],
-    "orf": "106 aa non-ref (extended_hprc_orf)",
+    "orf": "106 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Melanoma"
@@ -17372,7 +17372,7 @@
     "aliases": [
       "ENSG00000215117"
     ],
-    "orf": "46 aa non-ref (extended_hprc_orf)",
+    "orf": "46 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Kidney (chromophobe)"
@@ -18143,7 +18143,7 @@
     "aliases": [
       "ENSG00000215117"
     ],
-    "orf": "177 aa non-ref (extended_hprc_orf)",
+    "orf": "177 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Kidney (chromophobe)"
@@ -28327,7 +28327,7 @@
     ],
     "cancer_summary": "Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.036 TPM, Brain - Hippocampus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -28449,7 +28449,7 @@
     ],
     "cancer_summary": "Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%); >1.0 TPM); quiet in healthy organs (GTEx 0.2404 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.101 TPM, Spleen)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -28772,7 +28772,7 @@
     ],
     "cancer_summary": "Thymoma (44.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (44.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (44.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.074 TPM, Prostate)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -28869,7 +28869,7 @@
     ],
     "cancer_summary": "Thymoma (44.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (44.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (44.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.074 TPM, Prostate)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -28967,7 +28967,7 @@
     ],
     "cancer_summary": "Thymoma (19.2%), Lymphoma (6.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (19.2%), Lymphoma (6.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (19.2%), Lymphoma (6.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.035 TPM, Spleen)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -29079,7 +29079,7 @@
     ],
     "cancer_summary": "AML (96.6%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (96.6%); >1.0 TPM); quiet in healthy organs (GTEx 0.1453 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (96.6%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.201 TPM, Brain - Cerebellum)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -29185,7 +29185,7 @@
     ],
     "cancer_summary": "AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%); >1.0 TPM); quiet in healthy organs (GTEx 0.0712 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.222 TPM, Brain - Caudate (basal ganglia))",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -29390,7 +29390,7 @@
     "aliases": [
       "ENSG00000260162"
     ],
-    "orf": "53 aa non-ref (novel_hprc_orf)",
+    "orf": "53 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Pancreatic",
@@ -30770,7 +30770,7 @@
     ],
     "cancer_summary": "Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%); >1.0 TPM); quiet in healthy organs (GTEx 0.2404 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.101 TPM, Spleen)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -31339,7 +31339,7 @@
     ],
     "cancer_summary": "Thymoma (51.7%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (51.7%); >1.0 TPM); quiet in healthy organs (GTEx 0.0396 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (51.7%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.059 TPM, Brain - Hypothalamus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -31449,7 +31449,7 @@
     "aliases": [
       "ENSG00000261400"
     ],
-    "orf": "50 aa non-ref (extended_hprc_orf)",
+    "orf": "50 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Prostate"
@@ -31571,7 +31571,7 @@
     "aliases": [
       "ENSG00000231476"
     ],
-    "orf": "96 aa non-ref (novel_hprc_orf)",
+    "orf": "96 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Thymoma",
@@ -32825,7 +32825,7 @@
     ],
     "cancer_summary": "Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.036 TPM, Brain - Hippocampus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -33278,7 +33278,7 @@
     ],
     "cancer_summary": "Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%); >1.0 TPM); quiet in healthy organs (GTEx 0.0175 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.028 TPM, Skin - Sun Exposed (Lower leg))",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -33390,7 +33390,7 @@
     ],
     "cancer_summary": "Thymoma (51.7%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (51.7%); >1.0 TPM); quiet in healthy organs (GTEx 0.0396 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (51.7%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.059 TPM, Brain - Hypothalamus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -33516,7 +33516,7 @@
     ],
     "cancer_summary": "Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%); >1.0 TPM); quiet in healthy organs (GTEx 0.1796 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.131 TPM, Esophagus - Mucosa)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -33654,7 +33654,7 @@
     ],
     "cancer_summary": "Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%); >1.0 TPM); quiet in healthy organs (GTEx 0.1796 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.131 TPM, Esophagus - Mucosa)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -33783,7 +33783,7 @@
     "aliases": [
       "ENSG00000280228"
     ],
-    "orf": "62 aa non-ref (extended_hprc_orf)",
+    "orf": "62 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Esophageal",
@@ -34155,7 +34155,7 @@
     ],
     "cancer_summary": "Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0961 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.202 TPM, Nerve - Tibial)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -34265,7 +34265,7 @@
     ],
     "cancer_summary": "Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%); >1.0 TPM); quiet in healthy organs (GTEx 0.0175 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.028 TPM, Skin - Sun Exposed (Lower leg))",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -34381,7 +34381,7 @@
     ],
     "cancer_summary": "AML (96.6%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (96.6%); >1.0 TPM); quiet in healthy organs (GTEx 0.1453 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (96.6%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.201 TPM, Brain - Cerebellum)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -34487,7 +34487,7 @@
     ],
     "cancer_summary": "AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%); >1.0 TPM); quiet in healthy organs (GTEx 0.0712 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.222 TPM, Brain - Caudate (basal ganglia))",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -34597,7 +34597,7 @@
     ],
     "cancer_summary": "AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%); >1.0 TPM); quiet in healthy organs (GTEx 0.0712 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (61.8%), Lung (adeno) (17.5%), Uterine (8.8%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.222 TPM, Brain - Caudate (basal ganglia))",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -34814,7 +34814,7 @@
     "aliases": [
       "ENSG00000261298"
     ],
-    "orf": "44 aa non-ref (extended_hprc_orf)",
+    "orf": "44 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Kidney (clear cell)",
@@ -35041,7 +35041,7 @@
     ],
     "cancer_summary": "Bile duct (33.3%), Prostate (7.5%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Bile duct (33.3%), Prostate (7.5%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Bile duct (33.3%), Prostate (7.5%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.101 TPM, Brain - Hypothalamus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -35241,7 +35241,7 @@
     ],
     "cancer_summary": "Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%); >1.0 TPM); quiet in healthy organs (GTEx 0.0175 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Endometrial (32.7%), Ovarian (17.9%), Uterine (14.0%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.028 TPM, Skin - Sun Exposed (Lower leg))",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -35353,7 +35353,7 @@
     ],
     "cancer_summary": "AML (96.6%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (96.6%); >1.0 TPM); quiet in healthy organs (GTEx 0.1453 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (96.6%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.201 TPM, Brain - Cerebellum)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -35452,7 +35452,7 @@
     ],
     "cancer_summary": "Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.0716 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.107 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -35575,7 +35575,7 @@
     ],
     "cancer_summary": "Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%); >1.0 TPM); quiet in healthy organs (GTEx 0.1796 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Lung (squamous) (23.6%), Head & Neck (7.5%), Glioblastoma (6.5%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.131 TPM, Esophagus - Mucosa)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -35704,7 +35704,7 @@
     "aliases": [
       "ENSG00000232080"
     ],
-    "orf": "74 aa non-ref (novel_hprc_orf)",
+    "orf": "74 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Thymoma",
@@ -36060,7 +36060,7 @@
     ],
     "cancer_summary": "Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0961 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.202 TPM, Nerve - Tibial)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -36161,7 +36161,7 @@
     ],
     "cancer_summary": "Kidney (chromophobe) (28.8%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Kidney (chromophobe) (28.8%); >1.0 TPM); quiet in healthy organs (GTEx 0.0319 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Kidney (chromophobe) (28.8%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.016 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -36279,7 +36279,7 @@
     ],
     "cancer_summary": "Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.0716 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.107 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -36505,7 +36505,7 @@
     "aliases": [
       "ENSG00000233456"
     ],
-    "orf": "41 aa non-ref (novel_hprc_orf)",
+    "orf": "41 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Kidney (clear cell)",
@@ -36845,7 +36845,7 @@
     ],
     "cancer_summary": "AML (42.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (42.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.1759 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (42.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.198 TPM, Pituitary)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -36943,7 +36943,7 @@
     ],
     "cancer_summary": "Thymoma (19.2%), Lymphoma (6.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (19.2%), Lymphoma (6.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (19.2%), Lymphoma (6.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.035 TPM, Spleen)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -37055,7 +37055,7 @@
     ],
     "cancer_summary": "Thymoma (51.7%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (51.7%); >1.0 TPM); quiet in healthy organs (GTEx 0.0396 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (51.7%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.059 TPM, Brain - Hypothalamus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -37174,7 +37174,7 @@
     ],
     "cancer_summary": "Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.0716 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Endometrial (55.4%), Uterine (14.0%), Kidney (chromophobe) (9.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.107 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -37288,7 +37288,7 @@
     "aliases": [
       "ENSG00000279972"
     ],
-    "orf": "74 aa non-ref (extended_hprc_orf)",
+    "orf": "74 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Thymoma",
@@ -37522,7 +37522,7 @@
     ],
     "cancer_summary": "AML (42.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (42.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.1759 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (42.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.198 TPM, Pituitary)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -37626,7 +37626,7 @@
     ],
     "cancer_summary": "AML (42.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (42.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.1759 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (42.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.198 TPM, Pituitary)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -37723,7 +37723,7 @@
     ],
     "cancer_summary": "Thymoma (44.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (44.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (44.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.074 TPM, Prostate)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -37820,7 +37820,7 @@
     "aliases": [
       "ENSG00000278862"
     ],
-    "orf": "43 aa non-ref (novel_hprc_orf)",
+    "orf": "43 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "AML"
@@ -38731,7 +38731,7 @@
     ],
     "cancer_summary": "Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Ovarian (45.8%), Esophageal (43.2%), Head & Neck (40.1%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.036 TPM, Brain - Hippocampus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -39186,7 +39186,7 @@
     ],
     "cancer_summary": "Kidney (chromophobe) (28.8%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Kidney (chromophobe) (28.8%); >1.0 TPM); quiet in healthy organs (GTEx 0.0319 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Kidney (chromophobe) (28.8%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.016 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -39406,7 +39406,7 @@
     ],
     "cancer_summary": "AML (28.6%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (28.6%); >1.0 TPM); quiet in healthy organs (GTEx 0.0229 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (28.6%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.057 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -39510,7 +39510,7 @@
     ],
     "cancer_summary": "Kidney (chromophobe) (28.8%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Kidney (chromophobe) (28.8%); >1.0 TPM); quiet in healthy organs (GTEx 0.0319 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Kidney (chromophobe) (28.8%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.016 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -39643,7 +39643,7 @@
     "aliases": [
       "ENSG00000279860"
     ],
-    "orf": "40 aa non-ref (novel_hprc_orf)",
+    "orf": "40 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "AML"
@@ -39768,7 +39768,7 @@
     ],
     "cancer_summary": "AML (28.6%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (28.6%); >1.0 TPM); quiet in healthy organs (GTEx 0.0229 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (28.6%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.057 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -39987,7 +39987,7 @@
     "aliases": [
       "ENSG00000280228"
     ],
-    "orf": "60 aa non-ref (novel_hprc_orf)",
+    "orf": "60 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Esophageal",
@@ -40107,7 +40107,7 @@
     ],
     "cancer_summary": "AML (28.6%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (AML (28.6%); >1.0 TPM); quiet in healthy organs (GTEx 0.0229 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (AML (28.6%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.057 TPM, Kidney - Cortex)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -40197,7 +40197,7 @@
     "aliases": [
       "ENSG00000279860"
     ],
-    "orf": "45 aa non-ref (novel_hprc_orf)",
+    "orf": "45 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "AML"
@@ -40434,7 +40434,7 @@
     ],
     "cancer_summary": "Bile duct (33.3%), Prostate (7.5%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Bile duct (33.3%), Prostate (7.5%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Bile duct (33.3%), Prostate (7.5%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.101 TPM, Brain - Hypothalamus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -40544,7 +40544,7 @@
     ],
     "cancer_summary": "Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%); >1.0 TPM); quiet in healthy organs (GTEx 0.2404 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (49.2%), Ovarian (29.3%), Uterine (19.3%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.101 TPM, Spleen)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -40650,7 +40650,7 @@
     ],
     "cancer_summary": "Thymoma (19.2%), Lymphoma (6.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Thymoma (19.2%), Lymphoma (6.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Thymoma (19.2%), Lymphoma (6.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.035 TPM, Spleen)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -40862,7 +40862,7 @@
     ],
     "cancer_summary": "Bile duct (33.3%), Prostate (7.5%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Bile duct (33.3%), Prostate (7.5%); >1.0 TPM); quiet in healthy organs (GTEx 0.0 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Bile duct (33.3%), Prostate (7.5%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.101 TPM, Brain - Hypothalamus)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -41165,7 +41165,7 @@
     "aliases": [
       "ENSG00000227297"
     ],
-    "orf": "50 aa non-ref (novel_hprc_orf)",
+    "orf": "50 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Melanoma"
@@ -41653,7 +41653,7 @@
     "aliases": [
       "ENSG00000278862"
     ],
-    "orf": "122 aa non-ref (extended_hprc_orf)",
+    "orf": "122 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "AML"
@@ -41770,7 +41770,7 @@
     "aliases": [
       "ENSG00000230526"
     ],
-    "orf": "42 aa non-ref (novel_hprc_orf)",
+    "orf": "42 aa non-ref (novel HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "Thymoma",
@@ -43524,7 +43524,7 @@
     ],
     "cancer_summary": "Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%)",
     "trigger": "Tumor-expressed",
-    "trigger_detail": "Locus-level TCGA transcription (Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%); >1.0 TPM); quiet in healthy organs (GTEx 0.0961 TPM)",
+    "trigger_detail": "Locus-level TCGA transcription (Kidney (clear cell) (81.0%), Kidney (papillary) (17.9%), Lung (squamous) (5.2%); >1.0 TPM); quiet in healthy organs (GTEx v8 max somatic 0.202 TPM, Nerve - Tibial)",
     "evidence": "RNA detected",
     "cells": [],
     "hprc_pct": null,
@@ -43988,7 +43988,7 @@
     "aliases": [
       "ENSG00000279597"
     ],
-    "orf": "78 aa non-ref (extended_hprc_orf)",
+    "orf": "78 aa non-ref (extended HPRC ORF)",
     "elem_type": "Non-canonical ORF",
     "tissues": [
       "AML",

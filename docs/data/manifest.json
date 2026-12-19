@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-de6459b7",
-  "release_short_id": "de6459b7",
+  "release_id": "2026-12-18-315bc15d",
+  "release_short_id": "315bc15d",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -122,15 +122,15 @@
   "assets": {
     "index.html": {
       "bytes": 49381,
-      "sha256": "40798d0dbb2865f1cb36789a568a40567ce3a13b6bcbe08c3593e4af7be22bc9"
+      "sha256": "a75299509f1af5c8b51097523fc6405a0e6026a687c73e723d502c38a1bbcbc8"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 191830,
-      "sha256": "5f22a91b19e7b38e37b7a7f1598497ee9264ee6ae808953c6cb69ebe54f7b208"
+      "bytes": 191759,
+      "sha256": "95d506866d257549098be461ae8952aaafa3440189151a1f5e689263f50e78c0"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -149,15 +149,15 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1808418,
-      "sha256": "ccae04cfc112ffb160b627935c31d9d59190273a3f3d8df07cbcac54888d73db"
+      "bytes": 1809906,
+      "sha256": "266de62286742a0bccab881fc73c65ccc0463115980c8d6dbc0aa891ca056482"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
       "count": 85,
       "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 & stitched RepeatMasker coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx (ERVK-6/7/18/19) + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
-      "bytes": 30725,
-      "sha256": "ba5d0a4ffa3829c069ec14ac6d576e1702980d00e2c3bbaaa8847b4b1b8ecfd8"
+      "bytes": 30733,
+      "sha256": "a20f92591be3566edb1f230f55b9d99f85b867a293f79cf899597cb52d9e9ab7"
     },
     "hla_pop_freqs.json": {
       "record_unit": "HLA-I reference frequency row",
@@ -198,8 +198,8 @@
       "record_unit": "curated parent target",
       "count": 12,
       "source_and_release": "DarkEpi 12-parent target subset (local /api/targets endpoint)",
-      "bytes": 23633,
-      "sha256": "d265aa6e0b12f12127586f9c1c4f8e56751c428e22b8c03b0d56448c57d2b4d5"
+      "bytes": 23634,
+      "sha256": "678d6a621a813373b2ad2eb2eebdaaa95397436eeb3cd7d830acf9484eaaa6d3"
     }
   },
   "v50_expression_audit_2026_12_18": {
