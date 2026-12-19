@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-2695e941",
-  "release_short_id": "2695e941",
+  "release_id": "2026-12-18-037e9b44",
+  "release_short_id": "037e9b44",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -122,15 +122,15 @@
   "assets": {
     "index.html": {
       "bytes": 49381,
-      "sha256": "e43bc398be7d04788f30c018c450cd3a630892b8d3a6f85268bcb0a49b103091"
+      "sha256": "21ccd71c71bb65f2663f09a28ec2611b443882f0b6d889760c37b1eb292a8583"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 190204,
-      "sha256": "75ed04d11f18a4a6273aa93ba72ccad24b4fb20c1ca9617ae509a307e7323d60"
+      "bytes": 190253,
+      "sha256": "0dfd359cb09ade88070e571874eed025ecfe5387f18c4ab7405b73c14f3621ce"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -149,15 +149,15 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1523325,
-      "sha256": "9ebc75143d9bd096a4973416e2098648ec223202608d83baed7fcd7c67900dbb"
+      "bytes": 1517837,
+      "sha256": "747b47d53e39e45c846afa62d0e1a2b4dd90b3735df4a34600bbb18493d93fd2"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
       "count": 85,
       "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 & stitched RepeatMasker coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx (ERVK-6/7/18/19) + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
-      "bytes": 30737,
-      "sha256": "796a6a8190814bee149fce979fb2c04577e09908333a6f2feffcd789c950a435"
+      "bytes": 30743,
+      "sha256": "6be07328d73c625bb76b82d9fcceadfecba917cd1094c961f8cbf71ae67150b9"
     },
     "hla_pop_freqs.json": {
       "record_unit": "HLA-I reference frequency row",
@@ -184,8 +184,8 @@
       "record_unit": "gated HERV/TE locus RNA-only profile",
       "count": 36,
       "source_and_release": "STAR 2.7.11b + telescope_fast 1.0.3-patched1 / telescope_fast_sc 1.0.3-patched1-sc1 across 126 open datasets (6 10x scRNA-seq, 27 Smart-seq2, 6 bulk GBM, 28 CCLE bulk RNA-seq, 59 MAGE x HPRC LCLs; GRCh38 + 8 non-ref HML-2 decoys; 10 Kinker CCLE 10x BAMs excluded as GRCh37/hg19; strictly RNA-only ev_rna support, gated at >=5 post-filter unique fragments/UMIs + identifiability)",
-      "bytes": 141187,
-      "sha256": "0ff5ffb8fa85b682fd22ca42ff7af3d5be930f1c029329986652da645a299377"
+      "bytes": 122881,
+      "sha256": "aad6a4143fb33b219b0507bcd7f22a731232ff24c538cd49c27bf3aba6484a32"
     },
     "sprot_human.min.gz": {
       "record_unit": "reviewed human protein",

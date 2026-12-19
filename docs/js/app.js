@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-2695e941';
+const DE_RELEASE_ID = '2026-12-18-037e9b44';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -2001,7 +2001,7 @@ function renderOrfEpitopeMapSvg(e) {
   }).filter(Boolean);
   const labelAa = parseOrfAaFromLabel(e.orf);
   const maxPlaced = placed.length ? Math.max(...placed.map(p => p.end)) : 0;
-  const orfLen = seqOk ? Math.max(e.orf_seq.length, maxPlaced) : Math.max(labelAa, maxPlaced);
+  const orfLen = seqOk ? Math.max(e.orf_seq.length, (labelAa > e.orf_seq.length + 25 ? labelAa : 0), maxPlaced) : Math.max(labelAa, maxPlaced);
   if (!placed.length || !orfLen) { ORF_MAP_VIEW = null; return ''; }
 
   ORF_MAP_VIEW = { gene: e.gene, curId: e.id, curPep: e.pep, orfLen, placed, start: 1, end: orfLen };
