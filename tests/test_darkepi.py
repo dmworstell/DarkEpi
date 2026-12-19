@@ -663,6 +663,52 @@ vm.runInNewContext(code, ctx);
         self.assertIn("{ Safe: 0, Unmeasured: 1, Caution: 2, Avoid: 3 }", js_txt)
         self.assertIn("'orf_screen_status', 'peptide_screen_status'", js_txt)
 
+    def test_scrna_herv_profiles_bundle_and_evidence_policy(self):
+        fname = "scrna_herv_profiles.json.gz"
+        self.assertIn(fname, self.manifest["files"])
+        fp = os.path.join(DATA, fname)
+        self.assertTrue(os.path.isfile(fp), fp)
+        with gzip.open(fp, "rt", encoding="utf-8") as fh:
+            bundle = json.load(fh)
+        schema_path = os.path.join(
+            ROOT, "pipeline", "scrna_herv_pilot", "schema", "scrna_herv_profiles.schema.json"
+        )
+        if os.path.isfile(schema_path):
+            with open(schema_path, encoding="utf-8") as sfh:
+                schema = json.load(sfh)
+            try:
+                import jsonschema
+                jsonschema.Draft202012Validator(schema).validate(bundle)
+            except ImportError:
+                pass
+        pol = bundle["evidence_policy"]
+        self.assertEqual(pol["evidence_basis"], "rna_only")
+        self.assertEqual(pol["evidence_tier_label"], "ev_rna")
+        self.assertIs(pol["evidence_tier_upgrade_allowed"], False)
+        self.assertEqual(len(bundle["summary"]["datasets"]), 126)
+        self.assertEqual(bundle["summary"]["n_loci"], 36)
+        for lid, loc in bundle["loci"].items():
+            self.assertEqual(loc["evidence_basis"], "rna_only", lid)
+            self.assertEqual(loc["evidence_tier_label"], "ev_rna", lid)
+            self.assertIs(loc["evidence_tier_upgrade_allowed"], False, lid)
+            for rec in loc.get("orf_support", []):
+                self.assertEqual(rec["evidence_basis"], "rna_only", lid)
+                self.assertIs(rec["evidence_tier_upgrade_allowed"], False, lid)
+            for rec in loc.get("break_pileups", []):
+                self.assertEqual(rec["evidence_basis"], "rna_only", lid)
+                self.assertIs(rec["evidence_tier_upgrade_allowed"], False, lid)
+        k113 = bundle["loci"]["HML-2_19p12b"]
+        self.assertTrue(k113.get("is_decoy"))
+        self.assertEqual(
+            sum(1 for q in k113["qc_profiles"] if q.get("detection_status") == "anchored_detected"),
+            0,
+        )
+        # Ensure asset checksums for index.html and js/app.js match manifest
+        for rel in ("index.html", "js/app.js", "css/style.css"):
+            ap = os.path.join(DOCS, rel)
+            self.assertEqual(sha256_file(ap), self.manifest["assets"][rel]["sha256"], rel)
+            self.assertEqual(os.path.getsize(ap), self.manifest["assets"][rel]["bytes"], rel)
+
 
 if __name__ == "__main__":
     unittest.main()

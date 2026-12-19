@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-b6eb3c9c",
-  "release_short_id": "b6eb3c9c",
+  "release_id": "2026-12-18-40345f84",
+  "release_short_id": "40345f84",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -121,16 +121,16 @@
   },
   "assets": {
     "index.html": {
-      "bytes": 48744,
-      "sha256": "f731c8cf183311ed764c05afaa5e3d8845c5539223a6140673c7ccdc34bacb95"
+      "bytes": 49381,
+      "sha256": "4532e0c5b9415654790126e9f85e3f6b2d5de40055a89dfb78de14dfc53e8d49"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 172402,
-      "sha256": "839f0cd450aa959243a7744152de9ac44ff0e0c496845bd2a74c900292863974"
+      "bytes": 185120,
+      "sha256": "f259f2086017992ee85d401da206cd2d3309f4c5c3630e6c2e7b7d471d74f8a0"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -179,6 +179,13 @@
       "source_and_release": "PRIDE PXD015039 + OD5P melanoma + Prosit predictions (6 panels, 5 distinct sequences, 3 matching catalog rows)",
       "bytes": 9013,
       "sha256": "86710d6afd031e9bbc1356cc1355700fb3a7353076797a48d3926578101a6388"
+    },
+    "scrna_herv_profiles.json.gz": {
+      "record_unit": "gated HERV/TE locus RNA-only profile",
+      "count": 36,
+      "source_and_release": "STAR 2.7.11b + telescope_fast 1.0.3-patched1 / telescope_fast_sc 1.0.3-patched1-sc1 across 126 open datasets (6 10x scRNA-seq, 27 Smart-seq2, 6 bulk GBM, 28 CCLE bulk RNA-seq, 59 MAGE x HPRC LCLs; GRCh38 + 8 non-ref HML-2 decoys; 10 Kinker CCLE 10x BAMs excluded as GRCh37/hg19; strictly RNA-only ev_rna support, gated at >=5 post-filter unique fragments/UMIs + identifiability)",
+      "bytes": 141187,
+      "sha256": "0ff5ffb8fa85b682fd22ca42ff7af3d5be930f1c029329986652da645a299377"
     },
     "sprot_human.min.gz": {
       "record_unit": "reviewed human protein",

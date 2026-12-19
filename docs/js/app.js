@@ -1,10 +1,10 @@
 // DarkEpi — Discovery-First Dark-Genome Epitope Finder, Panel Planner & Off-Target Screener
 const APP = {
-  epitopes: [], epitopesById: {}, epitopesByPepList: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null, expr: null,
+  epitopes: [], epitopesById: {}, epitopesByPepList: {}, targets: [], mirrors: [], ccle: null, hlaFreqs: null, expr: null, scrnaHerv: null,
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-b6eb3c9c';
+const DE_RELEASE_ID = '2026-12-18-40345f84';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -774,6 +774,7 @@ function applyUrlState() {
 }
 
 function switchTab(id, fromHash = false) {
+  if (typeof closeSheet === 'function' && document.getElementById('sheet')?.classList.contains('open')) closeSheet(false);
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${id}`));
   if (id !== 'find') toggleMobileFilters(false);
@@ -803,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=b6eb3c9c');
+  APP.worker = new Worker('js/sprot_worker.js?r=40345f84');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -826,13 +827,14 @@ async function init() {
   };
   APP.worker.postMessage({ type: 'INIT' });
 
-  const [epitopes, targets, mirrors, ccle, hlaFreqs, expr] = await Promise.all([
-    fetch('data/epitopes.json?r=b6eb3c9c').then(r => r.json()),
-    fetch('data/targets.json?r=b6eb3c9c').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=b6eb3c9c').then(r => r.json()),
-    fetch('data/ccle_models.json?r=b6eb3c9c').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=b6eb3c9c').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=b6eb3c9c').catch(() => null),
+  const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
+    fetch('data/epitopes.json?r=40345f84').then(r => r.json()),
+    fetch('data/targets.json?r=40345f84').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=40345f84').then(r => r.json()),
+    fetch('data/ccle_models.json?r=40345f84').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=40345f84').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=40345f84').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=40345f84').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -846,7 +848,7 @@ async function init() {
     if (!APP.epitopesByPepList[ep.pep]) APP.epitopesByPepList[ep.pep] = [];
     APP.epitopesByPepList[ep.pep].push(ep);
   });
-  Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs, expr });
+  Object.assign(APP, { epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv });
   const subRel = document.getElementById('de-sub-rel');
   if (subRel) subRel.textContent = DE_RELEASE_ID;
   const footRel = document.getElementById('de-footer-rel');
@@ -1380,24 +1382,25 @@ function renderTargetsTable() {
     const flagStr = flagParts.length
       ? flagParts.join(' · ')
       : `0/${g.total} flagged in Swiss-Prot & GTEx screen`;
+    const sPct = g.total ? ((g.safe / g.total) * 100).toFixed(0) : '0';
     const stHtml = g.safe > 0
-      ? `<span class="status st-ok">${g.safe} no screen flags / ${g.total} total</span>`
+      ? `<span class="status st-ok">${g.safe} / ${g.total} (${sPct}%) no screen flags</span>`
       : (g.caution > 0
-        ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} 0 no screen flags / ${g.total} total</span>`
+        ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} 0 / ${g.total} (0%) no screen flags</span>`
         : (g.avoid > 0
-          ? `<span class="status st-danger">${bi('x-circle-fill', 12)} 0 no screen flags / ${g.total} total</span>`
-          : `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">${g.unmeasured} GTEx unmeasured / ${g.total} total</span>`));
+          ? `<span class="status st-danger">${bi('x-circle-fill', 12)} 0 / ${g.total} (0%) no screen flags</span>`
+          : `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">${g.unmeasured} / ${g.total} GTEx unmeasured</span>`));
     const locTxt = g.cytoband ? `${g.cytoband} (${g.chrom})` : (g.chrom || '');
     const upTxt = g.uniprot ? ` · ${g.uniprot.split(' ')[0]}` : '';
     const drill = `event.preventDefault();event.stopPropagation();document.getElementById('f-q').value='${esc(g.gene)}';epPage=1;setFindView('epitopes')`;
     const freqCellHtml = g.multiOrfFreq
-      ? `<strong>${esc(g.freqStatus)}</strong>
+      ? `<span class="sub"><strong>${esc(g.freqStatus)}</strong></span>
         <details class="orf-expand" onclick="event.stopPropagation()">
           <summary>Show ${g.orfs.length} source ORF${g.orfs.length === 1 ? '' : 's'}</summary>
           <ul class="orf-expand-list">${g.orfs.map(o => {
             const ancBits = o.anc ? ` · ${REQ_ANC_GROUPS.map(p => `${p} ${o.anc[p] ?? '—'}%`).join(', ')}` : '';
             const recBits = o.freqDiffers ? `<br/><span class="mono" style="font-size:11px;">${o.recordFreqs.map(rf => `${esc(rf.pep)}: ${esc(fmtPctLabel(rf.hprcPct))}`).join(' · ')}</span>` : '';
-            return `<li><strong>${esc(o.orf)}</strong> (${o.total} record${o.total === 1 ? '' : 's'}): ${o.freqDiffers ? esc(o.popNote) : esc(fmtPctLabel(o.hprcPct)) + esc(ancBits)}<br/><span class="note-line" style="font-size:11px;">${esc(o.sourceOrfId)} · ${esc(o.popDenom)}</span>${recBits}</li>`;
+            return `<li><strong>${esc(o.orf)}</strong> (${o.total} record${o.total === 1 ? '' : 's'}): ${o.freqDiffers ? esc(o.popNote) : esc(fmtPctLabel(o.hprcPct)) + esc(ancBits)}<br/><span class="note-line" style="font-size:11px;">${esc(o.sourceOrfId)} · ${esc(formatPopDenomDisplay(o.popDenom))}</span>${recBits}</li>`;
           }).join('')}</ul>
         </details>`
       : `<span class="sub">${esc(g.popNote)}</span>`;
@@ -1436,13 +1439,14 @@ function renderSourceOrfsTable() {
     if (o.caution) oParts.push(`${o.caution} check`);
     if (o.avoid) oParts.push(`${o.avoid} flagged`);
     const oFlagStr = oParts.length ? oParts.join(' · ') : `0/${o.total} flagged`;
+    const oPct = o.total ? ((o.safe / o.total) * 100).toFixed(0) : '0';
     const stHtml = o.safe > 0
-      ? `<span class="status st-ok">${o.safe} no screen flags / ${o.total} total</span>`
+      ? `<span class="status st-ok">${o.safe} / ${o.total} (${oPct}%) no screen flags</span>`
       : (o.caution > 0
-        ? `<span class="status st-warn">0 no screen flags / ${o.total} total</span>`
+        ? `<span class="status st-warn">0 / ${o.total} (0%) no screen flags</span>`
         : (o.avoid > 0
-          ? `<span class="status st-danger">0 no screen flags / ${o.total} total</span>`
-          : `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">${o.unmeasured} GTEx unmeasured / ${o.total} total</span>`));
+          ? `<span class="status st-danger">0 / ${o.total} (0%) no screen flags</span>`
+          : `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">${o.unmeasured} / ${o.total} GTEx unmeasured</span>`));
     const ancStr = o.anc ? REQ_ANC_GROUPS.map(p => `${p} ${o.anc[p] ?? '—'}%`).join(' · ') : '';
     const freqHtml = o.freqDiffers
       ? `<strong>${esc(o.popNote)}</strong><span class="sub mono">${o.recordFreqs.map(rf => `${esc(rf.pep)}: ${esc(fmtPctLabel(rf.hprcPct))}`).join(' · ')}</span>`
@@ -1452,7 +1456,7 @@ function renderSourceOrfsTable() {
       <td><a class="cell-primary" href="#find?q=${encodeURIComponent(o.gene)}" onclick="event.preventDefault();document.getElementById('f-q').value='${esc(o.gene)}';epPage=1;setFindView('epitopes')">${esc(o.gene)}</a><span class="sub">${esc(locTxt)}${o.tx ? ' · ' + esc(o.tx) : ''}</span></td>
       <td><span class="cell-primary">${esc(shortEvidence(o.topEv))}</span><span class="sub">${esc(o.trigger)}</span></td>
       <td>${stHtml}<span class="sub">${esc(oFlagStr)}</span></td>
-      <td>${freqHtml}<span class="sub">${esc(o.popDenom)}</span></td>
+      <td>${freqHtml}<span class="sub">${esc(formatPopDenomDisplay(o.popDenom))}</span></td>
     `;
     tb.appendChild(tr);
   });
@@ -1516,12 +1520,13 @@ function renderCancersTable() {
     if (c.unmeasured) cSubParts.push(`${c.unmeasured} unmeas.`);
     if (c.caution) cSubParts.push(`${c.caution} check`);
     if (c.avoid) cSubParts.push(`${c.avoid} avoid`);
+    const cPct = c.total ? ((c.safe / c.total) * 100).toFixed(1) : '0.0';
     const stHtml = c.safe > 0
-      ? `<span class="status st-ok">${c.safe} / ${c.total}</span>`
+      ? `<span class="status st-ok">${c.safe} / ${c.total} (${cPct}%)</span>`
       : (c.caution > 0
-        ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} 0 / ${c.total}</span>`
+        ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 12)} 0 / ${c.total} (0%)</span>`
         : (c.avoid > 0
-          ? `<span class="status st-danger">${bi('x-circle-fill', 12)} 0 / ${c.total}</span>`
+          ? `<span class="status st-danger">${bi('x-circle-fill', 12)} 0 / ${c.total} (0%)</span>`
           : `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">${c.unmeasured} unmeas. / ${c.total}</span>`));
     tr.innerHTML = `
       <td><a class="cell-primary" href="#find?tissue=${encodeURIComponent(c.tissue)}" onclick="${drill}">${esc(shortNm)}</a>${shortNm !== c.tissue ? `<span class="sub">${esc(c.tissue)}</span>` : ''}</td>
@@ -2004,6 +2009,234 @@ function setExprOpt(key, val) {
   if (currentSheetEp) renderExpressionChartsInto(currentSheetEp);
 }
 
+const SCRNA_10X_LABELS = {
+  '10x_gbm_3p_v3_fastqs': "GBM 3' v3",
+  '10x_gbm_5p_v1_fastqs': "GBM 5' v1",
+  '10x_melanoma_5p_v1p1_fastqs': "Melanoma 5' v1.1",
+  '10x_melanoma_dtc_3p_gemx_fastqs': "Melanoma 3' GEM-X",
+  '10x_melanoma_dtc_5p_gemx_fastqs': "Melanoma 5' GEM-X",
+  '10x_nsclc_5p_multi_fastqs': "NSCLC 5' multi",
+};
+
+function findScrnaHervLoci(e) {
+  const loci = APP.scrnaHerv && APP.scrnaHerv.loci;
+  if (!loci || !e) return [];
+  const hits = [];
+  const uid = e.pandark_uid || null;
+  const gene = e.gene || '';
+  Object.keys(loci).sort().forEach(lid => {
+    const loc = loci[lid];
+    const genes = Array.isArray(loc.darkepi_genes) ? loc.darkepi_genes : [];
+    if ((uid && loc.pandark_uid === uid) || (gene && genes.includes(gene))) {
+      hits.push(loc);
+    }
+  });
+  return hits;
+}
+
+function scrnaCohortOf(q) {
+  if (q.assay === '10x_3p' || q.assay === '10x_5p') return '10x';
+  if (q.assay === 'smartseq2') return 'ss2';
+  if (String(q.dataset_id || '').startsWith('bulk_gbm_')) return 'gbm';
+  if (/^(HG|NA)\d+$/.test(String(q.dataset_id || ''))) return 'mage';
+  return 'ccle';
+}
+
+function scrnaStatusPill(st) {
+  const map = {
+    anchored_detected: ['anchored', 'background:#e7f4ec;color:#1b5e34;border:1px solid #b9dfc6;'],
+    unanchored_bleed: ['bleed (unanchored)', 'background:#fdf0ed;color:#8c2d19;border:1px solid #f2c6bc;'],
+    low_count: ['low count', 'background:#f5f3ee;color:#5a5448;border:1px solid #ddd7cb;'],
+    undetected: ['undetected', 'background:#f5f5f5;color:#777;border:1px solid #e2e2e2;'],
+  };
+  const [lbl, sty] = map[st] || [String(st || 'n/a'), 'background:#f5f5f5;color:#666;border:1px solid #ddd;'];
+  return `<span style="display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;white-space:nowrap;${sty}">${esc(lbl)}</span>`;
+}
+
+function formatScrnaCellType(ct) {
+  return String(ct || '').replace(/_/g, ' ').replace(/\b\w/g, (m, i) => (i === 0 ? m.toUpperCase() : m.toLowerCase())).replace(/\b(nk|dc|t|b)\b/gi, s => s.toUpperCase());
+}
+function formatScrnaIdent(ident) {
+  const map = {
+    SNP_ANCHORED: 'SNP-anchored',
+    WEAKLY_ANCHORED: 'Weakly anchored',
+    UNIQUELY_ANCHORED: 'Uniquely anchored',
+    UNIDENTIFIABLE: 'Unidentifiable',
+    JUNCTION_ANCHORED: 'Junction-anchored',
+    AMBIGUOUS: 'Ambiguous',
+  };
+  return map[ident] || String(ident || '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+}
+function formatScrnaSampleId(dsId) {
+  const s = String(dsId || '');
+  const m = s.match(/^bulk_gbm_(srr\d+)$/i);
+  if (m) return m[1].toUpperCase();
+  return s;
+}
+function formatPopDenomDisplay(pd) {
+  let s = String(pd || '').trim();
+  if (!s) return '';
+  if (/unverified historical 100% withheld/i.test(s)) {
+    return 'Not estimated (allele frequency not yet measured in primary HPRC tables).';
+  }
+  s = s.replace(/;\s*source\s+[\w.-]+\.(?:tsv|csv|txt)(?:\.gz)?/gi, '');
+  s = s.replace(/;\s*Aim\s*\([ab]\d?\)\s*/gi, '; ');
+  s = s.replace(/\b(\d+)\/(\d+)(\s+intact\b)/gi, (full, a, b, tail) => {
+    const den = Number(b);
+    return den > 0 ? `${a}/${b} (${((Number(a) / den) * 100).toFixed(1)}%)${tail}` : full;
+  });
+  return s.replace(/\s+\)/g, ')').replace(/\s{2,}/g, ' ').trim();
+}
+
+function renderScrnaHervSectionHtml(e) {
+  const hits = findScrnaHervLoci(e);
+  if (!hits.length) return '';
+  const fmtNum = (v, d) => (v == null || Number.isNaN(Number(v))) ? '—' : Number(v).toLocaleString(undefined, { maximumFractionDigits: d });
+  const fmtP = v => (v == null || Number.isNaN(Number(v))) ? '—' : (Number(v) < 0.001 ? Number(v).toExponential(2) : Number(v).toFixed(3));
+  const cohortMeta = [
+    ['10x', '10x scRNA-seq', 6],
+    ['ss2', 'Smart-seq2', 27],
+    ['gbm', 'Bulk GBM', 6],
+    ['ccle', 'CCLE bulk RNA', 28],
+    ['mage', 'MAGE × HPRC LCL', 59],
+  ];
+
+  const blocks = hits.map(loc => {
+    const qcs = Array.isArray(loc.qc_profiles) ? loc.qc_profiles : [];
+    const coord = loc.chrom && loc.chrom !== '.' ? `${loc.chrom}:${fmtNum(loc.start, 0)}–${fmtNum(loc.end, 0)} (${loc.strand || '.'})` : 'coordinates via break site';
+    const decoyTag = loc.is_decoy ? ' <span class="biotype-pill" style="font-size:10px;">non-ref decoy</span>' : '';
+    const caveatHtml = loc.caveat ? `<div class="notice-banner is-warn" style="margin:6px 0;">${esc(loc.caveat)}</div>` : '';
+
+    const byC = { '10x': [], ss2: [], gbm: [], ccle: [], mage: [] };
+    qcs.forEach(q => { byC[scrnaCohortOf(q)].push(q); });
+
+    const cRows = cohortMeta.map(([key, label, denom]) => {
+      const arr = byC[key];
+      const anch = arr.filter(q => q.detection_status === 'anchored_detected');
+      const bleed = arr.filter(q => q.detection_status === 'unanchored_bleed').length;
+      if (!arr.length) {
+        return `<tr><td>${esc(label)}</td><td class="mono">0 / ${denom} (0%)</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="note-line">No non-zero rows</td></tr>`;
+      }
+      const best = [...(anch.length ? anch : arr)].sort((a, b) => ((b.em_counts || 0) - (a.em_counts || 0)))[0];
+      const bestU = best.report_unique != null ? best.report_unique : (key === '10x' ? best.unique_umis : best.unique_reads);
+      let topNote = '';
+      if (key === '10x') {
+        const dsLbl = SCRNA_10X_LABELS[best.dataset_id] || best.dataset_id;
+        const cts = Object.entries(best.celltype_summary || {})
+          .map(([ct, obj]) => [ct, obj && typeof obj === 'object' ? Number(obj.em_counts || 0) : 0])
+          .filter(x => x[1] >= 0.5)
+          .sort((a, b) => b[1] - a[1]);
+        topNote = cts.length ? `${dsLbl}: ${formatScrnaCellType(cts[0][0])} (${fmtNum(cts[0][1], 1)})` : dsLbl;
+      } else {
+        topNote = `${formatScrnaSampleId(best.dataset_id)}${best.identifiability ? ' · ' + formatScrnaIdent(best.identifiability) : ''}`;
+      }
+      const aPct = denom > 0 ? ((anch.length / denom) * 100).toFixed(0) : '0';
+      return `<tr>
+        <td>${esc(label)}</td>
+        <td class="mono"><strong>${anch.length}</strong> / ${denom} (${aPct}%)</td>
+        <td class="mono">${bleed}</td>
+        <td class="mono">${fmtNum(best.em_counts, 1)}</td>
+        <td class="mono">${fmtNum(bestU, 0)}</td>
+        <td class="note-line">${esc(topNote)}</td>
+      </tr>`;
+    }).join('');
+
+    const tenxRows = byC['10x']
+      .filter(q => (q.em_counts || 0) >= 0.5 || q.detection_status === 'anchored_detected')
+      .sort((a, b) => (b.em_counts || 0) - (a.em_counts || 0))
+      .map(q => {
+        const cts = Object.entries(q.celltype_summary || {})
+          .map(([ct, obj]) => [ct, obj && typeof obj === 'object' ? Number(obj.em_counts || 0) : 0])
+          .filter(x => x[1] >= 0.5)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([ct, v]) => `${esc(formatScrnaCellType(ct))} ${fmtNum(v, 1)}`)
+          .join(', ');
+        const uVal = q.report_unique != null ? q.report_unique : q.unique_umis;
+        return `<tr>
+          <td>${esc(SCRNA_10X_LABELS[q.dataset_id] || q.dataset_id)}</td>
+          <td>${scrnaStatusPill(q.detection_status)}</td>
+          <td class="mono">${fmtNum(q.em_counts, 1)}</td>
+          <td class="mono">${fmtNum(uVal, 0)}</td>
+          <td class="mono">${q.pct_internal != null ? fmtNum(q.pct_internal, 0) + '%' : '—'}</td>
+          <td class="note-line">${cts || '—'}</td>
+        </tr>`;
+      }).join('');
+
+    const tenxHtml = tenxRows ? `<details open style="margin-top:8px;">
+      <summary class="note-line" style="cursor:pointer;font-weight:600;">10x cell-type EM breakdown (filtered cells, ${byC['10x'].filter(q => (q.em_counts || 0) >= 0.5).length} / 6 datasets with EM &ge; 0.5)</summary>
+      <div class="table-wrap" style="margin-top:4px;"><table>
+        <thead><tr><th>Dataset</th><th>Gate</th><th>EM</th><th>Unique UMIs</th><th>Internal</th><th>Top cell types (EM)</th></tr></thead>
+        <tbody>${tenxRows}</tbody>
+      </table></div>
+    </details>` : '';
+
+    const orfs = Array.isArray(loc.orf_support) ? loc.orf_support : [];
+    let orfHtml = '';
+    if (orfs.length) {
+      const grp = {};
+      orfs.forEach(o => {
+        const k = o.orf || 'ORF';
+        if (!grp[k]) grp[k] = { i: 0, b: 0, both: 0, u: 0 };
+        if (o.orf_allele_support === 'intact_allele_observed') grp[k].i += 1;
+        else if (o.orf_allele_support === 'broken_allele_only_observed') grp[k].b += 1;
+        else if (o.orf_allele_support === 'both_alleles_observed') grp[k].both += 1;
+        else grp[k].u += 1;
+      });
+      const activeKeys = Object.keys(grp).sort().filter(k => (grp[k].i + grp[k].b + grp[k].both) > 0);
+      if (activeKeys.length) {
+        const items = activeKeys.map(k => {
+          const g = grp[k];
+          return `<li><span class="mono">${esc(k)}</span>: <strong>${g.i}</strong> intact-only, <strong>${g.both}</strong> both, <strong>${g.b}</strong> broken-only, ${g.u} uncovered/ambiguous</li>`;
+        }).join('');
+        orfHtml = `<div style="margin-top:8px;"><div class="note-line" style="font-weight:600;">RNA-only break-site allele support (depth &ge; 3 unique fragments/UMIs; paired-end QNAME-deduplicated; not donor DNA genotype)</div><ul style="margin:3px 0 0 18px;font-size:12px;">${items}</ul></div>`;
+      } else {
+        orfHtml = `<p class="note-line" style="margin-top:6px;">RNA-only break-site allele support: no tracked break site reached depth &ge; 3 unique fragments/UMIs across 126 samples.</p>`;
+      }
+    }
+
+    const assocs = (Array.isArray(loc.genotype_associations) ? loc.genotype_associations : [])
+      .filter(a => a.status === 'ok')
+      .sort((a, b) => (a.p_value ?? 1) - (b.p_value ?? 1));
+    let assocHtml = '';
+    if (assocs.length) {
+      const aRows = assocs.map(a => `<tr>
+        <td class="mono">${esc(a.orf)}</td>
+        <td class="mono" style="font-size:11px;">${esc(a.test_name)}</td>
+        <td class="mono">${a.n_g0}/${a.n_g1}/${a.n_g2}</td>
+        <td class="mono">${fmtNum(a.median_g0, 1)} / ${fmtNum(a.median_g1, 1)} / ${fmtNum(a.median_g2, 1)}</td>
+        <td class="mono">${fmtP(a.p_value)}</td>
+        <td class="mono">${fmtP(a.q_value)}</td>
+      </tr>`).join('');
+      assocHtml = `<details style="margin-top:8px;">
+        <summary class="note-line" style="cursor:pointer;font-weight:600;">MAGE × HPRC genotype–expression tests (n = 59 LCLs; ${assocs.length} tested)</summary>
+        <div class="table-wrap" style="margin-top:4px;"><table>
+          <thead><tr><th>ORF</th><th>Test</th><th>n (0/1/2)</th><th>Median EM (0/1/2)</th><th>p</th><th>BH q</th></tr></thead>
+          <tbody>${aRows}</tbody>
+        </table></div>
+      </details>`;
+    }
+
+    return `<div style="margin-top:8px;">
+      <div style="font-size:12.5px;margin-bottom:4px;"><strong class="mono">${esc(loc.locus_id)}</strong>${decoyTag} <span class="note-line">· ${esc(coord)}</span></div>
+      ${caveatHtml}
+      ${qcs.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Cohort</th><th>Anchored</th><th>Bleed</th><th>Max EM</th><th>Max unique</th><th>Top sample / cell type</th></tr></thead>
+        <tbody>${cRows}</tbody>
+      </table></div>` : `<p class="note-line">No locus-level retro GTF quantification rows (break-site pileup only).</p>`}
+      ${tenxHtml}
+      ${orfHtml}
+      ${assocHtml}
+    </div>`;
+  }).join('');
+
+  return `<div class="sheet-sec" id="de-scrna-herv-sec">
+    <h4>Locus-level scRNA-seq &amp; bulk RNA-seq support (RNA-only)</h4>
+    <p class="note-line" style="margin-top:0;">STAR 2.7.11b + <code>telescope_fast</code> / <code>telescope_fast_sc</code> across 126 open datasets (6 10x, 27 Smart-seq2, 6 bulk GBM, 28 CCLE, 59 MAGE × HPRC). Gated at &ge; 5 post-filter unique fragments/UMIs plus Telescope identifiability (0 / 131 non-carrier decoy false positives in MAGE). Transcription support only; does not change translation evidence tiers.</p>
+    ${blocks}
+  </div>`;
+}
+
 function renderExpressionSectionHtml(e) {
   return `<div class="sheet-sec">
     <h4>Expression across TCGA cancers &amp; GTEx normal tissues</h4>
@@ -2102,7 +2335,7 @@ function renderExpressionChartsInto(e) {
       const tumCtx = (e.tissues && e.tissues.length) ? `<div class="note-line" style="margin-top:6px;font-size:11.5px;color:#334155;"><strong>Reported tumor / model context:</strong> ${esc(e.tissues.join(', '))}${e.cells && e.cells.length ? ` · Cell lines: ${esc(e.cells.join(', '))}` : ''}</div>` : '';
       const tcgaNote = (prof && prof.tcga_note) ? esc(prof.tcga_note) : 'No independent TCGA tumor TPM profile is attached for this identifier.';
       parts.push(`<div class="expr-chart-box">
-        <div class="expr-chart-head"><strong>TCGA Pan-Cancer (recount3 / GDC)</strong><span class="note-line">Not available (distinct from 0 TPM)</span></div>
+        <div class="expr-chart-head"><strong>TCGA Pan-Cancer (recount3 / GDC)</strong><span class="note-line">Not available</span></div>
         <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${tcgaNote}</div>
         ${tumCtx}
       </div>`);
@@ -2204,7 +2437,7 @@ function renderExpressionChartsInto(e) {
   } else {
     const gtexNote = (prof && prof.gtex_note) ? esc(prof.gtex_note) : 'No independent GTEx normal-tissue TPM profile is attached for this identifier.';
     parts.push(`<div class="expr-chart-box">
-      <div class="expr-chart-head"><strong>GTEx Normal Tissues</strong><span class="note-line">Not available (distinct from 0 TPM)</span></div>
+      <div class="expr-chart-head"><strong>GTEx Normal Tissues</strong><span class="note-line">Not available</span></div>
       <div class="note-line" style="font-size:11.6px;line-height:1.48;color:#334155;">${gtexNote}</div>
     </div>`);
   }
@@ -2317,7 +2550,7 @@ function openEpitopeSheet(e, syncUrl = true) {
   const ancHtml = e.hprc_anc ? `
     <div class="sheet-sec">
       <h4>Source-locus frequency by ancestry (HPRC)</h4>
-      <p class="note-line" style="margin-bottom:8px;">${esc(e.pop_denominator || '% of HPRC haplotypes carrying this intact source locus/allele (separate from HLA-I carrier frequency).')}</p>
+      <p class="note-line" style="margin-bottom:8px;">${esc(formatPopDenomDisplay(e.pop_denominator) || '% of HPRC haplotypes carrying this intact source locus/allele (separate from HLA-I carrier frequency).')}</p>
       ${['AFR','AMR','EAS','EUR','SAS'].map(p => {
         const v = e.hprc_anc[p] ?? 0;
         const cntStr = e.pop_counts && e.pop_counts[p] ? ` title="${esc(e.pop_counts[p])} haplotypes"` : '';
@@ -2370,7 +2603,7 @@ function openEpitopeSheet(e, syncUrl = true) {
     : (e.orf_safety === 'Caution'
       ? `<span class="status st-warn">${bi('exclamation-triangle-fill', 11)} Check normal tissue</span>`
       : (e.orf_safety === 'Unmeasured'
-        ? `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">GTEx unmeasured (distinct from 0 TPM)</span>`
+        ? `<span class="status" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">GTEx unmeasured</span>`
         : `<span class="status st-ok">No normal-tissue flag in screen</span>`));
   const pepSafBadge = e.peptide_safety === 'Avoid'
     ? `<span class="status st-danger">${bi('x-circle-fill', 11)} Flagged (proteome mimicry)</span>`
@@ -2421,21 +2654,23 @@ function openEpitopeSheet(e, syncUrl = true) {
         <dt>Record ID</dt><dd class="mono">${esc(e.id)}</dd>
         <dt>Element / Biotype</dt><dd><strong>${esc(e.gene_biotype || e.elem_type || 'Non-canonical ORF')}</strong>${e.gene_desc ? ` <span class="note-line">— ${esc(e.gene_desc)}</span>` : ''}</dd>
         <dt>Gene &amp; Transcript</dt><dd><strong>${esc(e.gene)}</strong>${txLineHtml ? ` · ${txLineHtml}` : ''}</dd>
-        ${hasGeneSpan ? `<dt>Transcript coords</dt><dd>${geneSpanStr}</dd>` : ''}
-        <dt>${spansDiffer ? 'ORF / exon coords' : 'GRCh38 coords'}</dt><dd>${coordStr}</dd>
+        ${hasGeneSpan && (spansDiffer || !hasHg38) ? `<dt>Transcript coords</dt><dd>${geneSpanStr}</dd>` : ''}
+        ${hasHg38 || !hasGeneSpan ? `<dt>${spansDiffer ? 'ORF / exon coords' : 'GRCh38 coords'}</dt><dd>${coordStr}</dd>` : ''}
         <dt>Source ORF</dt><dd>${esc(e.orf)}${e.source_aa_pos ? ` <span class="mono note-line">(${esc(e.source_aa_pos)})</span>` : ''}</dd>
-        <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA locus %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ` <span class="note-line">(${esc(e.cancer_summary_estimand || 'gene/locus-level % >1.0 TPM, not ORF-specific')})</span>` : ''}${e.cancer_summary_legacy && e.cancer_summary_legacy !== e.cancer_summary ? `<span class="sub">Prior curated summary: ${esc(e.cancer_summary_legacy)}</span>` : ''}</dd>
+        <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA locus %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ` <span class="note-line">(${esc(e.cancer_summary_estimand || 'gene/locus-level % >1.0 TPM, not ORF-specific')})</span>` : ''}</dd>
         <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
         <dt>Predicted presentation</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (NetMHCpan 4.1 EL ${Number(e.el).toFixed(2)}%Rank)` : ' (HLA binding unmeasured)'}</dd>
-        <dt>Source-locus freq</dt><dd>${esc(e.hprc_pct == null ? (e.pop_note && e.pop_note.startsWith('Not estimated') ? e.pop_note : 'Not estimated') : e.pop_note)}<span class="sub">${esc(e.pop_denominator || 'Separate from HLA-I reference frequency')}</span>${e.pop_prose_unverified ? `<span class="sub">${esc(e.pop_prose_unverified)}</span>` : ''}</dd>
+        <dt>Source-locus freq</dt><dd>${esc(e.hprc_pct == null ? (e.pop_note && e.pop_note.startsWith('Not estimated') ? e.pop_note : 'Not estimated') : e.pop_note)}<span class="sub">${esc(formatPopDenomDisplay(e.pop_denominator) || 'Separate from HLA-I reference frequency')}</span>${e.pop_prose_unverified ? `<span class="sub">${esc(e.pop_prose_unverified)}</span>` : ''}</dd>
         <dt>Curated CCLE lines</dt><dd>${cellsVal}</dd>
       </dl>
     </div>
 
     ${renderExpressionSectionHtml(e)}
 
+    ${renderScrnaHervSectionHtml(e)}
+
     <div class="sheet-sec">
-      <h4>Evidence &amp; data sources (reported separately)</h4>
+      <h4>Evidence &amp; data sources</h4>
       <dl class="kv">
         <dt>Highest reported tier</dt><dd><strong>${esc(shortEvidence(e.evidence))}</strong></dd>
         <dt>Peptide (MS)</dt><dd>${linkifyBio(e.ev_peptide || 'No direct peptide detection documented in this record.')}</dd>
@@ -2453,7 +2688,7 @@ function openEpitopeSheet(e, syncUrl = true) {
       <h4>Screen status (proteome &amp; tissue)</h4>
       <p class="sheet-p">${safetyHtml(e)} <span class="note-line" style="margin-left:6px;">Criteria: d_IL &ge; 2 vs. 20,429 Swiss-Prot proteins; measured GTEx v8 adult somatic median &le; 0.25 TPM (excl. Testis, Ovary, EBV/fibroblast cell lines; unmeasured loci labeled separately); no curated lineage or thymic flag.</span></p>
       <dl class="kv">
-        <dt>Parent ORF / locus</dt><dd>${orfSafBadge}<div style="margin-top:3px;">${linkifyBio(e.orf_safety_note || e.safety_note)}</div></dd>
+        <dt>Parent ORF / locus</dt><dd>${orfSafBadge}<div style="margin-top:3px;">${linkifyBio(String(e.orf_safety_note || e.safety_note || '').replace(/Parent locus:\s*Parent\s+/gi, 'Parent '))}${e.gtex_max_somatic_tissue && !String(e.orf_safety_note || e.safety_note || '').includes(e.gtex_max_somatic_tissue) && e.gtex_max_somatic_tpm > 0 ? ` <span class="note-line">(peak somatic GTEx: ${esc(e.gtex_max_somatic_tissue)}, ${Number(e.gtex_max_somatic_tpm).toFixed(3)} TPM)</span>` : ''}</div></dd>
         <dt>Peptide mimicry</dt><dd>${pepSafBadge}<div style="margin-top:3px;">${closestLine}</div></dd>
       </dl>
       ${e.closest_pep ? renderPeptideRulerHtml(e.pep, e.closest_pep, e.closest_gene, e.closest_acc) : ''}
@@ -2962,7 +3197,7 @@ function populateCoveragePresets() {
         eur: (!freqDiffers && anc) ? fmtVal(anc.EUR) : '',
         sas: (!freqDiffers && anc) ? fmtVal(anc.SAS) : '',
         hlas,
-        note: `${label} (${statusTxt} / ${nTot} total records) · ${popNote}.`,
+        note: `${label} (${statusTxt} / ${nTot} total records, ${nTot ? Math.round((nSafe / nTot) * 100) : 0}% no-flag) · ${popNote}.`,
       };
       opts.push(`<option value="${esc(key)}">${esc(label)} — ${statusTxt} · ${esc(popNote)}</option>`);
     };
