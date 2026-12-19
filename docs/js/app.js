@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-d6a99e5a';
+const DE_RELEASE_ID = '2026-12-18-900c1c3e';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=d6a99e5a');
+  APP.worker = new Worker('js/sprot_worker.js?r=900c1c3e');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=d6a99e5a').then(r => r.json()),
-    fetch('data/targets.json?r=d6a99e5a').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=d6a99e5a').then(r => r.json()),
-    fetch('data/ccle_models.json?r=d6a99e5a').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=d6a99e5a').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=d6a99e5a').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=d6a99e5a').catch(() => null),
+    fetch('data/epitopes.json?r=900c1c3e').then(r => r.json()),
+    fetch('data/targets.json?r=900c1c3e').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=900c1c3e').then(r => r.json()),
+    fetch('data/ccle_models.json?r=900c1c3e').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=900c1c3e').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=900c1c3e').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=900c1c3e').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -1170,7 +1170,7 @@ function renderEpitopes(narrowed = null) {
       </td>
       <td class="col-src" data-tip="${esc(srcTip)}">
         <span class="cell-primary">${esc(e.gene)}${shortBiotypeBadge(e)}</span>
-        <span class="sub">${esc(txBit)}${esc(e.orf)}${esc(locTag)}${esc(upAcc)}</span>
+        <span class="sub">${esc(txBit)}${esc(cleanOrfDisplay(e.orf))}${esc(locTag)}${esc(upAcc)}</span>
       </td>
       <td class="col-ctx">
         ${renderTissueCellHtml(e.cancer_summary, e.tissues, e.trigger)}
@@ -1400,7 +1400,7 @@ function renderTargetsTable() {
           <ul class="orf-expand-list">${g.orfs.map(o => {
             const ancBits = o.anc ? ` · ${REQ_ANC_GROUPS.map(p => `${p} ${o.anc[p] ?? '—'}%`).join(', ')}` : '';
             const recBits = o.freqDiffers ? `<br/><span class="mono" style="font-size:11px;">${o.recordFreqs.map(rf => `${esc(rf.pep)}: ${esc(fmtPctLabel(rf.hprcPct))}`).join(' · ')}</span>` : '';
-            return `<li><strong>${esc(o.orf)}</strong> (${o.total} record${o.total === 1 ? '' : 's'}): ${o.freqDiffers ? esc(o.popNote) : esc(fmtPctLabel(o.hprcPct)) + esc(ancBits)}<br/><span class="note-line" style="font-size:11px;">${esc(o.sourceOrfId)} · ${esc(formatPopDenomDisplay(o.popDenom))}</span>${recBits}</li>`;
+            return `<li><strong>${esc(cleanOrfDisplay(o.orf))}</strong> (${o.total} record${o.total === 1 ? '' : 's'}): ${o.freqDiffers ? esc(o.popNote) : esc(fmtPctLabel(o.hprcPct)) + esc(ancBits)}<br/><span class="note-line" style="font-size:11px;">${esc(o.sourceOrfId)} · ${esc(formatPopDenomDisplay(o.popDenom))}</span>${recBits}</li>`;
           }).join('')}</ul>
         </details>`
       : `<span class="sub">${esc(g.popNote)}</span>`;
@@ -1452,7 +1452,7 @@ function renderSourceOrfsTable() {
       ? `<strong>${esc(o.popNote)}</strong><span class="sub mono">${o.recordFreqs.map(rf => `${esc(rf.pep)}: ${esc(fmtPctLabel(rf.hprcPct))}`).join(' · ')}</span>`
       : `<strong>${esc(fmtPctLabel(o.hprcPct))}</strong>${ancStr ? `<span class="sub mono">${esc(ancStr)}</span>` : ''}<span class="sub">${esc(o.popNote)}</span>`;
     tr.innerHTML = `
-      <td><strong>${esc(o.orf)}</strong><span class="sub mono">${esc(o.sourceOrfId)}</span></td>
+      <td><strong>${esc(cleanOrfDisplay(o.orf))}</strong><span class="sub mono">${esc(o.sourceOrfId)}</span></td>
       <td><a class="cell-primary" href="#find?q=${encodeURIComponent(o.gene)}" onclick="event.preventDefault();document.getElementById('f-q').value='${esc(o.gene)}';epPage=1;setFindView('epitopes')">${esc(o.gene)}</a><span class="sub">${esc(locTxt)}${o.tx ? ' · ' + esc(o.tx) : ''}</span></td>
       <td><span class="cell-primary">${esc(shortEvidence(o.topEv))}</span><span class="sub">${esc(o.trigger)}</span></td>
       <td>${stHtml}<span class="sub">${esc(oFlagStr)}</span></td>
@@ -2034,7 +2034,7 @@ function renderOrfEpitopeMapSvg(e) {
   const otherOrfCnt = APP.epitopes.filter(x => x.gene === e.gene && (x.source_orf_id || `${x.gene}::${x.orf || ''}`) !== orfKey).length;
   return `<div id="orf-map-card" class="svg-card" title="Scroll wheel to zoom · drag to pan">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-      <span class="note-line"><strong>${esc(e.gene)}</strong>${e.orf ? ` · ${esc(e.orf)}` : ''} · ${placed.length} mapped record${placed.length === 1 ? '' : 's'}${otherOrfCnt ? ` (${otherOrfCnt} on other ORF${otherOrfCnt === 1 ? '' : 's'})` : ''}</span>
+      <span class="note-line"><strong>${esc(e.gene)}</strong>${e.orf ? ` · ${esc(cleanOrfDisplay(e.orf))}` : ''} · ${placed.length} mapped record${placed.length === 1 ? '' : 's'}${otherOrfCnt ? ` (${otherOrfCnt} on other ORF${otherOrfCnt === 1 ? '' : 's'})` : ''}</span>
       <div class="link-bar">
         <span id="orf-map-range-lbl" class="note-line mono">aa 1–${orfLen}</span>
         <span class="sep-dot">&middot;</span>
@@ -2138,6 +2138,9 @@ function formatScrnaSampleId(dsId) {
   const m = s.match(/^bulk_gbm_(srr\d+)$/i);
   if (m) return m[1].toUpperCase();
   return s;
+}
+function cleanOrfDisplay(s) {
+  return String(s || '').replace(/\bAim\s*\([ab]\d?\)\s*/gi, '').replace(/\s{2,}/g, ' ').trim();
 }
 function formatPopDenomDisplay(pd) {
   let s = String(pd || '').trim();
@@ -2665,17 +2668,18 @@ function openEpitopeSheet(e, syncUrl = true) {
   const orfMapSvg = renderOrfEpitopeMapSvg(e);
   const seqMatchesPep = isMatchingOrfSeq(e);
   const isNonRefEp = Boolean(e.alt_genome_ref && /absent from grch38/i.test(e.alt_genome_ref)) || /absent from grch38/i.test(String(e.ref_genome || ''));
+  const cleanOrf = cleanOrfDisplay(e.orf);
   const seqMismatchNote = (!seqMatchesPep && e.orf_seq)
-    ? `<p class="note-line" style="margin:6px 0 0;">Translated amino acid sequence for this alternative ORF (${esc(e.orf || 'non-canonical ORF')}) is not stored in this record${e.source_uniprot ? `; UniProt ${esc(e.source_uniprot)} (${e.orf_seq.length} aa) is a distinct canonical/isoform sequence and does not contain ${esc(e.pep)}` : ''}.</p>`
-    : ((!seqMatchesPep && !orfMapSvg) ? `<p class="note-line" style="margin:6px 0 0;">Exact peptide coordinate and translated sequence for this ORF (${esc(e.orf || 'predicted ORF')}) are not stored in this record.</p>` : '');
+    ? `<p class="note-line" style="margin:6px 0 0;">Translated amino acid sequence for this alternative ORF (${esc(cleanOrf || 'non-canonical ORF')}) is not stored in this record${e.source_uniprot ? `; UniProt ${esc(e.source_uniprot)} (${e.orf_seq.length} aa) is a distinct canonical/isoform sequence and does not contain ${esc(e.pep)}` : ''}.</p>`
+    : ((!seqMatchesPep && !orfMapSvg) ? `<p class="note-line" style="margin:6px 0 0;">Exact peptide coordinate and translated sequence for this ORF (${esc(cleanOrf || 'predicted ORF')}) are not stored in this record.</p>` : '');
   const labelAaLen = parseOrfAaFromLabel(e.orf);
   const seqLenDiff = (seqMatchesPep && labelAaLen > 0 && Math.abs(e.orf_seq.length - labelAaLen) > 2);
   const seqLenDiffNote = seqLenDiff
-    ? `<p class="note-line" style="margin:6px 0 0;">Stored parent ORF sequence (${e.orf_seq.length} aa${e.source_uniprot ? ', UniProt ' + esc(e.source_uniprot) : ''}) differs in length from the labeled ${labelAaLen} aa isoform (${esc(e.orf)}) because this epitope lies in a shared coding segment containing ${esc(e.pep)}.</p>`
+    ? `<p class="note-line" style="margin:6px 0 0;">Stored parent ORF sequence (${e.orf_seq.length} aa${e.source_uniprot ? ', UniProt ' + esc(e.source_uniprot) : ''}) differs in length from the labeled ${labelAaLen} aa isoform (${esc(cleanOrf)}) because this epitope lies in a shared coding segment containing ${esc(e.pep)}.</p>`
     : '';
   const fastaLabel = seqLenDiff
-    ? `${e.orf} [stored seq ${e.orf_seq.length} aa]`
-    : e.orf;
+    ? `${cleanOrf} [stored seq ${e.orf_seq.length} aa]`
+    : cleanOrf;
   const orfSeqHtml = orfMapSvg || seqMatchesPep || seqMismatchNote || hasHg38 ? `
     <div class="sheet-sec">
       <h4>Parent ORF epitope map &amp; sequences</h4>
@@ -2753,7 +2757,7 @@ function openEpitopeSheet(e, syncUrl = true) {
         <dt>Gene &amp; Transcript</dt><dd><strong>${esc(e.gene)}</strong>${txLineHtml ? ` · ${txLineHtml}` : ''}</dd>
         ${hasGeneSpan && (spansDiffer || !hasHg38) ? `<dt>Transcript coords</dt><dd>${geneSpanStr}</dd>` : ''}
         ${hasHg38 || !hasGeneSpan ? `<dt>${spansDiffer ? 'ORF / exon coords' : 'GRCh38 coords'}</dt><dd>${coordStr}</dd>` : ''}
-        <dt>Source ORF</dt><dd>${esc(e.orf)}${e.source_aa_pos ? ` <span class="mono note-line">(${esc(e.source_aa_pos)})</span>` : ''}</dd>
+        <dt>Source ORF</dt><dd>${esc(cleanOrf)}${e.source_aa_pos ? ` <span class="mono note-line">(${esc(e.source_aa_pos)})</span>` : ''}</dd>
         <dt>${/%/.test(e.cancer_summary || '') ? 'TCGA locus %' : 'Tumor context'}</dt><dd>${esc(e.cancer_summary || e.tissues.join(', '))}${/%/.test(e.cancer_summary || '') ? ` <span class="note-line">· ${esc(String(e.cancer_summary_estimand || 'gene/locus-level % >1.0 TPM, not ORF-specific').replace(/\s*\(not ORF-specific\)/i, '; not ORF-specific'))}</span>` : ''}</dd>
         <dt>${isInduced ? 'Induction trigger' : 'Expression context'}</dt><dd>${esc(e.trigger_detail)}</dd>
         <dt>Predicted presentation</dt><dd class="mono">${esc(e.hla_all)}${e.el != null ? ` (NetMHCpan 4.1 EL ${Number(e.el).toFixed(2)} %Rank)` : ' (HLA binding unmeasured)'}</dd>
@@ -3386,7 +3390,7 @@ function applyCovPreset() {
 
     panelBox.innerHTML = `<div style="font-size:12.5px;color:var(--faint);margin-bottom:8px;">Selected panel records (${eps.length})</div>` +
       eps.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--bg);font-size:12.5px;">
-        <span><strong class="mono">${esc(e.pep)}</strong> · ${esc(e.gene)} <span class="note-line">${esc(e.orf)} · ${esc(e.hla)}</span></span>
+        <span><strong class="mono">${esc(e.pep)}</strong> · ${esc(e.gene)} <span class="note-line">${esc(cleanOrfDisplay(e.orf))} · ${esc(e.hla)}</span></span>
         <button class="pep-link" style="font-family:var(--font);" onclick="togglePanelId('${esc(e.id)}');populateCoveragePresets();applyCovPreset()">Remove</button>
       </div>`).join('') +
       (matchedCells.length ? `<div style="margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:12px;">
