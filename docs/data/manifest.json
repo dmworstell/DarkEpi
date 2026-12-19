@@ -1,8 +1,8 @@
 {
   "resource": "DarkEpi",
   "build_date": "2026-12-18",
-  "release_id": "2026-12-18-35ed92b0",
-  "release_short_id": "35ed92b0",
+  "release_id": "2026-12-18-af0bd8a3",
+  "release_short_id": "af0bd8a3",
   "status": "Pre-alpha research build (not a clinical or safety certification tool)",
   "license": {
     "code": "MIT",
@@ -122,15 +122,15 @@
   "assets": {
     "index.html": {
       "bytes": 49381,
-      "sha256": "e1b07d47364a59b70dfe072f43c9b2f69ee6417a8d3c9915b4c2b51e2be80fde"
+      "sha256": "31a56c1e04b51949dac81e75957080f995339c8dbc6f62b479787850eb81ae63"
     },
     "css/style.css": {
       "bytes": 29844,
       "sha256": "8a61c4f70db587e5ebe9518dac0134c889a87277701c0cd7af558dae057a5757"
     },
     "js/app.js": {
-      "bytes": 192480,
-      "sha256": "9dce78946f576bbd1f2545ae57e594a7644caf6614bf94f497e39248e83f53a6"
+      "bytes": 192906,
+      "sha256": "caee846823669a593ec29e53eba2aca25772311ac7cee959db97bd1c20bfe89e"
     },
     "js/sprot_worker.js": {
       "bytes": 7647,
@@ -149,15 +149,15 @@
       "record_unit": "peptide-source pair",
       "count": 358,
       "source_and_release": "DarkEpi curated catalog (2026-12-18)",
-      "bytes": 1525660,
-      "sha256": "f8fc8938e7a5a66b4bf27d5f8df54254b5f4cca5021b002306617b8b8e4b78c9"
+      "bytes": 1809852,
+      "sha256": "f09971fe64073e363e2f60e466c84f4d2fccc71d9f8cbe57160548c4952c3441"
     },
     "expr_profiles.json.gz": {
       "record_unit": "expression identifier profile",
       "count": 85,
       "source_and_release": "GTEx v8 + TCGA 33-cohort recount3 GENCODE v50 & stitched RepeatMasker coverage TPM (unstranded) + Burn et al. 2022 Telescope GTEx (ERVK-6/7/18/19) + GENCODE v26/v39 fallback (PCAT7, LINC00707, LINC02119)",
-      "bytes": 30730,
-      "sha256": "f68ecb357b8c4490a4858abed46336bb7dd1554460e791a8f4c97e649611c5c8"
+      "bytes": 31938,
+      "sha256": "cb6a79dbcc2cd58b217e66d9c93d927ff53cc8a777fb3382f6be660b47a6b295"
     },
     "hla_pop_freqs.json": {
       "record_unit": "HLA-I reference frequency row",

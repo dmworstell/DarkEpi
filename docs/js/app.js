@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-35ed92b0';
+const DE_RELEASE_ID = '2026-12-18-af0bd8a3';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=35ed92b0');
+  APP.worker = new Worker('js/sprot_worker.js?r=af0bd8a3');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=35ed92b0').then(r => r.json()),
-    fetch('data/targets.json?r=35ed92b0').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=35ed92b0').then(r => r.json()),
-    fetch('data/ccle_models.json?r=35ed92b0').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=35ed92b0').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=35ed92b0').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=35ed92b0').catch(() => null),
+    fetch('data/epitopes.json?r=af0bd8a3').then(r => r.json()),
+    fetch('data/targets.json?r=af0bd8a3').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=af0bd8a3').then(r => r.json()),
+    fetch('data/ccle_models.json?r=af0bd8a3').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=af0bd8a3').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=af0bd8a3').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=af0bd8a3').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2667,12 +2667,13 @@ function openEpitopeSheet(e, syncUrl = true) {
   const txLineHtml = (e.ensg || e.tx)
     ? `${e.ensg ? linkifyBio(e.ensg) : ''}${e.tx ? ` · ${e.tx_name ? '<strong>' + esc(e.tx_name) + '</strong> (' + linkifyBio(e.tx) + ')' : linkifyBio(e.tx)}` : ''}${e.tx_exons ? ` · ${e.tx_exons} exon${e.tx_exons === 1 ? '' : 's'}${e.tx_bp ? ' (' + e.tx_bp.toLocaleString() + ' spliced bp)' : ''}` : ''}`
     : '';
-  const srcUpHtml = e.source_uniprot
-    ? `<a href="https://www.uniprot.org/uniprotkb/${esc(e.source_uniprot.split(' ')[0])}" target="_blank" rel="noopener" class="mono">${esc(e.source_uniprot)}</a>${e.source_aa_pos ? ' · ' + esc(e.source_aa_pos) : ''}`
-    : `<span class="note-line">Novel dark ORF — not in reviewed UniProtKB/Swiss-Prot</span>${e.source_aa_pos ? ' · <span class="mono">' + esc(e.source_aa_pos) + '</span>' : ''}`;
-
   const orfMapSvg = renderOrfEpitopeMapSvg(e);
   const seqMatchesPep = isMatchingOrfSeq(e);
+  const srcUpHtml = e.source_uniprot
+    ? (seqMatchesPep || !e.orf_seq
+        ? `<a href="https://www.uniprot.org/uniprotkb/${esc(e.source_uniprot.split(' ')[0])}" target="_blank" rel="noopener" class="mono">${esc(e.source_uniprot)}</a>${e.source_aa_pos ? ' · ' + esc(e.source_aa_pos) : ''}`
+        : `<span class="note-line">Novel alternative ORF — not in reviewed UniProtKB/Swiss-Prot</span> (host canonical UniProt: <a href="https://www.uniprot.org/uniprotkb/${esc(e.source_uniprot.split(' ')[0])}" target="_blank" rel="noopener" class="mono">${esc(e.source_uniprot)}</a>)${e.source_aa_pos ? ' · <span class="mono">' + esc(e.source_aa_pos) + ' (in alt ORF)</span>' : ''}`)
+    : `<span class="note-line">Novel dark ORF — not in reviewed UniProtKB/Swiss-Prot</span>${e.source_aa_pos ? ' · <span class="mono">' + esc(e.source_aa_pos) + '</span>' : ''}`;
   const isNonRefEp = Boolean(e.alt_genome_ref && /absent from grch38/i.test(e.alt_genome_ref)) || /absent from grch38/i.test(String(e.ref_genome || ''));
   const cleanOrf = cleanOrfDisplay(e.orf);
   const seqMismatchNote = (!seqMatchesPep && e.orf_seq)

@@ -588,9 +588,9 @@ vm.runInNewContext(code, { eps, hla, console, JSON, Number, String, Boolean, Mat
                     self.assertEqual(r0, fa.resolve_pop_denominator_42(e, u_rev), e["id"])
                     self.assertEqual(r0, fa.resolve_pop_denominator_42(e, u_shuf), e["id"])
 
-        # pandark_link_kind distinguishes the 30 non-overlapping direct links
+        # pandark_link_kind distinguishes the remaining 4 non-overlapping direct links (non-ref XXbac-BPG254F23.7)
         lk = Counter(e.get("pandark_link_kind") for e in self.eps)
-        self.assertEqual(lk.get("related_parent_transcript_or_orf"), 30)
+        self.assertEqual(lk.get("related_parent_transcript_or_orf"), 4)
         self.assertEqual(lk.get("candidate_ambiguous"), 3)
         self.assertEqual(lk.get("multi_locus_family"), 5)
         self.assertEqual(sum(lk.values()), len(self.eps))
