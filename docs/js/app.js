@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-07bbb661';
+const DE_RELEASE_ID = '2026-12-18-2695e941';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=07bbb661');
+  APP.worker = new Worker('js/sprot_worker.js?r=2695e941');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=07bbb661').then(r => r.json()),
-    fetch('data/targets.json?r=07bbb661').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=07bbb661').then(r => r.json()),
-    fetch('data/ccle_models.json?r=07bbb661').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=07bbb661').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=07bbb661').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=07bbb661').catch(() => null),
+    fetch('data/epitopes.json?r=2695e941').then(r => r.json()),
+    fetch('data/targets.json?r=2695e941').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=2695e941').then(r => r.json()),
+    fetch('data/ccle_models.json?r=2695e941').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=2695e941').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=2695e941').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=2695e941').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2121,9 +2121,9 @@ function formatPopDenomDisplay(pd) {
   }
   s = s.replace(/;\s*source\s+[\w.-]+\.(?:tsv|csv|txt)(?:\.gz)?/gi, '');
   s = s.replace(/;\s*Aim\s*\([ab]\d?\)\s*/gi, '; ');
-  s = s.replace(/\b(\d+)\/(\d+)(\s+intact\b)/gi, (full, a, b, tail) => {
+  s = s.replace(/\b(\d+)\/(\d+)(\s+(?:intact|exact)\b)/gi, (full, a, b, tail) => {
     const den = Number(b);
-    return den > 0 ? `${a}/${b} ${tail.trim()}, ${((Number(a) / den) * 100).toFixed(1)}%` : full;
+    return den > 0 ? `${a}/${b} (${((Number(a) / den) * 100).toFixed(1)}%) ${tail.trim()}` : full;
   });
   return s.replace(/\s+\)/g, ')').replace(/\s{2,}/g, ' ').trim();
 }
@@ -2251,8 +2251,8 @@ function renderScrnaHervSectionHtml(e) {
       </tr>`).join('');
       assocHtml = `<details style="margin-top:8px;">
         <summary class="note-line" style="cursor:pointer;font-weight:600;">MAGE × HPRC genotype–expression tests (n = 59 LCLs; ${assocs.length} tested)</summary>
-        <div class="table-wrap" style="margin-top:4px;overflow-x:auto;"><table style="font-size:11px;">
-          <thead><tr><th>ORF</th><th>Test</th><th>n (0/1/2)</th><th>Median EM (0/1/2)</th><th>p</th><th>BH q</th></tr></thead>
+        <div class="table-wrap" style="margin-top:4px;overflow-x:auto;"><table style="font-size:10.5px;">
+          <thead><tr><th style="padding:3px 4px;">ORF</th><th style="padding:3px 4px;">Test</th><th style="padding:3px 4px;">n (0/1/2)</th><th style="padding:3px 4px;">Med EM</th><th style="padding:3px 4px;">p</th><th style="padding:3px 4px;">BH q</th></tr></thead>
           <tbody>${aRows}</tbody>
         </table></div>
       </details>`;
@@ -2638,12 +2638,19 @@ function openEpitopeSheet(e, syncUrl = true) {
   const seqMismatchNote = (!seqMatchesPep && e.orf_seq)
     ? `<p class="note-line" style="margin:6px 0 0;">Translated amino acid sequence for this alternative ORF (${esc(e.orf || 'non-canonical ORF')}) is not stored in this record${e.source_uniprot ? `; UniProt ${esc(e.source_uniprot)} (${e.orf_seq.length} aa) is a distinct canonical/isoform sequence and does not contain ${esc(e.pep)}` : ''}.</p>`
     : ((!seqMatchesPep && !orfMapSvg) ? `<p class="note-line" style="margin:6px 0 0;">Exact peptide coordinate and translated sequence for this ORF (${esc(e.orf || 'predicted ORF')}) are not stored in this record.</p>` : '');
+  const labelAaLen = parseOrfAaFromLabel(e.orf);
+  const seqLenDiffNote = (seqMatchesPep && labelAaLen > 0 && Math.abs(e.orf_seq.length - labelAaLen) > 25)
+    ? `<p class="note-line" style="margin:6px 0 0;">Reference protein shown (${e.orf_seq.length} aa${e.source_uniprot ? ', UniProt ' + esc(e.source_uniprot) : ''}) differs in length from the labeled ${labelAaLen} aa ORF (${esc(e.orf)}) because this epitope lies in a shared coding segment (such as HML-2 Env/Rec exon 1, aa 1–87) containing ${esc(e.pep)}.</p>`
+    : '';
+  const fastaLabel = (seqMatchesPep && labelAaLen > 0 && Math.abs(e.orf_seq.length - labelAaLen) > 25)
+    ? `${e.orf} [ref seq ${e.orf_seq.length} aa]`
+    : e.orf;
   const orfSeqHtml = orfMapSvg || seqMatchesPep || seqMismatchNote || hasHg38 ? `
     <div class="sheet-sec">
       <h4>Parent ORF epitope map &amp; sequences</h4>
       ${orfMapSvg}
-      ${seqMismatchNote}
-      ${seqMatchesPep ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(e.orf)}|${esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
+      ${seqMismatchNote || seqLenDiffNote}
+      ${seqMatchesPep ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(fastaLabel)}|${esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
       <div class="link-bar" style="margin-top:8px;">
         ${seqMatchesPep ? `<button type="button" class="act-link" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">Copy ORF AA (${e.orf_seq.length} aa)</button><span class="sep-dot">&middot;</span>
           <button type="button" class="act-link" onclick="dlFile('${esc(e.gene.replace(/[^A-Za-z0-9._-]+/g,'_'))}_ORF.faa','>${esc(e.gene)}|${esc(e.chrom)}:${e.start_hg38}-${e.end_hg38}|${esc(e.source_uniprot || 'novel')}\\n'+currentSheetEp.orf_seq+'\\n','text/plain')">Download AA (.faa)</button>` : ''}
