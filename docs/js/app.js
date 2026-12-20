@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-c3610361';
+const DE_RELEASE_ID = '2026-12-18-0ce23286';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=c3610361');
+  APP.worker = new Worker('js/sprot_worker.js?r=0ce23286');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=c3610361').then(r => r.json()),
-    fetch('data/targets.json?r=c3610361').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=c3610361').then(r => r.json()),
-    fetch('data/ccle_models.json?r=c3610361').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=c3610361').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=c3610361').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=c3610361').catch(() => null),
+    fetch('data/epitopes.json?r=0ce23286').then(r => r.json()),
+    fetch('data/targets.json?r=0ce23286').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=0ce23286').then(r => r.json()),
+    fetch('data/ccle_models.json?r=0ce23286').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=0ce23286').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=0ce23286').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=0ce23286').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2743,7 +2743,7 @@ function openEpitopeSheet(e, syncUrl = true) {
   if (e.pandark_uid) {
     const isRel = e.pandark_link_kind === 'related_parent_transcript_or_orf';
     const lbl = isRel
-      ? 'Open related locus/ORF in PanDarkDB (disjoint interval; not exact ORF overlap)'
+      ? 'Open related locus/ORF in PanDarkDB (related allele/ORF; not exact 1:1 match)'
       : 'Open locus in PanDarkDB';
     panLinkHtml = `<a class="act-link" href="https://dmworstell.github.io/PanDarkDB/#browse?uid=${encodeURIComponent(e.pandark_uid)}" target="_blank" rel="noopener">${lbl} ${bi('box-arrow-up-right', 11)}</a>`;
   } else if (Array.isArray(e.pandark_candidates) && e.pandark_candidates.length) {
