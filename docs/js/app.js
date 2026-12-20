@@ -4,7 +4,7 @@ const APP = {
   worker: null, workerReady: false, lastResults: [], lastMetaMap: {}, pendingScreen: false,
 };
 const DE_BUILD_DATE = '2026-12-18';
-const DE_RELEASE_ID = '2026-12-18-af0bd8a3';
+const DE_RELEASE_ID = '2026-12-18-c3610361';
 const DE_MANIFEST_URL = 'https://dmworstell.github.io/DarkEpi/data/manifest.json';
 const REQ_ANC_GROUPS = ['AFR', 'AMR', 'EAS', 'EUR', 'SAS'];
 let covInputOrigin = 'release_preset';
@@ -804,7 +804,7 @@ function buildSearchHaystack(e) {
 }
 
 async function init() {
-  APP.worker = new Worker('js/sprot_worker.js?r=af0bd8a3');
+  APP.worker = new Worker('js/sprot_worker.js?r=c3610361');
   APP.worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === 'READY') {
@@ -828,13 +828,13 @@ async function init() {
   APP.worker.postMessage({ type: 'INIT' });
 
   const [epitopes, targets, mirrors, ccle, hlaFreqs, expr, scrnaHerv] = await Promise.all([
-    fetch('data/epitopes.json?r=af0bd8a3').then(r => r.json()),
-    fetch('data/targets.json?r=af0bd8a3').then(r => r.json()),
-    fetch('data/prosit_mirrors.json?r=af0bd8a3').then(r => r.json()),
-    fetch('data/ccle_models.json?r=af0bd8a3').then(r => r.json()),
-    fetch('data/hla_pop_freqs.json?r=af0bd8a3').then(r => r.json()),
-    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=af0bd8a3').catch(() => null),
-    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=af0bd8a3').catch(() => null),
+    fetch('data/epitopes.json?r=c3610361').then(r => r.json()),
+    fetch('data/targets.json?r=c3610361').then(r => r.json()),
+    fetch('data/prosit_mirrors.json?r=c3610361').then(r => r.json()),
+    fetch('data/ccle_models.json?r=c3610361').then(r => r.json()),
+    fetch('data/hla_pop_freqs.json?r=c3610361').then(r => r.json()),
+    fetchJsonMaybeGz('data/expr_profiles.json.gz?r=c3610361').catch(() => null),
+    fetchJsonMaybeGz('data/scrna_herv_profiles.json.gz?r=c3610361').catch(() => null),
   ]);
   APP.epitopesById = {};
   APP.epitopesByPepList = {};
@@ -2664,9 +2664,12 @@ function openEpitopeSheet(e, syncUrl = true) {
   const coordStr = hasHg38
     ? `<a href="https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${e.chrom}:${Math.max(1, e.start_hg38 - 500)}-${Math.max(e.end_hg38, e.start_hg38 + 500) + 500}" target="_blank" rel="noopener" class="mono">${esc(e.chrom)}:${coordSpanTxt}${e.strand && e.strand !== '.' ? ` (${esc(e.strand)})` : ''}</a>${e.cytoband ? ' · ' + esc(e.cytoband) : ''}`
     : `<span class="mono">${esc(e.chrom || '—')}</span>`;
-  const txLineHtml = (e.ensg || e.tx)
-    ? `${e.ensg ? linkifyBio(e.ensg) : ''}${e.tx ? ` · ${e.tx_name ? '<strong>' + esc(e.tx_name) + '</strong> (' + linkifyBio(e.tx) + ')' : linkifyBio(e.tx)}` : ''}${e.tx_exons ? ` · ${e.tx_exons} exon${e.tx_exons === 1 ? '' : 's'}${e.tx_bp ? ' (' + e.tx_bp.toLocaleString() + ' spliced bp)' : ''}` : ''}`
-    : '';
+  const ensgRedundant = Boolean(e.ensg && e.gene && e.gene.trim().toUpperCase() === e.ensg.split('.')[0].trim().toUpperCase());
+  const txParts = [];
+  if (e.ensg && !ensgRedundant) txParts.push(linkifyBio(e.ensg));
+  if (e.tx) txParts.push(e.tx_name ? `<strong>${esc(e.tx_name)}</strong> (${linkifyBio(e.tx)})` : linkifyBio(e.tx));
+  if (e.tx_exons) txParts.push(`${e.tx_exons} exon${e.tx_exons === 1 ? '' : 's'}${e.tx_bp ? ' (' + e.tx_bp.toLocaleString() + ' spliced bp)' : ''}`);
+  const txLineHtml = txParts.join(' · ');
   const orfMapSvg = renderOrfEpitopeMapSvg(e);
   const seqMatchesPep = isMatchingOrfSeq(e);
   const srcUpHtml = e.source_uniprot
@@ -2692,7 +2695,7 @@ function openEpitopeSheet(e, syncUrl = true) {
       <h4>Parent ORF epitope map &amp; sequences</h4>
       ${orfMapSvg}
       ${seqMismatchNote || seqLenDiffNote}
-      ${seqMatchesPep ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(fastaLabel)}|${esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
+      ${seqMatchesPep ? `<div class="code-block" style="max-height:150px;">&gt;${esc(e.gene)}|${esc(fastaLabel)}${(!e.source_uniprot && ensgRedundant) ? '' : '|' + esc(e.source_uniprot || e.ensg || 'DarkEpi')}\n${highlightEpitopeInOrf(e.orf_seq, e.pep)}</div>` : ''}
       <div class="link-bar" style="margin-top:8px;">
         ${seqMatchesPep ? `<button type="button" class="act-link" onclick="navigator.clipboard?.writeText(currentSheetEp.orf_seq)">Copy ORF AA (${e.orf_seq.length} aa)</button><span class="sep-dot">&middot;</span>
           <button type="button" class="act-link" onclick="dlFile('${esc(e.gene.replace(/[^A-Za-z0-9._-]+/g,'_'))}_ORF.faa','>${esc(e.gene)}|${esc(e.chrom)}:${e.start_hg38}-${e.end_hg38}|${esc(e.source_uniprot || 'novel')}\\n'+currentSheetEp.orf_seq+'\\n','text/plain')">Download AA (.faa)</button>` : ''}
@@ -2761,7 +2764,7 @@ function openEpitopeSheet(e, syncUrl = true) {
       <dl class="kv">
         <dt>Record ID</dt><dd class="mono">${esc(e.id)}</dd>
         <dt>Element / Biotype</dt><dd><strong>${esc(e.gene_biotype || e.elem_type || 'Non-canonical ORF')}</strong>${e.gene_desc ? ` <span class="note-line">· ${esc(String(e.gene_desc).replace(/\s*—\s*/g, ' · '))}</span>` : ''}</dd>
-        <dt>Gene &amp; Transcript</dt><dd><strong>${esc(e.gene)}</strong>${txLineHtml ? ` · ${txLineHtml}` : ''}</dd>
+        <dt>Gene &amp; Transcript</dt><dd><strong>${ensgRedundant ? linkifyBio(e.gene) : esc(e.gene)}</strong>${txLineHtml ? ` · ${txLineHtml}` : ''}</dd>
         ${hasGeneSpan && (spansDiffer || !hasHg38) ? `<dt>Transcript coords</dt><dd>${geneSpanStr}</dd>` : ''}
         ${hasHg38 || !hasGeneSpan ? `<dt>${spansDiffer ? 'ORF / exon coords' : 'GRCh38 coords'}</dt><dd>${coordStr}</dd>` : ''}
         <dt>Source ORF</dt><dd>${esc(cleanOrf)}${e.source_aa_pos ? ` <span class="mono note-line">(${esc(e.source_aa_pos)})</span>` : ''}</dd>
