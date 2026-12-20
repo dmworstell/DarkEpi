@@ -709,6 +709,48 @@ vm.runInNewContext(code, ctx);
             self.assertEqual(sha256_file(ap), self.manifest["assets"][rel]["sha256"], rel)
             self.assertEqual(os.path.getsize(ap), self.manifest["assets"][rel]["bytes"], rel)
 
+    def test_full_catalog_sequence_coordinate_invariants(self):
+        by_id = {e["id"]: e for e in self.eps}
+        for e in self.eps:
+            seq = e.get("orf_seq") or ""
+            pep = e["pep"]
+            if seq:
+                self.assertIn(pep, seq, f"peptide missing from orf_seq: {e['id']}")
+                m_aa = re.search(r"(\d+)\s*aa", e.get("orf") or "")
+                if m_aa:
+                    self.assertEqual(len(seq), int(m_aa.group(1)), f"orf_seq length != label: {e['id']} ({e['orf']})")
+                pos = e.get("source_aa_pos") or ""
+                m_p = re.search(r"(\d+)\s*[-–]\s*(\d+)", pos)
+                self.assertIsNotNone(m_p, f"missing source_aa_pos: {e['id']}")
+                a, b = int(m_p.group(1)), int(m_p.group(2))
+                self.assertEqual(seq[a - 1:b], pep, f"source_aa_pos {pos} != peptide slice: {e['id']}")
+                if e.get("start_hg38") and e.get("end_hg38") and "HERV-K113" not in e["id"]:
+                    span = e["end_hg38"] - e["start_hg38"] + 1
+                    self.assertGreaterEqual(span, len(seq) * 3, f"genomic span < 3*len(orf_seq): {e['id']}")
+            o = (e.get("orf") or "").lower()
+            orig = (e.get("orf_origin") or "").lower()
+            rg = (e.get("ref_genome") or "").lower()
+            is_nr = ("non-ref" in o or "non-ref" in orig or "hprc" in o)
+            rg_nr = ("absent" in rg or "non-ref" in rg or "polymorphic" in rg)
+            self.assertEqual(is_nr, rg_nr, f"ref_genome vs orf/orf_origin mismatch: {e['id']}")
+            ex = e.get("exons") or []
+            if ex and e.get("start_hg38") and e.get("end_hg38"):
+                s, en = e["start_hg38"], e["end_hg38"]
+                self.assertTrue(any(max(s, a) <= min(en, b) for a, b in ex), f"exons disjoint from coords: {e['id']}")
+        # Key verified records
+        self.assertEqual(len(by_id["NSGDWPGSY__LINC00588"]["orf_seq"]), 177)
+        self.assertNotIn("Invisible to GRCh38", by_id["NSGDWPGSY__LINC00588"]["ev_peptide"])
+        self.assertEqual((by_id["FIKKKSVLL__LINC00973"]["start_hg38"], by_id["FIKKKSVLL__LINC00973"]["end_hg38"]), (99185741, 99316237))
+        self.assertEqual(by_id["FIKKKSVLL__LINC00973"]["tx"], "ENST00000474798")
+        self.assertEqual(by_id["SPPPSPSGL__AC005256.1"]["orf_origin"], "HPRC non-ref · lincRNA")
+        self.assertEqual((by_id["SPPPSPSGL__AC005256.1"]["start_hg38"], by_id["SPPPSPSGL__AC005256.1"]["end_hg38"]), (1747027, 1748745))
+        self.assertEqual(len(by_id["VFLKFSRRF__LINC00520"]["orf_seq"]), 48)
+        self.assertEqual((by_id["VFLKFSRRF__LINC00520"]["start_hg38"], by_id["VFLKFSRRF__LINC00520"]["end_hg38"]), (55782518, 55782664))
+        self.assertEqual((by_id["HLFSLQHSI__XXbac-BPG254F23.7"]["start_hg38"], by_id["HLFSLQHSI__XXbac-BPG254F23.7"]["end_hg38"]), (32718099, 32718765))
+        self.assertEqual(len(by_id["NRAPLTHKM__ERVK-6"]["orf_seq"]), 699)
+        self.assertEqual(len(by_id["QMKLPSTKK__HERV-K113"]["orf_seq"]), 105)
+        self.assertEqual(by_id["TSTLPNLVY__LINC03032"]["orf"], "59 aa polysome ORF")
+
 
 if __name__ == "__main__":
     unittest.main()
